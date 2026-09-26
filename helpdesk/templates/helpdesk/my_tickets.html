@@ -1,0 +1,139 @@
+{% extends "helpdesk/base.html" %}{% load i18n bootstrap4form %}
+{% block helpdesk_head %}
+<style>
+    .breadcrumb{
+        display: none !important;
+    }
+    
+    .custom-container {
+        margin-top: 20px;
+    }
+
+    .table-modern {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #fff;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .table-modern thead th {
+        background-color: #f7f9fc;
+        color: #333;
+        font-weight: bold;
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .table-modern tbody td {
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+        color: #444;
+    }
+
+    .table-modern tbody tr {
+        transition: background-color 0.3s ease;
+    }
+
+    .table-modern tbody tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    .table-modern tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Pagination modern styling */
+    .pagination-modern .page-item.active .page-link {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    .pagination-modern .page-link {
+        color: #007bff;
+    }
+
+    .pagination-modern .page-item.disabled .page-link {
+        color: #bbb;
+    }
+
+    .pagination-modern .page-link:hover {
+        color: #0056b3;
+    }
+</style>
+{% endblock %}
+
+{% block helpdesk_body %}
+<h2>{% trans "My Tickets" %}</h2>
+
+
+<div class="container custom-container">
+    <div class="table-responsive">
+        <table class="table table-modern" id="ticketsTable">
+            <thead>
+                <tr>
+                    <th style="width: 100px;">{% trans "Ticket No" %}</th>
+                    <th>{% trans "Ticket" %}</th>
+                    <th>{% trans "Submitter" %}</th>
+                    <th>{% trans "Status" %}</th>
+                    <th>{% trans "Created" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Rows will be added here dynamically using jQuery -->
+            </tbody>
+        </table>
+    </div>
+    
+    <nav aria-label="{% trans 'Page navigation' %}">
+        <ul class="pagination pagination-modern justify-content-center" id="pagination">
+            <!-- Pagination buttons will be added here dynamically -->
+        </ul>
+    </nav>
+</div>
+
+
+<script>
+// don't use jquery's document ready but rather the more basic window load
+// because we need to wait for the page to load before we can fetch the tickets
+window.addEventListener('load', function()
+ {
+    function fetchTickets(page = 1) {
+        const endpoint = '{% url "helpdesk:user_tickets-list" %}?page=' + page;
+
+        $.get(endpoint, function(data) {
+            $('#ticketsTable tbody').empty();
+            data.results.forEach(function(ticket) {
+                $('#ticketsTable tbody').append(`
+                    <tr>
+                        <td>${ticket.id}</td>
+                        <td>
+                            <a href="/tickets/${ticket.id}">${ticket.title}</a>
+                        </td>
+                        <td>${ticket.submitter}</td>
+                        <td>${ticket.status}</td>
+                        <td>${ticket.created}</td>
+                    </tr>
+                `);
+            });
+
+            $('#pagination').empty();
+            for (let i = 1; i <= data.total_pages; i++) {
+                $('#pagination').append(`
+                    <li class="page-item ${i === data.page ? 'active' : ''}">
+                        <a class="page-link" href="#" data-page="${i}">${i}</a>
+                    </li>
+                `);
+            }
+
+        });
+    }
+
+    fetchTickets();
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "helpdesk/base.html" %}
+{% load i18n %}
+
+{% block helpdesk_body %}
+<div class="container mt-4">
+    <h4 class="mb-3">Add / Update Phone Number</h4>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="user">Select User:</label>
+            <select name="user" id="user" class="form-control" required>
+                <option value="" disabled selected>Select a user</option>
+                {% for user in users %}
+                    <option value="{{ user.id }}">{{ user.username }} ({{ user.first_name }} {{ user.last_name }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group mt-3">
+            <label for="phone_number">Phone Number:</label>
+            <input type="text" name="phone_number" id="phone_number" class="form-control" required>
+        </div>
+
+        <div class="form-group mt-3">
+            <label for="designation">Designation:</label>
+            <input type="text" name="designation" id="designation" class="form-control" required>
+        </div>
+
+        <div class="form-group mt-3">
+            <label for="name_prefix">Name Prefix:</label>
+            <select name="name_prefix" id="name_prefix" class="form-control" required>
+                <option value="" disabled selected>Select a name prefix</option>
+                <option value="Mr.">Mr.</option>
+                <option value="Mrs.">Mrs.</option>
+                <option value="Ms.">Ms.</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">Save</button>
+        <a href="{% url 'helpdesk:usercomplete' %}" class="btn btn-secondary mt-3">Cancel</a>
+    </form>
+</div>
+{% endblock %}

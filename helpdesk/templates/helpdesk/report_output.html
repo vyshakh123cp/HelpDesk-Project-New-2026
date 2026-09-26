@@ -1,0 +1,253 @@
+{% extends "helpdesk/base.html" %}
+{% load i18n %}
+{% load static %}
+
+{% block helpdesk_title %}{% trans "Reports & Statistics" %}{% endblock %}
+
+{% block helpdesk_head %}
+    <!-- Add custom CSS for modern styling -->
+    <link rel="stylesheet" href="{% static 'helpdesk/css/custom-styles.css' %}">
+
+    <style>
+        /* Additional Custom Styles for Modern Look */
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            color: #333;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .card {
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            font-size: 1.25rem; /* Slightly smaller for a sleek look */
+            font-weight: 600;
+            border-bottom: 1px solid #e1e4e8;
+            background-color: #ffffff;
+            padding: 1rem;
+        }
+
+        .card-header i {
+            margin-right: 0.5rem; /* Slightly reduced margin */
+            color: #007bff;
+        }
+
+        .card-body {
+            padding: 1.5rem; /* Reduced padding for a tighter look */
+        }
+
+        .table {
+            border-radius: 0.5rem; /* Slightly smaller border radius */
+            overflow: hidden;
+        }
+
+        .table th, .table td {
+            padding: 0.75rem; /* Reduced padding */
+            vertical-align: middle;
+            font-size: 0.875rem; /* Modern font size */
+        }
+
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: #f9f9f9;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .table-bordered th, .table-bordered td {
+            border: 1px solid #dee2e6;
+        }
+
+        .table th {
+            background-color: #f8f9fa;
+            color: #6c757d;
+            font-weight: 500;
+            font-size: 0.875rem; /* Consistent font size */
+        }
+
+        .chart-container {
+            height: 350px; /* Adjusted height for a compact look */
+        }
+
+        .btn-outline-primary {
+            border-color: #007bff;
+            color: #007bff;
+            background-color: transparent;
+            font-size: 0.875rem; /* Consistent with other text */
+        }
+
+        .btn-outline-primary:hover {
+            background-color: #007bff;
+            color: #ffffff;
+        }
+    </style>
+{% endblock %}
+
+{% block helpdesk_breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="{% url 'helpdesk:report_index' %}">{% trans "Reports & Statistics" %}</a>
+</li>
+<li class="breadcrumb-item active">{{ title }}</li>
+{% endblock %}
+
+{% block helpdesk_body %}
+<div class="container">
+    <h2 class="mb-4 text-primary">{% trans "Reports & Statistics" %}</h2>
+
+    <div class="card mb-4 shadow-sm rounded">
+        <div class="card-header">
+            <i class="fas fa-chart-line"></i>
+            {{ title }}
+        </div>
+        <div class="card-body">
+            <button class="btn btn-outline-primary btn-download-pdf">
+                {% trans "Download PDF Report" %}
+            </button>
+            <div class="table-container mt-4">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                {% for h in headings %}
+                                    <th>{% if forloop.first %}{{ h|title }}{% else %}{{ h }}{% endif %}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in data %}
+                                <tr class='{% cycle 'bg-light' 'bg-white' %}'>
+                                    {% for f in d %}
+                                        <td>{{ f }}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                            <tr class="font-weight-bold">
+                                {% for f in total_data %}
+                                    <td>{{ f }}</td>
+                                {% endfor %}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="chart-container mt-4">
+                <div id="chart-content"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block helpdesk_js %}
+    <!-- Include modern JavaScript libraries -->
+    <script src="{% static 'helpdesk/vendor/flot/jquery.flot.js' %}"></script>
+    <script src="{% static 'helpdesk/vendor/flot/jquery.flot.categories.js' %}"></script>
+    <script src="{% static 'helpdesk/vendor/flot/jquery.flot.resize.js' %}"></script>
+    <script src="{% static 'helpdesk/vendor/flot/jquery.flot.time.js' %}"></script>
+    <script src="{% static 'helpdesk/vendor/flot/jquery.flot.tooltip.min.js' %}"></script>
+
+    <script src="{% static 'helpdesk/vendor/raphael/raphael.min.js' %}"></script>
+    <script src="{% static 'helpdesk/vendor/morrisjs/morris.min.js' %}"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.24/jspdf.plugin.autotable.min.js"></script>
+
+
+    {% if charttype == "date" %}
+    <script type='text/javascript'>
+        Morris.Line({
+            element: 'chart-content',
+            data: {% autoescape on %}{{ morrisjs_data|safe }}{% endautoescape %},
+            xkey: 'x',
+            ykeys: [{% for d in data %}{{ forloop.counter0 }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+            labels: [{% for n in series_names %}"{{ n }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+            xLabels: "month",
+            lineColors: ['#007bff', '#28a745', '#dc3545'], // Updated color palette
+            lineWidth: 2,
+            pointSize: 4,
+            smooth: true
+        });
+    </script>
+    {% elif charttype == "bar" %}
+    <script type='text/javascript'>
+        Morris.Bar({
+            element: 'chart-content',
+            data: {% autoescape on %}{{ morrisjs_data|safe }}{% endautoescape %},
+            xkey: 'x',
+            ykeys: [{% for d in data %}{{ forloop.counter0 }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+            labels: [{% for n in series_names %}"{{ n }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+            barColors: ['#007bff', '#28a745', '#dc3545'], // Updated color palette
+            barSizeRatio: 0.5
+        });
+    </script>
+    {% endif %}
+    
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const { jsPDF } = window.jspdf;
+
+            const breadcrumbTitle = "{{ title|escapejs }}";
+
+
+            
+    
+            function downloadPDF() {
+                const doc = new jsPDF();
+                const pageWidth = doc.internal.pageSize.getWidth();
+                let yOffset = 10;
+    
+                // 1. Add Title
+                doc.setFontSize(18);
+                doc.text("Ticket Report", 14, yOffset);
+                yOffset += 20;
+                doc.setFontSize(16);
+                doc.text(`Report of "${breadcrumbTitle}"`, 14, yOffset);
+                yOffset += 10;
+    
+                // 2. Capture Table as Image and Add to PDF
+                const tableElement = document.querySelector('.table-responsive');
+    
+                html2canvas(tableElement, { scale: 1 }).then((canvas) => {
+                    const imgData = canvas.toDataURL('image/png');
+                    const imgWidth = pageWidth - 30; // Adjust the image width for PDF
+                    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    
+                    doc.addImage(imgData, 'PNG', 15, yOffset, imgWidth, imgHeight);
+                    yOffset += imgHeight + 10;
+    
+                    // 3. Capture Chart as Image and Add to PDF
+                    const chartElement = document.getElementById('chart-content');
+    
+                    html2canvas(chartElement, { scale: 1 }).then((canvasChart) => {
+                        const chartImgData = canvasChart.toDataURL('image/png');
+                        const chartImgWidth = pageWidth - 30;
+                        const chartImgHeight = (canvasChart.height * chartImgWidth) / canvasChart.width;
+    
+                        doc.addImage(chartImgData, 'PNG', 15, yOffset, chartImgWidth, chartImgHeight);
+                        yOffset += chartImgHeight + 10;
+    
+                        // 4. Save the PDF
+                        doc.save('ticket_report.pdf');
+                    });
+                });
+            }
+    
+            document.querySelector('.btn-download-pdf').addEventListener('click', downloadPDF);
+        });
+    </script>
+    
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "helpdesk/base.html" %}
+{% load i18n %}
+
+{% block helpdesk_title %}
+    {% trans "Manage Queues" %}
+{% endblock %}
+
+{% block helpdesk_breadcrumb %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'helpdesk:system_settings' %}">{% trans "System Settings" %}</a>
+    </li>
+    <li class="breadcrumb-item active">{% trans "Manage Queues" %}</li>
+{% endblock %}
+
+{% block helpdesk_body %}
+
+
+<h2>{% trans "Queues" %}</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>{% trans "Queue Name" %}</th>
+            <th>{% trans "Email Address" %}</th>
+            <th>{% trans "Actions" %}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for queue in queues %}
+        <tr>
+            <td>{{ queue.title }}</td>
+            <td>{{ queue.email_address }}</td>
+            <td>
+                <a href="{% url 'helpdesk:edit_queue' queue.id %}" class="btn btn-sm btn-warning">{% trans "Edit" %}</a>
+                <form action="{% url 'helpdesk:delete_queue' queue.id %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm" 
+                        onclick="return confirm('Are you sure you want to delete this queue?');">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="{% url 'helpdesk:add_queue' %}" class="btn btn-success">Add Queue</a>
+{% endblock %}

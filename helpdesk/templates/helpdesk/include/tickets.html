@@ -1,0 +1,229 @@
+{% load i18n humanize %}
+<!-- Scoped CSS for a more modern and minimal table layout -->
+<style>
+    /* Sleek modern card design */
+    .custom-card {
+        border-radius: 6px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .custom-card-header, .custom-card-footer {
+        background-color: #f0f4f8; /* Subtle grey-blue background */
+        color: #333;
+        padding: 12px 15px;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .custom-card-body {
+        padding: 0;
+    }
+
+    .table-modern {
+        width: 100%;
+        border-collapse: collapse; /* Removed border-spacing for a cleaner look */
+        background-color: #fff;
+    }
+
+    .table-modern thead th {
+        background-color: #f7f9fc;
+        color: #333;
+        font-weight: bold;
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .table-modern tbody td {
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+        color: #444;
+    }
+
+    .table-modern tbody tr {
+        transition: background-color 0.3s ease;
+    }
+
+    .table-modern tbody tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    .table-modern tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .table-modern tbody td a {
+        color: #007bff;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    /* .table-modern tbody td a:hover {
+        text-decoration: underline;
+    } */
+
+    /* Pagination modern styling */
+    .pagination-modern .page-item.active .page-link {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    .pagination-modern .page-link {
+        color: #007bff;
+    }
+
+    .pagination-modern .page-item.disabled .page-link {
+        color: #bbb;
+    }
+
+    .custom-card-footer {
+        text-align: right;
+        padding: 10px;
+        background-color: #f0f4f8;
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .icon-check {
+        color: #28a745; /* Green color for tick */
+    }
+
+    .icon-cross {
+        color: #dc3545; /* Red color for cross */
+    }
+</style>
+
+
+<div class="custom-card">
+    <div class="custom-card-body">
+        <div class="table-responsive">
+            <table class="table table-modern">
+                <thead>
+                    <tr>
+                        <th style="width: 100px;">{% trans "Ticket No" %}</th>
+                        <th>{% trans "Ticket" %}</th>
+                        
+                        <th>{% trans "Submitter" %}</th>
+
+                        <th>{% trans "Priority" %}</th>
+                        
+                        {% if user.is_superuser %}
+                            <th>{% trans "Assigned to" %}</th>
+                        {% endif %}
+                        <!-- <th>{% trans "Status" %}</th> -->
+                        <th>{% trans "Last Update" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in ticket_list %}
+                    <tr class="{{ ticket.get_priority_css_class }}">
+                        <td>
+                            <a href="{{ ticket.get_absolute_url }}">{{ ticket.id }}</a>
+                        </td>
+                        <td>
+                            <a href="{{ ticket.get_absolute_url }}">{{ ticket.title }}</a>
+                        </td>
+
+                        <td>{{ ticket.submitter_email }}</td>
+                        
+                        <td>{{ ticket.priority }}</td>
+                        
+                        {% if user.is_superuser %}
+                            <td>
+                                {% if ticket.assigned_to %}
+                                    {% if ticket.assigned_to == request.user %}
+                                        You
+                                    {% else %}
+                                        {{ ticket.assigned_to }}
+                                    {% endif %}
+                                {% else %}
+                                    {% trans 'Unassigned' %}
+                                {% endif %}
+                            </td>
+                        {% endif %}
+
+                        <td>
+                            <span title='{{ ticket.modified|date:"DATETIME_FORMAT" }}'>
+                                {{ ticket.modified|naturaltime }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{% if user.is_superuser %}7{% else %}6{% endif %}">
+                            {% if ticket_list_empty_message %}
+                                {{ ticket_list_empty_message }}
+                            {% else %}
+                                {% trans "You do not have any pending tickets." %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+
+        {% if ticket_list.has_other_pages %}
+            <ul class="pagination pagination-modern justify-content-center mt-3">
+                {% if ticket_list.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{{ page_var }}=1">&laquo;&laquo;</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?{{ page_var }}={{ ticket_list.previous_page_number }}">&laquo;</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">&laquo;&laquo;</span></li>
+                    <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                {% endif %}
+                {% if ticket_list.paginator.num_pages > 5 %}
+                    {% for i in ticket_list.paginator.page_range|slice:"0:5" %}
+                    {% if ticket_list.number == i %}
+                        <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                    {% else %}
+                        <li class="page-item"><a class="page-link" href="?{{ page_var }}={{ i }}">{{ i }}</a></li>
+                    {% endif %}
+                    {% endfor %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                    <li class="page-item"><a class="page-link" href="?{{ page_var }}={{ ticket_list.paginator.num_pages|add:"-1" }}">{{ ticket_list.paginator.num_pages|add:"-1" }}</a></li>
+                    <li class="page-item"><a class="page-link" href="?{{ page_var }}={{ ticket_list.paginator.num_pages }}">{{ ticket_list.paginator.num_pages }}</a></li>
+                {% else %}
+                    {% for i in ticket_list.paginator.page_range %}
+                    {% if ticket_list.number == i %}
+                        <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                    {% else %}
+                        <li class="page-item"><a class="page-link" href="?{{ page_var }}={{ i }}">{{ i }}</a></li>
+                    {% endif %}
+                    {% endfor %}
+                {% endif %}
+                {% if ticket_list.has_next %}
+                    <li class="page-item"><a class="page-link" href="?{{ page_var }}={{ ticket_list.next_page_number }}">&raquo;</a></li>
+                    <li class="page-item"><a class="page-link" href="?{{ page_var }}={{ ticket_list.paginator.num_pages }}">&raquo;&raquo;</a></li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                    <li class="page-item disabled"><span class="page-link">&raquo;&raquo;</span></li>
+                {% endif %}
+            </ul>
+            <form class="d-inline-block ml-3" method="get">
+                <div class="input-group">
+                    <input type="number" class="form-control" name="{{ page_var }}" min="1" max="{{ ticket_list.paginator.num_pages }}" placeholder="{% trans 'Page' %}">
+                    <div class="input-group-append">
+                        <button class="btn btn-primary" type="submit">{% trans 'Go' %}</button>
+                    </div>
+                </div>
+            </form>
+        {% endif %}
+
+
+    </div>
+    <div class="custom-card-footer">
+        {% if ticket_list %}
+            Listing {{ ticket_list|length }} ticket(s).
+        {% else %}
+            {% trans "No tickets available." %}
+        {% endif %}
+    </div>
+</div>

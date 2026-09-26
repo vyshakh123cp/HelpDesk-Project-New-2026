@@ -1,0 +1,48 @@
+{% load i18n humanize %}
+{% load static %}
+{% load in_list %}
+<style>
+    .form-select-sm {
+        padding: 0.4rem 0.8rem;
+        border-radius: 0.25rem;
+        border: 1px solid #ced4da;
+        font-size: 0.875rem;
+    }
+    .form-label {
+        font-size: 0.9rem;
+        color: #495057;
+    }
+    .row.mb-2 {
+        margin-bottom: 0.75rem;
+    }
+    .form-text {
+        font-size: 0.8rem;
+    }
+</style>
+
+<div class="row mb-2">
+    <div class="col-sm-3">
+        <label for="id_owners" class="form-label">{% trans "Users" %}:</label>
+    </div>
+    <div class="col-sm-5">
+        <select id="id_owners" name="assigned_to" multiple="multiple" class="form-select form-select-sm" size="5">
+            {% with magic_number=-1 %}
+            <option value="{{ magic_number }}"{% if magic_number|in_list:query_params.filtering.assigned_to__id__in %} selected{% endif %}>
+                {% trans "Unassigned" %}
+            </option>
+            {% endwith %}
+            {% for u in user_choices %}
+            <option value="{{ u.id }}"{% if u.id|in_list:query_params.filtering.assigned_to__id__in %} selected{% endif %}>
+                {{ u.first_name }} {{ u.last_name|default:u.username }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-sm-5 offset-sm-3">
+        <small class="form-text text-muted">{% trans "Ctrl-Click to select multiple options" %}</small>
+    </div>
+</div>
+

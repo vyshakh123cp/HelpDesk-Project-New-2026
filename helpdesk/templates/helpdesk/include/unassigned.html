@@ -1,0 +1,144 @@
+{% load i18n humanize %}
+
+<style>
+    .pagination {
+        justify-content:center;
+    }
+    .icon-eye{
+        margin-right: 5px;
+    }
+    .icon-trash, .icon-eye {
+        color: #5791cf;
+        text-decoration: none;
+        font-size: 14px;
+    }
+    .icon-trash:hover{
+        color: #ed4e4e;
+    }
+    .icon-eye:hover{
+        color: #3b7cc2;
+    }
+</style>
+
+<div class="custom-card mb-4">
+    <div class="custom-card-header">
+        <i class="fas fa-table"></i>
+        {% trans "Unassigned Tickets" %} {% trans "(pick up a ticket if you start to work on it)" %}
+    </div>
+    <div class="custom-card-body">
+        <div class="table-responsive">
+            <table class="table table-modern">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">{% trans "Ticket No" %}</th>
+                        <th style="width: 530px;">{% trans "Ticket" %}</th>
+                        <th>{% trans "Priority" %}</th>
+                        <th>{% trans "Submitter" %}</th>
+                        <th>{% trans "Created" %}</th>
+                        {% if is_manager or user.is_superuser %}
+                        <th>{% trans "Actions" %}</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                {% for ticket in unassigned_tickets %}
+                    <tr class="{{ ticket.get_priority_css_class }}">
+                        <td><a href='{{ ticket.get_absolute_url }}'>{{ ticket.id }}</a></td>
+                        <td style="width: 530px;"><a href='{{ ticket.get_absolute_url }}'>{{ ticket.title }}</a></td>
+                        <td>{{ ticket.priority }}</td>
+                        <td style="font-size: 14px;">{{ ticket.submitter_email }}</td>
+                        <td>{{ ticket.created|date:"M d, Y" }}</td>
+                        
+                        <td>
+                            {% if is_manager or user.is_superuser %}
+                            <a href='{{ ticket.get_absolute_url }}'><i class="fas fa-eye icon-eye"></i></a>
+                            {% endif %}
+                            {% if is_manager or user.is_superuser %} 
+                            <a href="#" onclick="return confirmDelete('{% url 'helpdesk:dashboard_delete' ticket.id %}?next=dashboard')"><i class="fas fa-trash icon-trash"></i></a>
+                            <script>
+                                function confirmDelete(url) {
+                                    if (confirm("Delete ticket?")) {
+                                        window.location.href = url;
+                                    }
+                                    return false;
+                                }
+                            </script>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="text-center">{% trans "There are no unassigned tickets." %}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="pagination">
+        <nav aria-label="Pagination">
+            <ul class="pagination">
+                <!-- Previous and First Page Links -->
+                {% if unassigned_tickets.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?ut_page_unassigned=1" aria-label="First">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?ut_page_unassigned={{ unassigned_tickets.previous_page_number }}" aria-label="Previous">
+                        <span aria-hidden="true">&lsaquo;</span>
+                    </a>
+                </li>
+                {% endif %}
+    
+                <!-- Page Number Links -->
+                {% for num in unassigned_tickets.paginator.page_range %}
+                    {% if num == 1 or num == unassigned_tickets.paginator.num_pages %}
+                    <!-- Always show first and last pages -->
+                    <li class="page-item {% if unassigned_tickets.number == num %}active{% endif %}">
+                        <a class="page-link" href="?ut_page_unassigned={{ num }}">{{ num }}</a>
+                    </li>
+                    {% elif num >= unassigned_tickets.number|add:'-2' and num <= unassigned_tickets.number|add:'2' %}
+                    <!-- Show two pages before and after the current page -->
+                    <li class="page-item {% if unassigned_tickets.number == num %}active{% endif %}">
+                        <a class="page-link" href="?ut_page_unassigned={{ num }}">{{ num }}</a>
+                    </li>
+                    {% elif num == unassigned_tickets.number|add:'-3' or num == unassigned_tickets.number|add:'3' %}
+                    <!-- Add ellipsis for skipped ranges -->
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+    
+                <!-- Next and Last Page Links -->
+                {% if unassigned_tickets.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?ut_page_unassigned={{ unassigned_tickets.next_page_number }}" aria-label="Next">
+                        <span aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?ut_page_unassigned={{ unassigned_tickets.paginator.num_pages }}" aria-label="Last">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Input field to directly go to a page -->
+    <form method="get" class="d-inline-block ml-3">
+        <div class="input-group">
+            <input type="number" name="ut_page_unassigned" class="form-control" placeholder="{% trans 'Page' %}" 
+                   min="1" max="{{ unassigned_tickets.paginator.num_pages }}" required>
+            <button type="submit" class="btn btn-primary">{% trans "Go" %}</button>
+        </div>
+    </form>
+
+    <div class="custom-card-footer">
+        Listing {{ unassigned_tickets|length }} ticket(s).
+    </div>
+</div>

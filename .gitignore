@@ -1,0 +1,16 @@
+*.sqlite3
+*.sqlite3-journal
+
+__pycache__/
+*.py[cod]
+
+venv/
+env/
+myenv/
+
+.env
+
+media/
+staticfiles/
+
+.vscode/

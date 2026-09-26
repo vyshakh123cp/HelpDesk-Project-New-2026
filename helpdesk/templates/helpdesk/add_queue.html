@@ -1,0 +1,150 @@
+{% extends "helpdesk/base.html" %}
+{% load i18n %}
+{% load custom_filters %}
+{% block helpdesk_title %}
+    {% trans "Add Queue" %}
+{% endblock %}
+
+{% block helpdesk_breadcrumb %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'helpdesk:system_settings' %}">{% trans "System Settings" %}</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{% url 'helpdesk:manage_queues' %}">{% trans "Manage Queues" %}</a>
+    </li>
+    <li class="breadcrumb-item active">{% trans "Add Queue" %}</li>
+{% endblock %}
+
+{% block helpdesk_body %}
+<h2>{% trans "Add Queue" %}</h2>
+
+<form method="post" class="form-group">
+    {% csrf_token %}
+    
+    <!-- Text Input Fields -->
+    <div class="mb-3">
+        {{ form.title.label_tag }}  <!-- Label -->
+        {{ form.title|add_class:"form-control" }} <!-- Text input field -->
+    </div>
+    <div class="mb-3">
+        {{ form.slug.label_tag }}  <!-- Label -->
+        {{ form.slug|add_class:"form-control" }} <!-- Text input field -->
+        {% if form.slug.help_text %}
+            <small class="form-text text-muted">{{ form.slug.help_text }}</small>
+        {% endif %}
+    </div>
+    <div class="mb-3">
+        {{ form.email_address.label_tag }}
+        {{ form.email_address|add_class:"form-control" }}
+        {% if form.email_address.help_text %}
+            <small class="form-text text-muted">{{ form.email_address.help_text }}</small>
+        {% endif %}
+    </div>
+
+    <!-- Checkbox Inputs (no form-control class) -->
+    <div class="form-check mb-3">
+        {{ form.allow_public_submission }} <!-- Checkbox field (without form-control) -->
+        {{ form.allow_public_submission.label_tag }}
+        {% if form.allow_public_submission.help_text %}
+            <small class="form-text text-muted">{{ form.allow_public_submission.help_text }}</small>
+        {% endif %}
+    </div>
+    <div class="form-check mb-3">
+        {{ form.allow_email_submission }} <!-- Checkbox field -->
+        {{ form.allow_email_submission.label_tag }}
+        {% if form.allow_email_submission.help_text %}
+            <small class="form-text text-muted">{{ form.allow_email_submission.help_text }}</small>
+        {% endif %}
+    </div>
+
+    <!-- Text Input Fields -->
+    <div class="mb-3">
+        {{ form.new_ticket_cc.label_tag }}
+        {{ form.new_ticket_cc|add_class:"form-control" }}
+        {% if form.new_ticket_cc.help_text %}
+            <small class="form-text text-muted">{{ form.new_ticket_cc.help_text }}</small>
+        {% endif %}
+    </div>
+    <div class="mb-3">
+        {{ form.updated_ticket_cc.label_tag }}
+        {{ form.updated_ticket_cc|add_class:"form-control" }}
+        {% if form.updated_ticket_cc.help_text %}
+            <small class="form-text text-muted">{{ form.updated_ticket_cc.help_text }}</small>
+        {% endif %}
+    </div>
+
+    <!-- Checkbox Input -->
+    <div class="form-check mb-3">
+        {{ form.enable_notifications_on_email_events }} <!-- Checkbox field -->
+        {{ form.enable_notifications_on_email_events.label_tag }}
+        {% if form.enable_notifications_on_email_events.help_text %}
+            <small class="form-text text-muted">{{ form.enable_notifications_on_email_events.help_text }}</small>
+        {% endif %}
+    </div>
+
+    <!-- Select Dropdown -->
+    <div class="mb-3">
+        {{ form.email_box_type.label_tag }}
+        {{ form.email_box_type|add_class:"form-select" }}
+        {% if form.email_box_type.help_text %}
+            <small class="form-text text-muted">{{ form.email_box_type.help_text }}</small>
+        {% endif %}
+    </div>
+
+    <!-- Text Input Fields -->
+    <div class="mb-3">
+        {{ form.email_box_host.label_tag }}
+        {{ form.email_box_host|add_class:"form-control" }}
+        {% if form.email_box_host.help_text %}
+            <small class="form-text text-muted">{{ form.email_box_host.help_text }}</small>
+        {% endif %}
+    </div>
+    <div class="mb-3">
+        {{ form.email_box_port.label_tag }}
+        {{ form.email_box_port|add_class:"form-control" }}
+        {% if form.email_box_port.help_text %}
+            <small class="form-text text-muted">{{ form.email_box_port.help_text }}</small>
+        {% endif %}
+    </div>
+
+    <!-- Checkbox Input -->
+    <div class="form-check mb-3">
+        {{ form.email_box_ssl }} <!-- Checkbox field -->
+        {{ form.email_box_ssl.label_tag }}
+        {% if form.email_box_ssl.help_text %}
+            <small class="form-text text-muted">{{ form.email_box_ssl.help_text }}</small>
+        {% endif %}
+    </div>
+
+    <!-- Text Input Fields -->
+    <div class="mb-3">
+        {{ form.email_box_user.label_tag }}
+        {{ form.email_box_user|add_class:"form-control" }}
+        {% if form.email_box_user.help_text %}
+            <small class="form-text text-muted">{{ form.email_box_user.help_text }}</small>
+        {% endif %}
+    </div>
+    <div class="mb-3">
+        {{ form.email_box_pass.label_tag }}
+        {{ form.email_box_pass|add_class:"form-control" }}
+        {% if form.email_box_pass.help_text %}
+            <small class="form-text text-muted">{{ form.email_box_pass.help_text }}</small>
+        {% endif %}
+    </div>
+    <div class="mb-3">
+        {{ form.email_box_interval.label_tag }}
+        {{ form.email_box_interval|add_class:"form-control" }}
+        {% if form.email_box_interval.help_text %}
+            <small class="form-text text-muted">{{ form.email_box_interval.help_text }}</small>
+        {% endif %}
+    </div>
+    <!-- <div class="mb-3">
+        {{ form.default_owner.label_tag }}
+        {{ form.default_owner|add_class:"form-control" }}
+    </div> -->
+
+    <!-- Submit Button -->
+    <button type="submit" class="btn btn-primary">{% trans "Save Changes" %}</button>
+</form>
+
+{% endblock %}

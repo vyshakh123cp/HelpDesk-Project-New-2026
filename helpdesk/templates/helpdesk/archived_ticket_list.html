@@ -1,0 +1,171 @@
+{% extends "helpdesk/base.html" %}
+{% load i18n humanize static in_list %}
+{% block helpdesk_head %}
+<style>
+ /* Sleek modern card design */
+ .custom-card {
+        border-radius: 6px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .custom-card-header, .custom-card-footer {
+        background-color: #f0f4f8; /* Subtle grey-blue background */
+        color: #333;
+        padding: 12px 15px;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .custom-card-body {
+        padding: 0;
+    }
+
+    .table-modern {
+        width: 100%;
+        border-collapse: collapse; /* Removed border-spacing for a cleaner look */
+        background-color: #fff;
+    }
+
+    .table-modern thead th {
+        background-color: #f7f9fc;
+        color: #333;
+        font-weight: bold;
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .table-modern tbody td {
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+        color: #444;
+    }
+
+    .table-modern tbody tr {
+        transition: background-color 0.3s ease;
+    }
+
+    .table-modern tbody tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    .table-modern tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .table-modern tbody td a {
+        color: #007bff;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    /* .table-modern tbody td a:hover {
+        text-decoration: underline;
+    } */
+
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    .btn-primary:hover {
+        background-color: #0056b3;
+        border-color: #004085;
+    }
+
+    .btn-danger {
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+
+    .btn-danger:hover {
+        background-color: #c82333;
+        border-color: #bd2130;
+    }
+
+    .form-label {
+        font-weight: 600;
+    }
+
+</style>
+
+{% endblock %}
+
+{% block helpdesk_body %}
+<form method="post" action="{% url 'helpdesk:archived_mass_update' %}">
+    {% csrf_token %}
+
+    {% if user.is_superuser %}
+    <div class="custom-card mb-4">
+        <div class="custom-card-header">
+            <i class="fas fa-archive"></i> Archived Tickets
+        </div>
+        <div class="custom-card-body">
+            <div class="table-responsive">
+                <table class="table table-modern" id="archivedTicketTable">
+                    <thead>
+                        <tr>
+                            <th>Ticket No</th>
+                            <th>Ticket</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Assigned to</th>
+                            <th>Submitter</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in archived_tickets %}
+                        <tr>
+                            <td><input type="checkbox" name="ticket_id" value="{{ ticket.id }}" class="ticket_multi_select"> {{ ticket.id }}</td>
+                            <td><a href="{% url 'helpdesk:view' ticket.id %}" class="ticket-link">{{ ticket.title }}</a></td>
+                            <td>{{ ticket.status }}</td>
+                            <td>{{ ticket.created|timesince }}</td>
+                            <td>{{ ticket.assigned_to }}</td>
+                            <td>{{ ticket.submitter_email }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center">No archived tickets found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="custom-card-footer">
+            <div class="form-group mb-3">
+                <label class="form-label">With Selected Tickets:</label>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <button type="submit" name="action" value="unarchive" class="btn btn-primary btn-sm">
+                        <i class="fas fa-box-open"></i> Unarchive
+                    </button>
+
+                    <button type="submit" name="action" value="delete" class="btn btn-danger btn-sm">
+                        <i class="fas fa-trash-alt"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</form>
+
+
+<script>
+$(document).ready(function () {
+    $("#select_all_btn").click(function () {
+        $(".ticket_multi_select").prop('checked', true);
+    });
+    $("#select_none_btn").click(function () {
+        $(".ticket_multi_select").prop('checked', false);
+    });
+    $("#select_inverse_btn").click(function () {
+        $(".ticket_multi_select").each(function () {
+            $(this).prop('checked', !$(this).prop('checked'));
+        });
+    });
+});
+</script>
+{% endblock %}

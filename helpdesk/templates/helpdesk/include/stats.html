@@ -1,0 +1,150 @@
+{% load i18n %}
+
+{% block helpdesk_head %}
+<!-- Font Awesome 6 CDN (Free Version) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+  /* Card Styling */
+  .card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    color: #333;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .card-body {
+    padding: 1.5rem;
+    flex: 1;
+  }
+  h3 {
+    font-size: 2rem;
+    color: #007bff;
+    margin-bottom: 0.5rem;
+  }
+
+  h6 {
+    font-size: 0.875rem;
+    color: #6c757d;
+    text-transform: uppercase;
+  }
+  .card-footer {
+    background-color: #007bff;
+    color: #ffffff;
+    font-weight: bold;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: none;
+    height: 60px;
+    text-decoration: none !important;
+  }
+  .card-footer i {
+    color: #ffffff;
+  }
+
+  .card-footer a {
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  .card-footer a:hover {
+    color: #e3e3e3;
+  }
+  .card-body-icon {
+    font-size: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    margin-left: 1rem;
+    background-color: #f0f0f0;
+    color: #333;
+  }
+  .fa-calendar-day {
+    color: #007bff;
+  }
+
+  .fa-calendar-week {
+    color: #ffc107;
+  }
+
+  .fa-calendar-alt {
+    color: #28a745;
+  }
+  
+  .fa-info-circle {
+    color: #6c757d;
+  }
+  .alert{
+    margin: 0 !important;
+    padding: 17px;
+  }
+</style>
+{% endblock %}
+
+<!-- Modern and Elegant Icon Cards for Dashboard -->
+<div class="row mt-10">
+
+  <div class="col-xl-3 col-sm-6 stat-cards">
+    <div class="card text-dark border-0 rounded-lg h-100">
+      <div class="card-body d-flex align-items-center">
+        <div>
+          <h3 class="font-weight-bold">{{ unassigned_tickets_count }}</h3>
+          <h6 class="mb-0">Unassigned Tickets</h6>
+        </div>
+        <div class="card-body-icon">
+          <i class="fas fa-calendar-day"></i>
+        </div>
+      </div>
+      <a class="card-footer" href="{% url 'helpdesk:unassigned_list' %}">
+        <span>View Tickets</span>
+        <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-sm-6 stat-cards">
+    <div class="card text-dark border-0 rounded-lg h-100">
+      <div class="card-body d-flex align-items-center">
+        <div>
+          <h3 class="font-weight-bold">{{ open_assigned_tickets_count }}</h3>
+          <h6 class="mb-0">Open Assigned Tickets</h6>
+        </div>
+        <div class="card-body-icon">
+          <i class="fas fa-calendar-day"></i>
+        </div>
+      </div>
+      <a class="card-footer" href="{% url 'helpdesk:open_assigned_list' %}">
+        <span>View Tickets</span>
+        <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-sm-6 stat-cards">
+    <div class="card text-dark border-0 rounded-lg h-100">
+      <div class="card-body d-flex align-items-center">
+        <div>
+          <h3 class="font-weight-bold">{{ closed_tickets_count }}</h3>
+          <h6 class="mb-0">Closed Tickets</h6>
+        </div>
+        <div class="card-body-icon">
+          <i class="fas fa-calendar-day"></i>
+        </div>
+      </div>
+      <a class="card-footer" href="{% url 'helpdesk:closed_list' %}">
+        <span>View Tickets</span>
+        <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+
+</div>

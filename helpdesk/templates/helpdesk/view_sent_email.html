@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Sent Email</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f4f4;
+            padding: 40px;
+        }
+        .container {
+            max-width: 800px;
+            background: white;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .label {
+            font-weight: bold;
+            color: #555;
+        }
+        .value {
+            margin-bottom: 20px;
+        }
+        .message-content {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+        a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Email Details</h2>
+        <div class="value"><span class="label">To:</span> {{ email.to_email }}</div>
+        <div class="value"><span class="label">Subject:</span> {{ email.subject }}</div>
+        {% if email.cc %}
+            <div class="value"><span class="label">CC:</span> {{ email.cc }}</div>
+        {% endif %}
+        {% if email.bcc %}
+            <div class="value"><span class="label">BCC:</span> {{ email.bcc }}</div>
+        {% endif %}
+        <div class="value"><span class="label">Sent At:</span> {{ email.sent_at|date:"Y-m-d H:i" }}</div>
+
+        <div class="label">Message:</div>
+        <div class="message-content">
+            {{ email.message|linebreaksbr }}
+        </div>
+
+        <div class="label" style="margin-top: 10px;">Signature:</div>
+        <div style="margin-top: 8px;">
+            <div style="font-family:sans-serif; font-size:14px; line-height: 1.2rem; border: 1px solid #ddd; padding: 15px; border-radius: 8px; background-color: #fafafa;">
+                Thanking you<br><br>
+                {% if email.user.first_name and email.user.last_name %}
+                    {{ email.user.profile.name_prefix|default:"" }}. {{ email.user.first_name }} {{ email.user.last_name }}
+                {% else %}
+                    {{ email.user.profile.name_prefix|default:"" }}. {{ email.user }}
+                {% endif %}
+                <br>
+                {% if email.user.profile.designation %}
+                    {{ email.user.profile.designation }}<br>
+                {% endif %}
+                Phone : {{ email.user.profile.phone_number }}<br><br>
+                                        
+                <strong>P Mohan & Associates LLP</strong><br>
+                <strong>Chartered Accountants</strong><br><br>
+                <strong>Tellicherry Office</strong><br>
+                Office No. CS-1 | Jubilee Complex | Thalassery - 670101 | Kannur | Kerala | India <br>
+                Ph(O):+91 4902322832, 8891022832<br>
+                <a href="mailto:info@pmallp.in">info@pmallp.in</a><br><br>
+                <strong>Bangalore Office</strong><br>
+                Office No.1098 | 2nd Floor, Near Poorna Pragna School | New Tippasandra - 560075 | Bangalore | Karnataka | India <br>
+                Ph(O): +91 8029710457 | 7356837077<br>
+                <a href="mailto:blrca@pmallp.in">blrca@pmallp.in</a>
+            </div>
+        </div>
+        
+        {% if email.attachments.all %}
+            <div class="attachments" style="margin-top: 10px;">
+                <div class="label">Attachments:</div>
+                <ul class="attachment-list">
+                    {% for attachment in email.attachments.all %}
+                        <li>
+                            <a href="{{ attachment.file.url }}" target="_blank">
+                                <i class="fa fa-paperclip"></i> {{ attachment.file.name }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <br>
+        
+        <div style="display: flex; justify-content: space-between;">
+            <a href="{% url 'helpdesk:sent_emails' %}" style="background:#0066cc;color:white;padding:8px 14px;border-radius:6px;">&larr; Back to Sent Emails</a>
+            <a href="{% url 'helpdesk:forward_email' email.id %}" style="background:#0066cc;color:white;padding:8px 14px;border-radius:6px;">Forward Email &rarr;</a>
+        </div>
+
+    </div>
+</body>
+</html>

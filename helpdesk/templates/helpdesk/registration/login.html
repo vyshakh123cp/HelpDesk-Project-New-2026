@@ -1,0 +1,317 @@
+{% extends "helpdesk/public_base.html" %}{% load i18n bootstrap4form %}
+{% block helpdesk_title %}{% trans "Helpdesk Login" %}{% endblock %}
+
+{% block helpdesk_body %}
+
+{% if request.user.is_authenticated %}
+    <meta http-equiv="REFRESH" content="0;url={% url 'helpdesk:home' %}">
+{% else %}
+
+<!-- Add Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<!-- Custom CSS -->
+<style>
+    body {
+        background-color: #f5f7fb;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .login-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(149, 157, 165, 0.2);
+        overflow: hidden;
+        width: 100%;
+        margin-bottom: 20px;
+    }
+    
+    .login-header {
+        background: #4361ee;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .login-header h4 {
+        margin: 0;
+        font-weight: 500;
+        font-size: 1.2rem;
+    }
+    
+    .login-body {
+        padding: 30px;
+    }
+    
+    .login-footer {
+        padding: 15px;
+        text-align: center;
+        border-top: 1px solid #eaedf3;
+        background-color: #f9fafc;
+    }
+    
+    .login-footer a {
+        color: #4361ee;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+    
+    .login-footer a:hover {
+        text-decoration: underline;
+        color: #3246b8;
+    }
+    
+    .login-alert {
+        background-color: #fff0f0;
+        border-left: 4px solid #ff6b6b;
+        color: #e63946;
+        padding: 12px 15px;
+        margin-bottom: 25px;
+        border-radius: 4px;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .login-alert i {
+        margin-right: 8px;
+        font-size: 1rem;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #4f5d75;
+        font-size: 0.9rem;
+    }
+    
+    .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        background-color: #f5f7fb;
+        border-radius: 6px;
+        transition: all 0.3s;
+        border: 1px solid #e1e5eb;
+    }
+    
+    .input-wrapper:focus-within {
+        border-color: #4361ee;
+        box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        background-color: #fff;
+    }
+    
+    .input-wrapper i {
+        color: #9aa3b2;
+        padding: 0 15px;
+        font-size: 1rem;
+    }
+    
+    .input-wrapper input {
+        width: 100%;
+        padding: 12px 15px 12px 0;
+        border: none;
+        background: transparent;
+        font-size: 1rem;
+        color: #364152;
+        outline: none;
+    }
+    
+    .input-wrapper input::placeholder {
+        color: #9aa3b2;
+    }
+    
+    .toggle-password {
+        background: transparent;
+        border: none;
+        color: #9aa3b2;
+        padding: 0 15px;
+        cursor: pointer;
+        font-size: 1rem;
+        margin-left: auto;
+        outline: none;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        transition: color 0.2s;
+    }
+    
+    .toggle-password:hover {
+        color: #4361ee;
+    }
+    
+    .login-button {
+        width: 100%;
+        padding: 12px;
+        background: #4361ee;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 4px 6px rgba(67, 97, 238, 0.15);
+    }
+    
+    .login-button:hover {
+        background: #3246b8;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(67, 97, 238, 0.2);
+    }
+
+    .login-button:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 4px rgba(67, 97, 238, 0.1);
+    }
+    
+    .remember-me {
+        display: flex;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+    
+    .checkbox-container {
+        display: flex;
+        align-items: center;
+        position: relative;
+        cursor: pointer;
+        user-select: none;
+    }
+    
+    .checkbox-container input {
+        position: absolute;
+        opacity: 0;
+        cursor: pointer;
+        height: 0;
+        width: 0;
+    }
+    
+    .checkmark {
+        height: 18px;
+        width: 18px;
+        background-color: #f5f7fb;
+        border: 1px solid #e1e5eb;
+        border-radius: 3px;
+        margin-right: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+    
+    .checkbox-container input:checked ~ .checkmark {
+        background-color: #4361ee;
+        border-color: #4361ee;
+    }
+    
+    .checkmark:after {
+        content: "";
+        position: absolute;
+        display: none;
+        width: 5px;
+        height: 10px;
+        border: solid white;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+    
+    .checkbox-container input:checked ~ .checkmark:after {
+        display: block;
+    }
+    
+    .checkbox-text {
+        font-size: 0.9rem;
+        color: #4f5d75;
+    }
+</style>
+
+
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-6">
+            <div class="login-card">
+                <div class="login-header">
+                    <h4>{% trans 'Helpdesk Login' %}</h4>
+                </div>
+                <div class="login-body">
+                    <form role="form" method='post' action='./'>
+                        {% if form.errors %}
+                        <div class="login-alert">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>{% trans "Invalid credentials. Please try again." %}</span>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="username" name="username" 
+                                       placeholder="Enter your username" required="required" autofocus="autofocus">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="password" name="password" 
+                                       placeholder="Enter your password" required="required">
+                                <button type="button" class="toggle-password" onclick="togglePasswordVisibility()">
+                                    <i class="fas fa-eye" id="passwordToggleIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <button type="submit" class="login-button">
+                                {% trans "Sign In" %}
+                            </button>
+                        </div>
+                        
+                        {% if next %}
+                          <input type="hidden" name="next" value="{{ next }}" />
+                        {% endif %}
+                        {% csrf_token %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Password Toggle JavaScript -->
+<script>
+  // Wait for the DOM to be fully loaded
+  document.addEventListener('DOMContentLoaded', function() {
+      // Ensure this function exists in the global scope
+      window.togglePasswordVisibility = function() {
+          const passwordInput = document.getElementById('password');
+          const toggleIcon = document.getElementById('passwordToggleIcon');
+          
+          if (passwordInput.type === 'password') {
+              passwordInput.type = 'text';
+              toggleIcon.classList.remove('fa-eye');
+              toggleIcon.classList.add('fa-eye-slash');
+          } else {
+              passwordInput.type = 'password';
+              toggleIcon.classList.remove('fa-eye-slash');
+              toggleIcon.classList.add('fa-eye');
+          }
+      };
+  });
+</script>
+
+{% endblock %}
+

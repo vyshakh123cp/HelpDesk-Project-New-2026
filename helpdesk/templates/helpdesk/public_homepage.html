@@ -1,0 +1,173 @@
+{% extends "helpdesk/public_base.html" %}
+{% load i18n bootstrap4form %}
+{% load static %}
+{% block helpdesk_head %}
+<!-- Add this to the <head> section of your base template -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<style>
+ 
+    /* Hero Section */
+    #hero {
+        padding: 10px 15px;
+        color: #333;
+        text-align: left;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); /* Soft shadow for hero section */
+    }
+
+    .kicker {
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #777; /* Softer grey for kicker */
+    }
+
+    .jumbo {
+        font-size: 3.2rem;
+        font-weight: 600;
+        margin: 20px 0;
+        color: #222; /* Darker for more contrast */
+    }
+
+    .hero-img {
+        width: 85%;
+        height: auto;
+    }
+
+    /* Features Section */
+    #features {
+        padding: 60px 15px;
+        background-color: #f9f9f9; /* Light background for contrast */
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        justify-content: center;
+    }
+
+    .feature-card {
+        background-color: #ffffff;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .icon {
+        font-size: 2rem;
+        color: #037bff;
+        margin-bottom: 10px;
+    }
+
+   /* Example icons using Font Awesome */
+#auto-generate-icon {
+    content: '\f0e8'; /* Email icon */
+    font-family: 'Font Awesome 5 Free'; /* Make sure the font family is correct */
+    font-weight: 900; /* Font Awesome icons are typically bold */
+}
+
+#real-time-tracking-icon {
+    content: '\f017'; /* Clock icon */
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+}
+
+#custom-alerts-icon {
+    content: '\f0f3'; /* Bell icon */
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+}
+
+    h3 {
+        font-size: 1.25rem;
+        color: #333;
+        margin: 10px 0;
+    }
+
+    p {
+        font-size: 1rem;
+        color: #666;
+    }
+
+    /* Responsive styles */
+    @media (max-width: 768px) {
+        .features-grid {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+    }
+
+    @media (max-width: 480px) {
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Additional styles */
+    .img-left {
+        width: 82%;
+        height: auto;
+    }
+</style>
+{% endblock %}
+
+{% block helpdesk_body %}
+<section id="hero">
+    <div class="container">
+        <div class="row" style="align-items: center!important;;">
+            <div class="col-sm-6">
+                <p class="kicker">Ticket Management</p>
+                <h1 class="jumbo">PMA Helpdesk: Support Simplified</h1>
+                <p>We streamline your support process by allowing customers to generate tickets directly via email, ensuring quick and efficient resolution of issues.</p>
+                <a href="{% url 'helpdesk:login' %}?next={% if next %}{{ next|escape }}{% else %}{% url 'helpdesk:home' %}{% endif %}" class="btn btn-primary px-4">LogIn</a>
+            </div>
+            <div class="col-sm-6">
+                <!-- <img src="https://assets.codepen.io/772926/hero.png" class="hero-img" alt=""> -->
+                <img src="{% static 'helpdesk/img/hero.png' %}" class="img-left" alt="hero">
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="features" class="features-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-6">
+                <p class="kicker">Features of Our Ticketing System</p>
+                <!-- <img src="https://assets.codepen.io/772926/section-img-02.png" class="img-left" alt=""> -->
+                <img src="{% static 'helpdesk/img/report.png' %}" class="img-left" alt="report">
+                <div class="feature-card">
+                    <i class="fas fa-bell icon"></i>
+                    <h3>Customizable Alerts</h3>
+                    <p>Set up notifications and alerts to stay informed about ticket updates and important actions.</p>
+                </div>
+            </div>
+            <div class="col-sm-6" style="padding-top: 10%;">
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-envelope icon"></i>
+                        <h3>Automated Ticket Generation</h3>
+                        <p>Convert email inquiries into support tickets automatically, reducing manual data entry and streamlining your workflow.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-clock icon"></i>
+                        <h3>Real-Time Tracking</h3>
+                        <p>Monitor the status of each ticket in real-time to ensure timely follow-ups and resolution.</p>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block helpdesk_js %}
+{% endblock %}

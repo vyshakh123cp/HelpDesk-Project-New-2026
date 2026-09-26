@@ -1,0 +1,619 @@
+{% extends "helpdesk/base.html" %}
+
+{% load i18n humanize static in_list %}
+
+{% block helpdesk_title %}{% trans "Tickets" %}{% endblock %}
+
+{% block helpdesk_head %}
+<!-- Timeline 3 CSS -->
+{% if helpdesk_settings.HELPDESK_USE_CDN %}
+<link title="timeline-styles" rel="stylesheet" href="https://cdn.knightlab.com/libs/timeline3/latest/css/timeline.css">
+{% else %}
+<link title="timeline-styles" rel="stylesheet" href="{% static 'helpdesk/vendor/timeline3/css/timeline.css' %}">
+{% endif %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    /* Basic resets */
+    body {
+        font-family: 'Roboto', sans-serif;
+        background-color: #f0f2f5;
+        margin: 0;
+        padding: 0;
+    }
+
+    .table-wrapper {
+        margin: 20px auto;
+        max-width: 95%;
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #ffffff;
+        border-radius: 8px;
+        overflow: hidden;
+        table-layout: fixed;
+    }
+
+    thead th {
+        background-color: #f7f9fc;
+        color: #333333; 
+        padding: 16px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid #e0e5ec;
+        white-space: nowrap;
+    }
+
+    tbody td {
+        padding: 16px;
+        border-bottom: 1px solid #e0e5ec;
+        color: #444444;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    tbody tr {
+        background-color: #ffffff;
+        transition: background-color 0.3s;
+    }
+
+    tbody tr:hover {
+        background-color: #f0f5f9;
+        cursor: pointer;
+    }
+
+    /* Remove underline from ticket list links */
+    .tickettitle a {
+        text-decoration: none;
+        color: #007bff;
+    }
+
+    .tickettitle a:hover {
+        color: #0056b3;
+        text-decoration: underline;
+    }
+    @media (max-width: 768px) {
+        thead th, tbody td {
+            padding: 12px;
+            font-size: 14px;
+        }
+
+        table {
+            table-layout: auto;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+        }
+    }
+</style>
+<style>
+    .modern-filter-form {
+    padding: 15px;
+    background-color: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    max-width: 800px;
+    margin: 15px auto;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filter-box {
+    background-color: #f9f9f9;
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.filter-toggle-btn {
+    width: 100%;
+    padding: 12px;
+    background-color: transparent;
+    color: black;
+    border: 1px solid deepskyblue;
+    border-radius: 6px;
+    text-align: left;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.filter-toggle-btn:hover {
+    background-color: deepskyblue;
+}
+
+.filter-toggle-btn i {
+    transition: transform 0.2s;
+}
+
+.filter-content {
+    display: none;
+    padding: 12px;
+    background-color: #ffffff;
+    border-top: 1px solid #ddd;
+    border-radius: 0 0 6px 6px;
+}
+
+.filter-box.active .filter-content {
+    display: block;
+}
+
+.filter-box.active .filter-toggle-btn i {
+    transform: rotate(180deg);
+}
+
+.actions {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.actions .btn {
+    padding: 8px 25px;
+    font-size: 14px;
+}
+
+.saved-query-info, .saved-query-report {
+    margin-top: 12px;
+    text-align: center;
+    background-color: #f1f1f1;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+table .tickettitle{
+    max-width: 500px;
+}
+a{
+    text-decoration: none;
+}
+a:hover{
+    color: #0056b3;
+    text-decoration: none;
+}
+.tickettitle a:hover {
+    color: #0056b3;
+    text-decoration: none;
+}
+
+.heading-filter{
+    padding: 0 31px;
+}
+.heading-filter-group{
+    display: flex;
+    gap: 10px;
+}
+.heading-filter-box {
+    width: 100%;
+    background: none;
+    border-radius: 0;
+    box-shadow: unset;
+}
+.heading-filter-btn{
+    padding: 5px 10px;
+}
+.heading-filter-content {
+    padding: 0;
+    border-top: 0;
+    border-radius: 0;
+}
+.heading-filter-select{
+    max-width: 100%;
+}
+.search-filter{
+    width: 100%;
+    padding: 5px 12px;
+    background-color: transparent;
+    color: black;
+    border: 1px solid deepskyblue;
+    border-radius: 6px;
+    font-size: 14px;
+}
+.filter-button{
+    width: 100%;
+    padding: 5px 12px;
+}
+.date-filter-input{
+    padding-top: 12px;
+}
+.label-date{
+    margin-bottom: 0;
+}
+.date-filter-input{
+    display: flex;
+    gap: 11px;
+}
+</style>
+
+{% endblock %}
+
+{% block h1_title %}Tickets
+    {% if from_saved_query %} [{{ saved_query.title }}]{% endif %}
+{% endblock %}
+
+
+{% block helpdesk_breadcrumb %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'helpdesk:list' %}">{% trans "Tickets" %}</a>
+    </li>
+    <li class="breadcrumb-item active">{% trans "Overview" %}</li>
+{% endblock %}
+
+
+{% block helpdesk_body %}
+    <div class="card">
+        
+        <div class="card-header">
+            <ul class="nav nav-tabs">
+                <li class="nav-item" style="width: 200px;">
+                    {% trans "All Tickets" %}
+                </li>
+            </ul>
+        </div>
+        
+        <div class="card-body">
+            {{ search_message|safe }}
+            <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active" id="datatabletabcontents" role="tabpanel" aria-labelledby="datatabletabcontents-tab">
+                    
+                    <form method="get" class="heading-filter">
+                        <div class="heading-filter-group">
+                            
+                            <div class="filter-box heading-filter-box">
+                                <button type="button" class="filter-toggle-btn heading-filter-btn" id="filterButtonQueue">
+                                    Queue <i class="fas fa-caret-down"></i>
+                                </button>
+                                <div class="filter-content heading-filter-content">
+                                    <select id="id_queues" name="queue" multiple="multiple" size="5" 
+                                            class="form-select form-select-sm heading-filter-select" onchange="updateFilterButton('id_queues', 'filterButtonQueue', 'Queue')">
+                                        {% for q in queue_choices %}
+                                        <option value="{{ q.id }}"{% if q.id|in_list:query_params.filtering.queue__id__in %} selected="selected"{% endif %}>{{ q.title }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="filter-box heading-filter-box">
+                                <button type="button" class="filter-toggle-btn heading-filter-btn" id="filterButtonOwner">
+                                    Assigned To <i class="fas fa-caret-down"></i>
+                                </button>
+                                <div class="filter-content heading-filter-content">
+                                    <select id="id_owners" name="assigned_to" multiple="multiple" size="5" 
+                                            class="form-select form-select-sm heading-filter-select" 
+                                            onchange="updateFilterButton('id_owners', 'filterButtonOwner', 'Assigned To')">
+                                        <option value="select_all" onclick="selectAllUsers()">Select All</option>
+                                        <!-- {% with magic_number=-1 %}
+                                        <option value="{{ magic_number }}"{% if magic_number|in_list:query_params.filtering.assigned_to__id__in %} selected{% endif %}>
+                                            {% trans "Unassigned" %}
+                                        </option>
+                                        {% endwith %} -->
+                                        {% for u in user_choices %}
+                                        <option value="{{ u.id }}"{% if u.id|in_list:query_params.filtering.assigned_to__id__in %} selected{% endif %}>
+                                            {{ u.first_name }} {{ u.last_name|default:u.username }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="filter-box heading-filter-box">
+                                <button type="button" class="filter-toggle-btn heading-filter-btn" id="filterButtonStatus">
+                                    Status <i class="fas fa-caret-down"></i>
+                                </button>
+                                <div class="filter-content heading-filter-content">
+                                    <select id="id_statuses" name="status" multiple="multiple" size="5" 
+                                            class="form-select form-select-sm heading-filter-select" onchange="updateFilterButton('id_statuses', 'filterButtonStatus', 'Status')">
+                                        {% for s in status_choices %}
+                                            <option value="{{ s.0 }}"{% if s.0|in_list:query_params.filtering.status__in %} selected="selected"{% endif %}>
+                                                {{ s.1 }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                    
+                        </div>
+
+                        <div class="date-filter-input">
+                            <!-- date filter -->
+                            <div class="filter-box heading-filter-box">
+                                <label for="date_from" class="label-date">From:</label>
+                                <input type="date" name="date_from" id="date_from" value="{{ query_params.filtering.created__gte|default:'' }}" class="search-filter">
+                            </div>
+                            <div class="filter-box heading-filter-box">
+                                <label for="date_to" class="label-date">To:</label>
+                                <input type="date" name="date_to" id="date_to" value="{{ query_params.filtering.created__lte|default:'' }}" class="search-filter">
+                            </div>
+
+                            <!-- search -->
+                            <div class="filter-box heading-filter-box">
+                                <label for="q" class="label-date">Search:</label>
+                                <input type="text" name="q" value="{{ query_params.search_string }}" id="id_query" placeholder="Search" class="search-filter"/>
+                            </div>
+                        </div>
+
+                        <br>
+
+                        <div class="filter-box heading-filter-box">
+                            <button type="submit" class="btn btn-primary btn-sm filter-button">{% trans 'Apply Filters' %}</button>
+                        </div>
+
+                    </form>
+
+
+                    <form method='post' action='{% url 'helpdesk:mass_update' %}' id="ticket_mass_update">
+                        {% csrf_token %} 
+
+                        <div class="table-wrapper">
+                            <table id="ticketTable" data-page-length='{{ default_tickets_per_page }}'>
+                                <thead>
+                                    <tr>
+                                        <th style="width: 60px;">{% trans "Ticket No" %}</th>
+                                        <th style="width: 500px;">{% trans "Ticket" %}</th>
+                                        <th style="width: 50px;">{% trans "Status" %}</th>
+                                        <th style="width: 100px;">{% trans "Assigned to" %}</th>
+                                        <th style="width: 200px;">{% trans "Created" %}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Table rows go here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        {% if is_manager or user.is_superuser %}
+                        <div class="btn-toolbar mb-3" role="toolbar" aria-label="{% trans 'Ticket Selection Options' %}">
+                            <div class="btn-group mr-2" role="group" aria-label="{% trans 'Select options' %}">
+                                <label class="mr-2">{% trans "Select:" %}</label>
+                        
+                                <button id="select_all_btn" type="button" class="btn btn-outline-primary btn-sm" aria-label="{% trans 'Select all tickets' %}">
+                                    <i class="fas fa-check-circle"></i> {% trans "All" %}
+                                </button>
+                        
+                                <button id="select_none_btn" type="button" class="btn btn-outline-primary btn-sm" aria-label="{% trans 'Deselect all tickets' %}">
+                                    <i class="fas fa-times-circle"></i> {% trans "None" %}
+                                </button>
+                        
+                                <button id="select_inverse_btn" type="button" class="btn btn-outline-primary btn-sm" aria-label="{% trans 'Invert ticket selection' %}">
+                                    <i class="fas fa-expand-arrows-alt"></i> {% trans "Invert" %}
+                                </button>
+                            </div>
+                        </div>
+                                                
+                        <div class="form-group mb-3">
+                            <label class="form-label">{% trans "With Selected Tickets:" %}</label>
+                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                <!-- Take (Assign to me) Button -->
+                                <button type="submit" name="action" value="take" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-user-check"></i> {% trans "Assign to me" %}
+                                </button>
+
+                                <!-- Delete Button -->
+                                {% if request.user.is_superuser and is_manager %}
+                                <button type="submit" name="action" value="delete" class="btn btn-outline-danger btn-sm">
+                                    <i class="fas fa-trash-alt"></i> {% trans "Delete" %}
+                                </button>
+                                {% endif %}
+
+                                <!-- Archive Button -->
+                                <button type="submit" name="action" value="archive" class="btn btn-outline-warning btn-sm">
+                                    <i class="fas fa-archive"></i> {% trans "Archive" %}
+                                </button>
+
+                                <!-- Close Options Dropdown -->
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-outline-dark btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-times-circle"></i> {% trans "Close" %}
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <button type="submit" name="action" value="close" class="dropdown-item">
+                                                {% trans "Close (Don't Send E-Mail)" %}
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button type="submit" name="action" value="close_public" class="dropdown-item">
+                                                {% trans "Close (Send E-Mail)" %}
+                                            </button>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <!-- Assign To Options Dropdown -->
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-outline-info btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-user-tag"></i> {% trans "Assign To" %}
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <button type="submit" name="action" value="unassign" class="dropdown-item">
+                                                {% trans "Nobody (Unassign)" %}
+                                            </button>
+                                        </li>
+                                        {% for u in user_choices %}
+                                        <li>
+                                            <button type="submit" name="action" value="assign_{{ u.id }}" class="dropdown-item">
+                                                {{ u.get_username }}
+                                            </button>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+
+{% block helpdesk_js %}
+    <script src='{% static "helpdesk/filter.js" %}'></script>
+    <!-- Timeline 3 JavaScript -->
+    {% if helpdesk_settings.HELPDESK_USE_CDN %}
+    <script src="https://cdn.knightlab.com/libs/timeline3/latest/js/timeline.js"></script>
+    {% else %}
+    <script src="{% static 'helpdesk/vendor/timeline3/js/timeline.js' %}"></script>
+    {% endif %}
+        <!-- Include Bootstrap JS and Popper.js at the end of your <body> -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+
+    <script>
+        // Update button text on page load based on selected options
+        window.onload = function() {
+            updateFilterButton('id_queues', 'filterButtonQueue', 'Queue');
+            updateFilterButton('id_owners', 'filterButtonOwner', 'Assigned To');
+            updateFilterButton('id_statuses', 'filterButtonStatus', 'Status');
+        };
+    
+        function updateFilterButton(selectId, buttonId, defaultText) {
+            const selectElement = document.getElementById(selectId);
+            const buttonElement = document.getElementById(buttonId);
+    
+            const selectedOptions = Array.from(selectElement.selectedOptions)
+                                        .filter(option => option.value !== 'select_all') // Exclude 'Select All'
+                                        .map(option => option.text.trim());
+    
+            if (selectedOptions.length === selectElement.options.length - 1) { 
+                // If everything except 'Select All' is selected
+                buttonElement.innerHTML = 'All Selected <i class="fas fa-caret-down"></i>';
+            } else if (selectedOptions.length > 0) {
+                buttonElement.innerHTML = selectedOptions.join(', ') + ' <i class="fas fa-caret-down"></i>';
+            } else {
+                buttonElement.innerHTML = defaultText + ' <i class="fas fa-caret-down"></i>';
+            }
+        }
+    
+        function selectAllUsers() {
+            const selectBox = document.getElementById('id_owners');
+            const allOptions = selectBox.options;
+    
+            for (let i = 0; i < allOptions.length; i++) {
+                if (allOptions[i].value !== 'select_all') {
+                    allOptions[i].selected = true;
+                }
+            }
+    
+            updateFilterButton('id_owners', 'filterButtonOwner', 'Assigned To');
+        }
+    </script>
+         
+    <script>
+        function get_url(row) {
+            return "{% url 'helpdesk:view' 1234 %}".replace(/1234/, row.id.toString());
+        }
+    
+        function htmlEntities(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    
+        $(document).ready(function () {
+            // Ticket DataTable Initialization
+            $.fn.dataTable.ext.errMode = function (settings, helpPage, message) {
+                alert("{% trans 'Error fetching tickets occurred, please contact the system administrators of this server providing the message below:\n    ' %}" + message)
+            };
+            $('#ticketTable').DataTable({
+                language: {
+                    "emptyTable": "{% trans 'No Tickets Match Your Selection' %}"
+                },
+                processing: true,
+                serverSide: true,
+                ajax: {
+                    "url": "{% url 'helpdesk:datatables_ticket_list' urlsafe_query %}",
+                    "type": "GET",
+                },
+                createdRow: function (row, data, dataIndex) {
+                    $(row).addClass(data.row_class);
+                },
+                dom: 'ltp', // Removed 'B' to eliminate buttons including colvis
+                columns: [
+                    {
+                        data: "id",
+                        orderable: false,
+                        render: function (data, type, row, meta) {
+                            const pk = data;
+                            if (type === 'display') {
+                                data = "<input type='checkbox' name='ticket_id' value='" + pk + "' class='ticket_multi_select' id='ticket_" + pk + "' /> " +
+                                    "<a href='" + get_url(row) + "'>" + pk + "</a>";
+                            }
+                            return data;
+                        }
+                    },
+                    {
+                        data: "ticket",
+                        orderable: false,
+                        render: function (data, type, row, meta) {
+                            if (type === 'display') {
+                                data = '<div class="tickettitle"><a href="' + get_url(row) + '">' +
+                                    htmlEntities(row.title) + '</a></div>';
+                            }
+                            return data;
+                        }
+                    },
+                    { 
+                        data: "status", 
+                        orderable: false // Disable sorting for this column 
+                    },
+                    {
+                        data: "assigned_to",
+                        orderable: false,
+                        render: function (data, type, row, meta) {
+                            if (data !== "None") {
+                                return '<span class="text-success">' + data + '</span> ';
+                            } else {
+                                return '<span class="text-danger">Unassigned</span>';
+                            }
+                        }
+                    },
+                    { 
+                        data: "created", 
+                        orderable: false
+                    },
+                ]
+            });
+    
+            // Shortcuts to select/unselect multiple tickets
+            $("#select_all_btn").click(function () {
+                $(".ticket_multi_select").prop('checked', true);
+            });
+            $("#select_none_btn").click(function () {
+                $(".ticket_multi_select").prop('checked', false);
+            });
+            $("#select_inverse_btn").click(function () {
+                $(".ticket_multi_select").each(function () {
+                    $(this).prop('checked', !$(this).prop('checked'));
+                });
+            });
+        });
+    </script>
+    
+    <script>
+        document.querySelectorAll('.filter-toggle-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const filterBox = this.parentElement;
+                filterBox.classList.toggle('active');
+            });
+        });
+    </script>
+{% endblock %}
+

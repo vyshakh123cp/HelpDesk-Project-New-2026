@@ -1,0 +1,83 @@
+{% load i18n humanize %}
+<style>
+/* General form styling */
+.form-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.75rem; /* Reduced spacing */
+    padding: 0.5rem;
+    border-radius: 6px; /* Slightly smaller rounded corners */
+    background-color: #f9f9f9; /* Light background color */
+}
+
+/* Label styling */
+.col-form-label,
+label {
+    font-weight: 500; /* Medium font weight */
+    color: #444; /* Slightly lighter text color */
+    margin-right: 0.5rem;
+    font-size: 0.9rem; /* Reduced font size */
+}
+
+/* Input field styling */
+input[type="text"] {
+    width: 100%;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    padding: 0.4rem; /* Reduced padding */
+    font-size: 0.875rem; /* Smaller font size */
+    background-color: #fff;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05); /* Lighter shadow */
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Input hover and focus effects */
+input[type="text"]:hover {
+    border-color: #007bff; /* Blue border on hover */
+}
+
+input[type="text"]:focus {
+    border-color: #0056b3; /* Darker blue border on focus */
+    box-shadow: 0 0 0 1px rgba(0, 123, 255, 0.2); /* Subtle blue focus shadow */
+    outline: none;
+}
+
+/* Help text styling */
+.filterHelp {
+    font-size: 0.8rem; /* Reduced font size */
+    color: #666;
+    margin-top: 0.5rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .form-row {
+        flex-direction: column; /* Stack elements vertically */
+        align-items: flex-start;
+    }
+    .col {
+        width: 100%; /* Full width for each column */
+        margin-bottom: 0.5rem;
+    }
+    label {
+        margin-bottom: 0.25rem;
+    }
+}
+</style>
+
+<div class="form-row">
+    <div class="col col-sm-3">
+        <label for="id_date_from" class="col-form-label">{% trans "Date (From)" %}</label>
+    </div>
+    <div class="col col-sm-3">
+        <input type="text" name="date_from" value="{{ query_params.filtering.created__gte }}" id="id_date_from" />
+    </div>
+    <div class="col col-sm-2">
+        <label for="id_date_to" class="col-form-label">{% trans "Date (To)" %}</label>
+    </div>
+    <div class="col col-sm-3">
+        <input type="text" name="date_to" value="{{ query_params.filtering.created__lte }}" id="id_date_to" />
+    </div>
+</div>
+
+<p class="filterHelp">{% trans "Use YYYY-MM-DD date format, e.g., 2018-01-30" %}</p>

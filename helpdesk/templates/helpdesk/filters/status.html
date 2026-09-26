@@ -1,0 +1,89 @@
+{% load i18n humanize %}
+{% load static %}
+{% load in_list %}
+
+<style>
+/* General form styling */
+.form-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.75rem; /* Reduced spacing between rows */
+    padding: 0.5rem; /* Reduced padding */
+    border-radius: 8px; /* Subtle rounded corners */
+    background-color: #f8fafc; /* Light background color */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05); /* Lighter shadow */
+}
+
+/* Label styling */
+.col-form-label {
+    font-weight: 400; /* Regular font weight */
+    font-size: 0.85rem; /* Smaller font size */
+    color: #555; /* Slightly lighter text color */
+    margin-right: 0.75rem; /* Reduced space between label and input */
+    white-space: nowrap; /* Prevents label from wrapping */
+}
+
+/* Select styling */
+select {
+    border-radius: 6px; /* Slightly smaller rounded corners */
+    border: 1px solid #ccd2d9; /* Lighter grey border */
+    padding: 0.5rem; /* Reduced padding */
+    background-color: #fff; /* White background */
+    box-shadow: inset 0 1px 1px rgba(0,0,0,0.05); /* Lighter inset shadow */
+    transition: border-color 0.2s ease, box-shadow 0.2s ease; /* Faster transitions */
+    width: 100%; /* Full width to fit container */
+    max-width: 180px; /* Smaller max width */
+    height: auto; /* Adjust height for multiple selections */
+    font-size: 0.85rem; /* Smaller font size */
+    box-sizing: border-box; /* Includes padding and border in width and height */
+    appearance: none; /* Removes default styling */
+}
+
+/* Hover effect for select element */
+select:hover {
+    border-color: #007bff; /* Lighter blue border on hover */
+}
+
+/* Focus effect for select element */
+select:focus {
+    border-color: #007bff; /* Lighter highlight color on focus */
+    box-shadow: 0 0 0 1px rgba(0,123,255,0.2); /* Subtle blue shadow on focus */
+    outline: none; /* Removes default outline */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .form-row {
+        flex-direction: column; /* Stack elements vertically */
+        align-items: flex-start; /* Align items to the start */
+    }
+    .col {
+        width: 100%; /* Full width for each column on small screens */
+        margin-bottom: 0.75rem; /* Space between stacked elements */
+    }
+    .col-form-label {
+        margin-bottom: 0.25rem; /* Space below label */
+    }
+}
+</style>
+
+<div class="form-row">
+    <div class="col col-sm-3">
+        <label for='id_statuses' class="col-form-label">{% trans "Status(es)" %}:</label>
+    </div>
+    <div class="col col-sm-3">
+        <select id='id_statuses' name='status' multiple='multiple' size='5'>
+            {% for s in status_choices %}
+                <option value='{{ s.0 }}'{% if s.0|in_list:query_params.filtering.status__in %} selected='selected'{% endif %}>
+                    {{ s.1 }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<div class="row">
+  <div class="col-sm-5 offset-sm-3">
+      <small class="form-text text-muted">{% trans "Ctrl-Click to select multiple options" %}</small>
+  </div>
+</div>

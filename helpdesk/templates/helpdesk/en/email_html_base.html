@@ -1,0 +1,16 @@
+<!-- <h1 style='font-family: "Trebuchet MS", Arial, sans-serif; font-size: 14pt; color: #6593C0'>{% block header %}PMA Helpdesk{% endblock %}</h1> -->
+
+{% block content %}{% endblock %}
+<!-- <p>If your inquiry is urgent, please feel free to call us directly to Mr/Mrs. {{ ticket.assigned_to }} Mobile No------- (Staff Mobile No for Senior Staff or 9496309271 Junior Staff) or Office No. 8891022832,04902322832</p> -->
+<p>If your inquiry is urgent, please feel free to call us directly to {{ staff_name_prefix }} {{ ticket.assigned_to }}  Mobile No : {{ staff_phone|default:"9496309271" }} or Office No. 8891022832, 04902322832 or Email : info@pmallp.in</p>
+<br>
+<p>We look forward to assisting you.</p>
+<p>Thank you</p>
+<p>P Mohan & Associates LLP</p>
+<p>Chartered Accountants</p>
+<p>CS-1 Jubilee Complex</p>
+<p>Thalassery - 670101</p>
+
+<!-- <p style='font-family: "Trebuchet MS", Arial, sans-serif; font-size: 11pt;'><b>{{ queue.title }}</b>{% if queue.email_address %}<br><a href='mailto:{{ queue.email_address }}'>{{ queue.email_address }}</a>{% endif %}</p> -->
+    
+<!-- <p style='font-family: "Trebuchet MS", Arial, sans-serif; font-size: 9pt; color: #808080;'>This e-mail was sent to you as a user of our support service, in accordance with our privacy policy. Please advise us if you believe you have received this e-mail in error.</p> -->

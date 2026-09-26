@@ -1,0 +1,92 @@
+.tab-heading{
+    border-radius: 11px 11px 0 0 !important;
+}
+.custom-card {
+    border-radius: 11px !important;
+}
+
+.alert-modern {
+    background: #f0faff;
+    color: #333;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1), inset 0 -4px 8px rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease; 
+}
+
+.alert-modern:hover {
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15), inset 0 -6px 12px rgba(255, 255, 255, 0.3);
+    background: #e6f5ff;
+}
+
+.alert-heading {
+    font-size: 1.25rem; 
+    font-weight: 600;
+    margin-bottom: 10px; 
+}
+
+.alert-body {
+    font-size: 0.875rem; 
+    line-height: 1.5; 
+    margin-bottom: 0; 
+}
+.custom-card{
+    margin-bottom: 0 !important;
+}
+
+
+@media (max-width: 600px) {
+    .sidebar{
+      padding-top: 17% !important;
+      width: 80px !important;
+    }
+    .sidebar .nav-item .nav-link {
+      width: 80px;
+    }
+    #wrapper #content-wrapper {
+        padding-left: 20%;
+        padding-bottom: 0;
+    }
+    .breadcrumb{
+        padding: 0;
+    }
+
+    #content-wrapper .container-fluid{
+        padding: 0;
+    }
+    .edit-heading{
+        font-size: 18px;
+    }
+    .personal-body{
+        padding: 0;
+    }
+    .personal-mainform{
+        font-size: 14px;
+        padding-bottom: 22px;
+    }
+    .personal-mainform .form-control{
+        font-size: 13px;
+    }
+    .password-body{
+        padding-top: 0;
+        padding-bottom: 0;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+    footer.sticky-footer {
+        position: unset;
+        width: unset;
+    }
+    .fs-m-13{
+        font-size: 13px;
+    }
+    .mt-10{
+        margin-top: 10px;
+    }
+    .mt-20{
+        margin-top: 20px;
+    }
+    .stat-cards{
+        padding: 20px;
+    }
+}

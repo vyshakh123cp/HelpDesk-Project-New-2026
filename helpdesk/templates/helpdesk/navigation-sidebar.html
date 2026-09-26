@@ -1,0 +1,106 @@
+{% load i18n helpdesk_staff %}
+<style>
+.sidebar {
+  background-color: #04182d;
+  position: fixed;
+  height: 100%;
+  padding-top: 5%;
+}
+.nav-item:hover {
+  background-color: #031122;
+  color: white !important;
+}
+
+</style>
+    <!-- Sidebar -->
+    <ul class="sidebar navbar-nav">
+    {% if helpdesk_settings.HELPDESK_NAVIGATION_ENABLED and user.is_authenticated or user|is_helpdesk_staff %}
+        <li class="nav-item{% if 'dashboard' in request.path %} active{% endif %}">
+          <a class="nav-link" href="{% url 'helpdesk:dashboard' %}">
+            <i class="fas fa-fw fa-tachometer-alt"></i>
+            <span>{% trans "Dashboard" %}</span>
+          </a>
+        </li>
+
+        {% if request.user.is_superuser and not is_manager %}
+        <li class="nav-item {% if 'usercomplete' in request.path %} active{% endif %}">
+            <a href="{% url 'helpdesk:usercomplete' %}" class="nav-link">
+                <i class="fas fa-user"></i>
+                <span>Users</span>
+            </a>
+        </li>
+        {% endif %}
+        
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'helpdesk:list' %}">
+            <i class="fas fa-fw fa-tasks"></i>
+            <span>{% trans "All Tickets" %}</span>
+          </a>
+        </li>
+
+        {% if user.is_superuser %}
+        <li class="nav-item {% if 'open' in request.path %} active{% endif %}">
+          <a class="nav-link" href="{% url 'helpdesk:open_assigned_list' %}">
+            <i class="fas fa-fw fa-list"></i>
+            <span>{% trans "Open Assigned Tickets" %}</span>
+          </a>
+        </li>
+        {% endif %}
+
+        {% if user.is_superuser %}
+        <li class="nav-item {% if 'unassigned' in request.path %} active{% endif %}">
+          <a class="nav-link" href="{% url 'helpdesk:unassigned_list' %}">
+            <i class="fas fa-fw fa-table"></i>
+            <span>{% trans "Unassigned Tickets" %}</span>
+          </a>
+        </li>
+        {% endif %}
+        
+        {% if user.is_superuser %}
+        <li class="nav-item {% if 'closed' in request.path %} active{% endif %}">
+          <a class="nav-link" href="{% url 'helpdesk:closed_list' %}">
+            <i class="fas fa-fw fa-check-circle"></i>
+            <span>{% trans "Closed Tickets" %}</span>
+          </a>
+        </li>
+        {% endif %}
+
+        <li class="nav-item {% if 'send-email' in request.path %} active{% endif %}">
+          <a class="nav-link" href="{% url 'helpdesk:send_email' %}">
+            <i class="fas fa-fw fa-envelope"></i>
+            <span>{% trans "Send Email" %}</span>
+          </a>
+        </li>
+
+        <li class="nav-item{% if 'submit' in request.path %} active{% endif %}">
+          <a class="nav-link" href="{% url 'helpdesk:submit' %}">
+            <i class="fas fa-fw fa-plus-circle"></i>
+            <span>{% trans "New Ticket" %}</span>
+          </a>
+        </li>
+        <li class="nav-item{% if 'my-tickets' in request.path %} active{% endif %}">
+            <a class="nav-link" href="{% url 'helpdesk:my-tickets' %}">
+                <i class="fas fa-fw fa-tasks"></i>
+                <span>{% trans "My Tickets" %}</span>
+            </a>
+        </li>
+
+        {% if user.is_superuser %}
+        <li class="nav-item{% if 'archived' in request.path %} active{% endif %}">
+          <a class="nav-link" href="{% url 'helpdesk:archived_ticket_list' %}">
+            <i class="fa fa-archive" aria-hidden="true"></i>
+            <span>{% trans "Archived Ticket" %}</span>
+          </a>
+        </li>
+        {% endif %}
+
+        {% if user.is_superuser and not is_manager %}
+        <li class="nav-item{% if 'reports' in request.path %} active{% endif %}">
+          <a class="nav-link" href="{% url 'helpdesk:report_index' %}">
+            <i class="fas fa-fw fa-chart-area"></i>
+            <span>{% trans "Reports" %}</span>
+          </a>
+        </li>
+        {% endif %}
+    {% endif %}
+    </ul>

@@ -1,0 +1,638 @@
+{% extends "helpdesk/base.html" %}
+{% load i18n %}
+
+{% block helpdesk_title %}
+    {% trans "Helpdesk Dashboard" %}
+{% endblock %}
+
+{% block helpdesk_breadcrumb %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+<style>
+    /* Reset and base styles */
+    * {
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f8f9fa;
+        color: #333;
+    }
+    
+    /* Container styling */
+    .container {
+        max-width: 900px;
+        margin: 30px auto;
+    }
+    
+    /* Card styling */
+    .card {
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        margin-bottom: 25px;
+    }
+    
+    .card-header {
+        padding: 18px 25px;
+        border-bottom: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .card-header.bg-primary {
+        background-color: #3498db !important;
+    }
+    
+    .card-header.bg-info {
+        background-color: #17a2b8 !important;
+    }
+    
+    .card-header.bg-secondary {
+        background-color: #6c757d !important;
+    }
+    
+    .card-header h2, .card-header h3 {
+        font-weight: 600;
+        margin-bottom: 0;
+        font-size: 18px;
+    }
+    
+    .card-body {
+        padding: 25px 30px;
+        background-color: #fff;
+    }
+    
+    .card-body.pt-0 {
+        padding-top: 20px;
+    }
+    
+    /* Form styling */
+    .form-control, input, select, textarea {
+        display: block;
+        width: 100%;
+        padding: 12px 15px;
+        font-size: 15px;
+        line-height: 1.5;
+        color: #495057;
+        background-color: #f9fbfc;
+        background-clip: padding-box;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        transition: all 0.2s ease-in-out;
+    }
+    
+    .form-control:focus, input:focus, select:focus, textarea:focus {
+        border-color: #3498db;
+        background-color: #fff;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.25);
+        outline: none;
+    }
+    
+    .form-select {
+        padding-right: 2.5rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23333' viewBox='0 0 16 16'%3E%3Cpath d='M8 11a.5.5 0 0 0 .5-.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 0 .5.5z'/%3E%3Cpath d='M7.646 4.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8 5.207l-2.646 2.647a.5.5 0 0 1-.708-.708l3-3z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 16px 12px;
+    }
+    
+    label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #2c3e50;
+        font-size: 15px;
+    }
+    
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .form-label i {
+        color: #3498db;
+        font-size: 14px;
+    }
+    
+    .mb-3 {
+        margin-bottom: 20px;
+    }
+    
+    /* Checkbox styling */
+    .form-check {
+        display: flex;
+        align-items: center;
+        padding-left: 0;
+        margin-bottom: 20px;
+    }
+    
+    .form-check-input {
+        position: unset;
+        width: 18px;
+        height: 18px;
+        margin-right: 10px;
+        margin-top: 0;
+        margin-left: 0 !important;
+    }
+    
+    /* Button styling */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 500;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: middle;
+        user-select: none;
+        border: none;
+        padding: 12px 20px;
+        font-size: 15px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        width: 100%;
+    }
+    
+    .btn-success {
+        color: #fff;
+        background-color: #28a745;
+    }
+    
+    .btn-success:hover {
+        background-color: #218838;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
+    }
+    
+    .btn-info {
+        color: #fff;
+        background-color: #17a2b8;
+    }
+    
+    .btn-info:hover {
+        background-color: #138496;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(23, 162, 184, 0.2);
+    }
+    
+    .btn-warning {
+        color: #212529;
+        background-color: #ffc107;
+    }
+    
+    .btn-warning:hover {
+        background-color: #e0a800;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(255, 193, 7, 0.2);
+    }
+    
+    .d-grid {
+        display: grid;
+    }
+    
+    .gap-2 {
+        gap: 10px;
+    }
+    
+    /* Error styling */
+    .invalid-feedback, .errorlist {
+        display: block;
+        width: 100%;
+        margin-top: 5px;
+        font-size: 14px;
+        color: #e74c3c;
+    }
+    
+    .errorlist {
+        list-style: none;
+        padding-left: 0;
+    }
+    
+    /* Password strength indicators */
+    .password-strength, .password-match {
+        font-size: 14px;
+        margin-top: 8px;
+        padding: 5px 10px;
+        border-radius: 4px;
+        display: inline-block;
+    }
+    
+    .weak {
+        color: #fff;
+        background-color: rgba(231, 76, 60, 0.8);
+    }
+    
+    .medium {
+        color: #fff;
+        background-color: rgba(243, 156, 18, 0.8);
+    }
+    
+    .strong {
+        color: #fff;
+        background-color: rgba(46, 204, 113, 0.8);
+    }
+    
+    .match {
+        color: #fff;
+        background-color: rgba(46, 204, 113, 0.8);
+    }
+    
+    .no-match {
+        color: #fff;
+        background-color: rgba(231, 76, 60, 0.8);
+    }
+    
+    /* Password field with eye icon */
+    .position-relative {
+        position: relative;
+    }
+    
+    .toggle-password-eye {
+        position: absolute;
+        top: 50%;
+        right: 15px;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #6c757d;
+        z-index: 10;
+        transition: color 0.2s ease;
+    }
+    
+    .toggle-password-eye:hover {
+        color: #3498db;
+    }
+    
+    .position-relative input {
+        padding-right: 40px;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .container {
+            padding: 15px;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        .row {
+            margin-right: -10px;
+            margin-left: -10px;
+        }
+        
+        .col-md-12 {
+            padding-right: 10px;
+            padding-left: 10px;
+        }
+    }
+    
+    /* Additional utility classes */
+    .p-reset {
+        display: grid;
+    }
+    
+    .text-danger {
+        color: #e74c3c;
+    }
+    
+    /* Section dividers */
+    .section-divider {
+        margin: 30px 0;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    /* Icons adjustment */
+    .fa-eye, .fa-eye-slash {
+        font-size: 16px;
+    }
+</style>
+
+<div class="container">
+    <!-- Edit User Details Section -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <i class="fas fa-user-edit fa-lg"></i>
+            <h2 class="mb-0 edit-heading">Edit User Details</h2>
+        </div>
+        <div class="card-body personal-body">
+            <form method="post" class="needs-validation personal-mainform" novalidate>
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                                <i class="fas fa-user"></i> First Name
+                            </label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.first_name.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                                <i class="fas fa-user"></i> Last Name
+                            </label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.last_name.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.username.id_for_label }}" class="form-label">
+                                <i class="fas fa-user-tag"></i> Username
+                            </label>
+                            {{ form.username }}
+                            {% if form.username.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.username.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label">
+                                <i class="fas fa-envelope"></i> Email
+                            </label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.email.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            {{ form.is_superuser }}
+                            <label for="{{ form.is_superuser.id_for_label }}" class="form-label">
+                                <i class="fas fa-user-shield"></i> Manager Status
+                            </label>
+                            {% if form.is_superuser.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.is_superuser.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            {{ form.is_active }}
+                            <label for="{{ form.is_active.id_for_label }}" class="form-label">
+                                <i class="fas fa-toggle-on"></i> Active
+                            </label>
+                            {% if form.is_active.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.is_active.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- <div class="mb-3 form-check">
+                            {{ form.is_staff }}
+                            <label for="{{ form.is_staff.id_for_label }}" class="form-label">
+                                <i class="fas fa-user-tie"></i> Staff
+                            </label>
+                            {% if form.is_staff.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.is_staff.errors }}
+                                </div>
+                            {% endif %}
+                        </div> -->
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.groups.id_for_label }}" class="form-label">
+                                <i class="fas fa-users"></i> Groups
+                            </label>
+                            {{ form.groups }}
+                            {% if form.groups.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.groups.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.last_login.id_for_label }}" class="form-label">
+                                <i class="fas fa-clock"></i> Last Login
+                            </label>
+                            {{ form.last_login }}
+                            {% if form.last_login.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.last_login.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.date_joined.id_for_label }}" class="form-label">
+                                <i class="fas fa-calendar-plus"></i> Date Joined
+                            </label>
+                            {{ form.date_joined }}
+                            {% if form.date_joined.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.date_joined.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" name="update_details" class="btn btn-success">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Edit User Profile Section -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-info text-white">
+            <i class="fas fa-address-card fa-lg"></i>
+            <h3 class="mb-0 edit-heading">Edit User Profile</h3>
+        </div>
+        <div class="card-body profile-body">
+            <form method="post" class="needs-validation personal-mainform" novalidate>
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="mb-3 p-reset">
+                            <label for="{{ profile_form.name_prefix.id_for_label }}" class="form-label">
+                                <i class="fas fa-id-badge"></i> Name Prefix
+                            </label>
+                            {{ profile_form.name_prefix }}
+                            {% if profile_form.name_prefix.errors %}
+                                <div class="invalid-feedback">
+                                    {{ profile_form.name_prefix.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3 p-reset">
+                            <label for="{{ profile_form.phone_number.id_for_label }}" class="form-label">
+                                <i class="fas fa-phone"></i> Phone Number
+                            </label>
+                            {{ profile_form.phone_number }}
+                            {% if profile_form.phone_number.errors %}
+                                <div class="invalid-feedback">
+                                    {{ profile_form.phone_number.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3 p-reset">
+                            <label for="{{ profile_form.designation.id_for_label }}" class="form-label">
+                                <i class="fas fa-briefcase"></i> Designation
+                            </label>
+                            {{ profile_form.designation }}
+                            {% if profile_form.designation.errors %}
+                                <div class="invalid-feedback">
+                                    {{ profile_form.designation.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" name="update_profile" class="btn btn-info">
+                                <i class="fas fa-save"></i> Save Profile Changes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Password Reset Section -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white">
+            <i class="fas fa-key fa-lg"></i>
+            <h3 class="mb-0 edit-heading">Password Reset</h3>
+        </div>
+        <div class="card-body password-body">
+            <form method="post" class="needs-validation personal-mainform" novalidate>
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label for="{{ password_form.new_password1.id_for_label }}" class="form-label">
+                                <i class="fas fa-lock"></i> New Password
+                            </label>
+                            <div class="position-relative">
+                                {{ password_form.new_password1 }}
+                                <span class="toggle-password-eye" data-target="id_new_password1">
+                                    <i class="fa-solid fa-eye"></i>
+                                </span>
+                            </div>
+                            <div class="password-strength" id="password-strength"></div>
+                            {% if password_form.new_password1.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in password_form.new_password1.errors %}
+                                        <p>{{ error }}</p>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ password_form.new_password2.id_for_label }}" class="form-label">
+                                <i class="fas fa-lock"></i> Confirm New Password
+                            </label>
+                            <div class="position-relative">
+                                {{ password_form.new_password2 }}
+                                <span class="toggle-password-eye" data-target="id_new_password2">
+                                    <i class="fa-solid fa-eye"></i>
+                                </span>
+                            </div>
+                            <div class="password-match" id="password-match"></div>
+                            {% if password_form.new_password2.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in password_form.new_password2.errors %}
+                                        <p>{{ error }}</p>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" name="reset_password" class="btn btn-warning">
+                                <i class="fas fa-key"></i> Reset Password
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const passwordField = document.querySelector('#id_new_password1');
+    const confirmPasswordField = document.querySelector('#id_new_password2');
+    const strengthDisplay = document.querySelector('#password-strength');
+    const matchDisplay = document.querySelector('#password-match');
+
+    if (passwordField) {
+        passwordField.addEventListener('input', () => {
+            const value = passwordField.value;
+            let strength = 'weak';
+            let message = 'Weak password';
+            
+            if (value.length > 8 && /[A-Z]/.test(value) && /[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value)) {
+                strength = 'strong';
+                message = 'Strong password';
+            } else if (value.length > 6 && /[A-Z]/.test(value) && /[0-9]/.test(value)) {
+                strength = 'medium';
+                message = 'Medium strength password';
+            }
+
+            strengthDisplay.textContent = message;
+            strengthDisplay.className = `password-strength ${strength}`;
+        });
+    }
+
+    if (confirmPasswordField && passwordField) {
+        confirmPasswordField.addEventListener('input', () => {
+            if (confirmPasswordField.value === passwordField.value) {
+                matchDisplay.textContent = 'Passwords match';
+                matchDisplay.className = 'password-match match';
+            } else {
+                matchDisplay.textContent = 'Passwords do not match';
+                matchDisplay.className = 'password-match no-match';
+            }
+        });
+    }
+
+    document.querySelectorAll('.toggle-password-eye').forEach(eye => {
+        eye.addEventListener('click', function () {
+            const inputId = this.dataset.target;
+            const input = document.getElementById(inputId);
+            const icon = this.querySelector('i');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    });
+</script>
+{% endblock %}

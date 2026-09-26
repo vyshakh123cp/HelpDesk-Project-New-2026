@@ -1,0 +1,76 @@
+{% extends "helpdesk/base.html" %}
+
+{% load i18n %}
+
+{% block helpdesk_title %}
+    {% trans "Helpdesk Dashboard" %}
+{% endblock %}
+
+{% block helpdesk_breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#" class="text-primary">{% trans "Dashboard" %}</a>
+</li>
+<li class="breadcrumb-item active text-muted">{% trans "Overview" %}</li>
+{% endblock %}
+
+{% block helpdesk_body %}
+{% if user.is_superuser %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-sm-12">
+            <div class="card border-0">
+                {% include 'helpdesk/include/stats.html' %}
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+    <!-- Search tickets -->
+    <form method="GET" action="{% url 'helpdesk:search_tickets' %}" class="mb-4">
+        <div class="input-group">
+            <input type="text" class="form-control" name="q" placeholder="Search tickets..." value="{{ request.GET.q }}">
+            <button class="btn btn-primary" type="submit">{% trans "Search" %}</button>
+        </div>
+    </form>
+
+    {% if search_query %}
+        <p>{% trans "Showing results for" %} "{{ search_query }}"</p>
+    {% endif %}
+
+    <div class="row mb-4">
+        {% if all_tickets_reported_by_current_user %}
+        <div class="col-sm-12 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white d-flex align-items-center tab-heading">
+                    <i class="fas fa-ticket-alt me-2"></i>
+                    {% trans "All Tickets Submitted by You" %}
+                </div>
+                <div class="custom-card-body">
+                    {% trans "atrbcu_page" as page_var %}
+                    {% include 'helpdesk/include/tickets.html' with ticket_list=all_tickets_reported_by_current_user ticket_list_empty_message="" page_var=page_var %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="col-sm-12 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="custom-card-header bg-success text-white d-flex align-items-center tab-heading">
+                    <i class="fas fa-user-check me-2"></i>
+                    {% trans "Open Tickets Assigned to You" %}
+                </div>
+                <div class="custom-card-body">
+                    {% trans "ut_page" as page_var %}
+                    {% include 'helpdesk/include/tickets.html' with ticket_list=user_tickets ticket_list_empty_message=no_assigned_tickets page_var=page_var %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-12 mb-4">
+            {% include 'helpdesk/include/unassigned.html' %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "helpdesk/base.html" %}
+
+{% load i18n %}
+
+{% block helpdesk_title %}
+    {% trans "Search Results" %}
+{% endblock %}
+
+{% block helpdesk_body %}
+<div class="fluid-container">
+    <h2>{% trans "Search Results" %}</h2>
+
+    {% if search_query %}
+        <p>{% trans "Showing results for" %} "{{ search_query }}"</p>
+    {% endif %}
+
+    {% if open_tickets %}
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-success text-white d-flex align-items-center tab-heading">
+                <i class="fas fa-user-check me-2"></i>
+                {% trans "Open Tickets Assigned to You" %}
+            </div>
+            <div class="custom-card-body">
+                {% include 'helpdesk/include/tickets.html' with ticket_list=open_tickets ticket_list_empty_message="" %}
+            </div>
+        </div>
+    {% else %}
+        <p>{% trans "No open tickets found." %}</p>
+    {% endif %}
+
+    {% if closed_tickets %}
+        <div class="card shadow-sm border-0 mt-4">
+            <div class="card-header bg-dark text-white d-flex align-items-center tab-heading">
+                <i class="fas fa-check-circle me-2"></i>
+                {% trans "Closed Tickets Assigned to You" %}
+            </div>
+            <div class="custom-card-body">
+                {% include 'helpdesk/include/tickets.html' with ticket_list=closed_tickets ticket_list_empty_message="" %}
+            </div>
+        </div>
+    {% else %}
+        <p>{% trans "No closed tickets found." %}</p>
+    {% endif %}
+</div>
+{% endblock %}

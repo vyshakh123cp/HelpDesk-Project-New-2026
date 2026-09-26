@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Forward Email</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f4f4;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 850px;
+            background: white;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        label {
+            font-weight: 600;
+            margin-top: 15px;
+            display: block;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 220px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-outline {
+            border: 1px solid #0066cc;
+            color: #0066cc;
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .attachments {
+            background: #fafafa;
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Forward Email</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label>To</label>
+        <input type="email" name="to_email" required>
+
+        <label>CC</label>
+        <input type="text" name="cc" placeholder="cc1@example.com, cc2@example.com">
+
+        <label>BCC</label>
+        <input type="text" name="bcc" placeholder="hidden@example.com">
+
+        <label>Message</label>
+        <textarea name="message">
+-------- Forwarded Message --------
+From: {{ email.user.email }}
+Subject: {{ email.subject|cut:"FWD: " }}
+
+{{ email.message|striptags }}
+        </textarea>
+
+        <div class="label" style="margin-top: 10px;">Signature:</div>
+        <div style="margin-top: 8px;">
+            <div style="font-family:sans-serif; font-size:14px; line-height: 1.2rem; border: 1px solid #ddd; padding: 15px; border-radius: 8px; background-color: #fafafa;">
+                Thanking you<br><br>
+                {% if email.user.first_name and email.user.last_name %}
+                    {{ email.user.profile.name_prefix|default:"" }}. {{ email.user.first_name }} {{ email.user.last_name }}
+                {% else %}
+                    {{ email.user.profile.name_prefix|default:"" }}. {{ email.user }}
+                {% endif %}
+                <br>
+                {% if email.user.profile.designation %}
+                    {{ email.user.profile.designation }}<br>
+                {% endif %}
+                Phone : {{ email.user.profile.phone_number }}<br><br>
+                                        
+                <strong>P Mohan & Associates LLP</strong><br>
+                <strong>Chartered Accountants</strong><br><br>
+                <strong>Tellicherry Office</strong><br>
+                Office No. CS-1 | Jubilee Complex | Thalassery - 670101 | Kannur | Kerala | India <br>
+                Ph(O):+91 4902322832, 8891022832<br>
+                <a href="mailto:info@pmallp.in">info@pmallp.in</a><br><br>
+                <strong>Bangalore Office</strong><br>
+                Office No.1098 | 2nd Floor, Near Poorna Pragna School | New Tippasandra - 560075 | Bangalore | Karnataka | India <br>
+                Ph(O): +91 8029710457 | 7356837077<br>
+                <a href="mailto:blrca@pmallp.in">blrca@pmallp.in</a>
+            </div>
+        </div>
+
+        {% if email.attachments.all %}
+        <div class="attachments">
+            <strong>Original Attachments:</strong>
+            <ul>
+                {% for att in email.attachments.all %}
+                <li>📎 {{ att.file.name }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <label>Add New Attachments</label>
+        <input type="file" name="attachments" multiple>
+
+        <div class="actions">
+            <button type="submit" class="btn">Forward Email</button>
+            <a href="{% url 'helpdesk:sent_emails' %}" class="btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>
