@@ -22,6 +22,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.html import escape, format_html
 from django.utils.safestring import mark_safe
 from django.utils.timezone import make_aware
@@ -784,13 +785,39 @@ def delete_ticket(request, ticket_id):
     ticket = get_object_or_404(Ticket, id=ticket_id)
     ticket_perm_check(request, ticket)
 
-    # Get the next ticket (if exists)
-    next_ticket = Ticket.objects.filter(id__gt=ticket.id).order_by('id').first()
+    # Capture the id and neighbour tickets BEFORE deleting:
+    # Django sets the instance's pk to None after delete().
+    deleted_id = ticket.id
 
-    # Get the previous ticket (if exists)
-    prev_ticket = Ticket.objects.filter(id__lt=ticket.id).order_by('-id').first()
+    CLOSED_SET = [Ticket.CLOSED_STATUS, Ticket.RESOLVED_STATUS]
+
+    if ticket.status in CLOSED_SET:
+        # The deleted ticket was closed/resolved: keep the user in the
+        # closed/resolved pool — redirect to the neighbouring ticket that is
+        # also closed/resolved (never an open one).
+        next_ticket = Ticket.objects.filter(
+            id__gt=deleted_id, status__in=CLOSED_SET
+        ).order_by('id').first()
+        prev_ticket = Ticket.objects.filter(
+            id__lt=deleted_id, status__in=CLOSED_SET
+        ).order_by('-id').first()
+    else:
+        # The deleted ticket was open/active: stay in the active pool —
+        # redirect to the neighbouring ticket that is not closed/resolved.
+        next_ticket = Ticket.objects.filter(id__gt=deleted_id).exclude(
+            status__in=CLOSED_SET
+        ).order_by('id').first()
+        prev_ticket = Ticket.objects.filter(id__lt=deleted_id).exclude(
+            status__in=CLOSED_SET
+        ).order_by('-id').first()
 
     ticket.delete()
+
+    # Honour a safe explicit redirect target (e.g. the page the user
+    # deleted from, like the closed tickets list).
+    next_url = request.POST.get('next') or request.GET.get('next')
+    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts=None):
+        return HttpResponseRedirect(next_url)
 
     # If next ticket exists, redirect to the next ticket's page
     if next_ticket:
