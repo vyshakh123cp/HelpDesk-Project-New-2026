@@ -5,76 +5,255 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
 
 <style>
-    body {
-        font-family: 'Segoe UI', sans-serif;
-        background: #f4f4f4;
+    /* ===== Modern styling scoped to the Send Email page ===== */
+    :root {
+        --brand-900: #0f1e46;
+        --brand-700: #1e3a8a;
+        --brand-600: #1d4ed8;
+        --brand-500: #2563eb;
+        --brand-100: #dbeafe;
+        --ink-900: #0f172a;
+        --ink-600: #475569;
+        --ink-400: #94a3b8;
+        --line: #e2e8f0;
+        --bg: #f8fafc;
     }
 
-    .new-container {
-        background: white;
-        margin: unset;
-        padding: 30px;
-        border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        margin-bottom: 30px;
+    body#bg-dark #content-wrapper,
+    body#bg-dark .container-fluid {
+        background-color: var(--bg) !important;
     }
 
-    h2 { margin-bottom: 20px; color: #333; }
-    label { display: block; margin-top: 15px; font-weight: 500; color: #444; }
-    input, textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
-    textarea { resize: vertical; }
-    button { margin-top: 20px; padding: 10px 25px; background-color: #0066cc; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 15px; }
-    button:hover { background-color: #004b99; }
+    body#bg-dark .new-container {
+        background: #fff;
+        margin: 0 0 30px;
+        padding: 32px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+    }
 
-    .messages { color: green; font-weight: bold; }
-    .filterHelp { color: #a7a7a7; font-size: 14px; }
+    body#bg-dark .page-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink-900);
+        margin: 0 0 6px;
+    }
 
-    /* Drag & Drop Zone */
-    .drop-zone {
-        margin-top: 10px;
-        padding: 30px;
-        border: 2px dashed #99c2ff;
+    body#bg-dark .page-sub { color: var(--ink-600); font-size: 0.95rem; margin: 0 0 22px; }
+
+    body#bg-dark label {
+        display: block;
+        margin: 0 0 6px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--ink-900);
+    }
+
+    body#bg-dark input,
+    body#bg-dark textarea {
+        width: 100%;
+        padding: 11px 14px;
+        margin-top: 0;
+        border: 1.5px solid var(--line);
         border-radius: 10px;
-        text-align: center;
-        color: #666;
-        background: #f9fbff;
-        cursor: pointer;
-        transition: 0.2s ease;
-    }
-    .drop-zone.dragover {
-        background: #e6f0ff;
-        border-color: #0066cc;
-        color: #0066cc;
+        font-size: 0.93rem;
+        font-family: inherit;
+        color: var(--ink-900);
+        background: #fff;
+        transition: border-color 0.15s, box-shadow 0.15s;
     }
 
-    #file-preview { margin-top: 15px; display: flex; flex-wrap: wrap; gap: 10px; }
-    .file-chip {
-        display: flex; align-items: center; background-color: #e6f0ff;
-        padding: 6px 10px; border-radius: 20px; font-size: 14px;
+    body#bg-dark input:focus,
+    body#bg-dark textarea:focus {
+        outline: none;
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    body#bg-dark .field-group { margin-top: 18px; }
+
+    body#bg-dark .filterHelp { color: var(--ink-400); font-size: 0.8rem; margin: 6px 0 0; }
+
+    body#bg-dark #toggleCcBcc {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--brand-500);
+        font-weight: 600;
+        font-size: 0.87rem;
+        text-decoration: none;
+        margin-top: 10px;
+    }
+
+    body#bg-dark #toggleCcBcc:hover { color: var(--brand-600); text-decoration: underline; }
+
+    /* ===== Signature block ===== */
+    body#bg-dark .signature-p {
+        margin: 22px 0 0;
+        padding: 18px 20px;
+        border: 1px solid var(--brand-100);
+        border-left: 4px solid var(--brand-500);
+        border-radius: 12px;
+        background: #f8faff;
+        font-size: 0.88rem;
+        color: var(--ink-600);
+        line-height: 1.7;
+    }
+
+    body#bg-dark .signature-p strong { color: var(--ink-900); }
+    body#bg-dark .signature-p a { color: var(--brand-500); text-decoration: none; }
+    body#bg-dark .signature-p a:hover { text-decoration: underline; }
+
+    /* ===== Drop zone ===== */
+    body#bg-dark .drop-zone {
+        margin-top: 4px;
+        padding: 34px;
+        border: 2px dashed #bfdbfe;
+        border-radius: 14px;
+        text-align: center;
+        color: var(--ink-600);
+        background: #f8faff;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s, color 0.2s;
+    }
+
+    body#bg-dark .drop-zone p { margin: 0; font-size: 0.92rem; }
+
+    body#bg-dark .drop-zone .dz-icon {
+        display: block;
+        font-size: 1.6rem;
+        color: var(--brand-500);
+        margin-bottom: 10px;
+    }
+
+    body#bg-dark .drop-zone.dragover {
+        background: #eff6ff;
+        border-color: var(--brand-500);
+        color: var(--brand-600);
+    }
+
+    /* ===== File chips ===== */
+    body#bg-dark #file-preview { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+    body#bg-dark .file-chip {
+        display: flex;
+        align-items: center;
+        background: #fff;
+        border: 1px solid var(--line);
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 0.86rem;
         max-width: 100%;
+        box-shadow: 0 2px 8px rgba(15, 30, 70, 0.06);
     }
-    .file-icon, .thumbnail {
-        width: 32px; height: 32px; border-radius: 6px; margin-right: 8px;
-        display: flex; align-items: center; justify-content: center;
-        color: #0066cc; font-size: 16px;
+
+    body#bg-dark .file-icon,
+    body#bg-dark .thumbnail {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        margin-right: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--brand-500);
+        font-size: 15px;
+        background: var(--brand-100);
     }
-    .thumbnail { object-fit: cover; border: 1px solid #ccc; }
-    .file-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .file-size { font-size: 12px; color: #666; margin-left: 5px; }
-    .remove-file { margin-left: 10px; color: #c00; font-weight: bold; cursor: pointer; }
-    .signature-p{
-        font-size: 14px;
+
+    body#bg-dark .thumbnail { object-fit: cover; border: 1px solid var(--line); }
+    body#bg-dark .file-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-900); font-weight: 600; }
+    body#bg-dark .file-size { font-size: 0.75rem; color: var(--ink-400); margin-left: 5px; }
+    body#bg-dark .remove-file { margin-left: 10px; color: #dc2626; font-weight: bold; cursor: pointer; font-size: 1rem; }
+    body#bg-dark .remove-file:hover { color: #b91c1c; }
+
+    /* ===== Buttons ===== */
+    body#bg-dark .btn-send {
+        margin-top: 22px;
+        padding: 12px 26px;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 0.95rem;
+        font-weight: 600;
+        font-family: inherit;
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+        transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
     }
+
+    body#bg-dark .btn-send:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 22px rgba(37, 99, 235, 0.38);
+        filter: brightness(1.05);
+    }
+
+    body#bg-dark .btn-send:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+    /* ===== Back link ===== */
+    body#bg-dark .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        border: 1.5px solid var(--line);
+        color: var(--ink-600);
+        padding: 9px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.88rem;
+        transition: border-color 0.15s, color 0.15s;
+    }
+
+    body#bg-dark .back-link:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-600);
+        text-decoration: none;
+    }
+
+    /* ===== Messages & progress ===== */
+    body#bg-dark .messages {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #15803d;
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 16px;
+    }
+
+    body#bg-dark .messages p { margin: 0; }
+
+    body#bg-dark #uploadProgressContainer .progress-track {
+        background: #eef2f7;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    body#bg-dark #uploadProgressBar {
+        height: 10px;
+        background: linear-gradient(90deg, var(--brand-500), #22c55e);
+        border-radius: 999px;
+        transition: width 0.2s;
+    }
+
+    body#bg-dark #uploadStatus { font-size: 0.82rem; color: var(--ink-600); margin-top: 6px; }
 </style>
 
 <div style="margin-bottom: 20px;">
-    <a href="{% url 'helpdesk:sent_emails' %}" style="background:#e0e0e0;color:#333;padding:8px 15px;border-radius:6px;text-decoration:none;font-weight:500;font-size:14px;">
-        <i class="fa-solid fa-envelope-open-text"></i> View Previous Sent mails
+    <a href="{% url 'helpdesk:sent_emails' %}" class="back-link">
+        <i class="fa-solid fa-envelope-open-text"></i> View Previous Sent Mails
     </a>
 </div>
 
 <div class="container new-container">
-    <h2>Send Email</h2>
+    <h2 class="page-title">Send Email</h2>
+    <p class="page-sub">Compose and send an email with attachments.</p>
 
     {% if messages %}
         <div class="messages">
@@ -87,40 +266,49 @@
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
 
-        <label>To Email(s):</label>
-        <input list="email_suggestions" name="to_email" required>
-        <datalist id="email_suggestions">
-            {% for email in suggested_emails %}
-                <option value="{{ email }}">
-            {% endfor %}
-        </datalist>
-        <p class="filterHelp">Multiple emails can be separated by commas</p>
-
-        <!-- Toggle link -->
-        <a href="#" id="toggleCcBcc" style="font-size: 14px;">Add CC/BCC</a>
-
-        <!-- Hidden optional fields -->
-        <div id="ccBccFields" style="display: none; margin-top: 10px;">
-            <label>CC:</label>
-            <input name="cc" placeholder="Optional">
-
-            <label>BCC:</label>
-            <input name="bcc" placeholder="Optional">
+        <div class="field-group">
+            <label>To Email(s):</label>
+            <input list="email_suggestions" name="to_email" required>
+            <datalist id="email_suggestions">
+                {% for email in suggested_emails %}
+                    <option value="{{ email }}">
+                {% endfor %}
+            </datalist>
+            <p class="filterHelp">Multiple emails can be separated by commas</p>
         </div>
 
-        <label>Subject:</label>
-        <input type="text" name="subject" required>
+        <!-- Toggle link -->
+        <a href="#" id="toggleCcBcc"><i class="fa-solid fa-plus"></i> Add CC/BCC</a>
 
-        <label>Message:</label>
-        <textarea name="message" rows="13" required></textarea>
+        <!-- Hidden optional fields -->
+        <div id="ccBccFields" style="display: none;">
+            <div class="field-group">
+                <label>CC:</label>
+                <input name="cc" placeholder="Optional">
+            </div>
+            <div class="field-group">
+                <label>BCC:</label>
+                <input name="bcc" placeholder="Optional">
+            </div>
+        </div>
+
+        <div class="field-group">
+            <label>Subject:</label>
+            <input type="text" name="subject" required>
+        </div>
+
+        <div class="field-group">
+            <label>Message:</label>
+            <textarea name="message" rows="12" required></textarea>
+        </div>
 
         <!-- Signature -->
-        <div class="mt-4 p-3 border rounded bg-light signature-p">
+        <div class="signature-p">
             <p class="mb-1">Thanking you</p>
             <p class="mb-1"><strong>{{ user.get_full_name }}</strong></p>
             <p class="mb-1">{{ user.profile.designation|default:"" }}</p>
             <p class="mb-1">Phone: {{ user.profile.phone_number|default:"N/A" }}</p>
-            <p class="mt-3 mb-1"><strong>P Mohan & Associates LLP</strong></p>
+            <p class="mt-3 mb-1"><strong>P Mohan &amp; Associates LLP</strong></p>
             <p class="mb-3"><strong>Chartered Accountants</strong></p>
             <p class="mb-1"><strong>Tellicherry Office</strong>:<br>
             Office No. CS-1, Jubilee Complex, Thalassery - 670101, Kannur, Kerala, India<br>
@@ -133,20 +321,23 @@
         </div>
 
         <!-- Drag & Drop File Upload -->
-        <label>Attachments:</label>
-        <div class="drop-zone" id="drop-zone">
-            <p>Drag & drop files here or click to browse</p>
-            <input type="file" id="attachments" name="attachments" multiple hidden>
+        <div class="field-group">
+            <label>Attachments:</label>
+            <div class="drop-zone" id="drop-zone">
+                <i class="fa-solid fa-cloud-arrow-up dz-icon"></i>
+                <p>Drag &amp; drop files here or click to browse</p>
+                <input type="file" id="attachments" name="attachments" multiple hidden>
+            </div>
+            <div id="file-preview"></div>
         </div>
-        <div id="file-preview"></div>
 
-        <button type="submit" id="sendEmailBtn"><i class="fa-solid fa-paper-plane"></i> Send Email</button>
+        <button type="submit" id="sendEmailBtn" class="btn-send"><i class="fa-solid fa-paper-plane"></i> Send Email</button>
 
         <div id="uploadProgressContainer" style="display:none; margin-top:15px;">
-            <div style="background:#eee; border-radius:6px; overflow:hidden;">
-                <div id="uploadProgressBar" style="width:0%; height:20px; background:#28a745;"></div>
+            <div class="progress-track">
+                <div id="uploadProgressBar" style="width:0%;"></div>
             </div>
-            <p id="uploadStatus" style="font-size:13px; margin-top:5px;">Uploading...</p>
+            <p id="uploadStatus">Uploading...</p>
         </div>
 
     </form>
@@ -159,10 +350,10 @@
         const ccBccDiv = document.getElementById('ccBccFields');
         if (ccBccDiv.style.display === 'none') {
             ccBccDiv.style.display = 'block';
-            this.textContent = 'Hide CC/BCC';
+            this.innerHTML = '<i class="fa-solid fa-minus"></i> Hide CC/BCC';
         } else {
             ccBccDiv.style.display = 'none';
-            this.textContent = 'Add CC/BCC';
+            this.innerHTML = '<i class="fa-solid fa-plus"></i> Add CC/BCC';
         }
     });
 </script>

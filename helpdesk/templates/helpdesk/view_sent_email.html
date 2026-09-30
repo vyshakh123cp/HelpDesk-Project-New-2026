@@ -1,96 +1,275 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>View Sent Email</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>View Sent Email :: Powered by Ecodians</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
     <style>
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            background: #f4f4f4;
-            padding: 40px;
+        :root {
+            --brand-900: #0f1e46;
+            --brand-700: #1e3a8a;
+            --brand-600: #1d4ed8;
+            --brand-500: #2563eb;
+            --brand-100: #dbeafe;
+            --ink-900: #0f172a;
+            --ink-600: #475569;
+            --ink-400: #94a3b8;
+            --line: #e2e8f0;
+            --bg: #f8fafc;
         }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background:
+                radial-gradient(800px 400px at 110% -10%, rgba(96, 165, 250, 0.18), transparent 60%),
+                var(--bg);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: var(--ink-900);
+            -webkit-font-smoothing: antialiased;
+        }
+
         .container {
             max-width: 800px;
-            background: white;
+            background: #fff;
             margin: auto;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 36px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(15, 30, 70, 0.08);
         }
+
+        .page-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--brand-600);
+            background: var(--brand-100);
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
         h2 {
-            margin-bottom: 20px;
-            color: #333;
-        }
-        .label {
-            font-weight: bold;
-            color: #555;
-        }
-        .value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
             margin-bottom: 20px;
         }
+
+        /* ===== Header meta rows ===== */
+        .meta-row {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.93rem;
+        }
+
+        .meta-row:last-of-type { border-bottom: 0; }
+
+        .meta-row .label {
+            flex: none;
+            width: 84px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--ink-400);
+        }
+
+        .meta-row .value { color: var(--ink-900); word-break: break-word; }
+
+        /* ===== Message body ===== */
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--ink-400);
+            margin: 24px 0 8px;
+        }
+
         .message-content {
-            border: 1px solid #ddd;
-            padding: 15px;
-            border-radius: 8px;
-            background-color: #fafafa;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 20px 22px;
+            background: #fafbfd;
+            font-size: 0.94rem;
+            line-height: 1.75;
+            color: var(--ink-900);
+            white-space: pre-wrap;
+            word-break: break-word;
         }
-        a {
-            color: #0066cc;
+
+        /* ===== Signature ===== */
+        .signature {
+            font-size: 0.88rem;
+            line-height: 1.7;
+            border: 1px solid var(--brand-100);
+            border-left: 4px solid var(--brand-500);
+            padding: 18px 20px;
+            border-radius: 12px;
+            background: #f8faff;
+            margin-top: 8px;
+            color: var(--ink-600);
+        }
+
+        .signature strong { color: var(--ink-900); }
+        .signature a { color: var(--brand-500); text-decoration: none; }
+        .signature a:hover { text-decoration: underline; }
+
+        /* ===== Attachments ===== */
+        .attachments {
+            background: #f8faff;
+            border: 1px solid var(--brand-100);
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-top: 6px;
+            font-size: 0.9rem;
+        }
+
+        .attachments ul { list-style: none; }
+        .attachments li { padding: 5px 0; }
+
+        .attachments a {
+            color: var(--brand-500);
+            font-weight: 600;
             text-decoration: none;
         }
-        a:hover {
-            text-decoration: underline;
+
+        .attachments a:hover { text-decoration: underline; }
+        .attachments i { color: var(--brand-500); margin-right: 8px; }
+
+        /* ===== Actions ===== */
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 28px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.15s, box-shadow 0.15s, filter 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .btn-ghost {
+            border: 1.5px solid var(--line);
+            color: var(--ink-600);
+            background: #fff;
+        }
+
+        .btn-ghost:hover {
+            border-color: #cbd5e1;
+            color: var(--ink-900);
+        }
+
+        .btn-primary-x {
+            background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary-x:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.38);
+            filter: brightness(1.05);
+            color: #fff;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 16px 10px; }
+            .container { padding: 24px 18px; }
+            .actions { flex-direction: column-reverse; align-items: stretch; }
+            .btn { justify-content: center; }
         }
     </style>
 </head>
 <body>
     <div class="container">
+        <span class="page-kicker"><i class="fa-solid fa-envelope-open-text"></i> Sent Email</span>
         <h2>Email Details</h2>
-        <div class="value"><span class="label">To:</span> {{ email.to_email }}</div>
-        <div class="value"><span class="label">Subject:</span> {{ email.subject }}</div>
+
+        <div class="meta-row">
+            <span class="label">To</span>
+            <span class="value">{{ email.to_email }}</span>
+        </div>
         {% if email.cc %}
-            <div class="value"><span class="label">CC:</span> {{ email.cc }}</div>
+        <div class="meta-row">
+            <span class="label">CC</span>
+            <span class="value">{{ email.cc }}</span>
+        </div>
         {% endif %}
         {% if email.bcc %}
-            <div class="value"><span class="label">BCC:</span> {{ email.bcc }}</div>
+        <div class="meta-row">
+            <span class="label">BCC</span>
+            <span class="value">{{ email.bcc }}</span>
+        </div>
         {% endif %}
-        <div class="value"><span class="label">Sent At:</span> {{ email.sent_at|date:"Y-m-d H:i" }}</div>
+        <div class="meta-row">
+            <span class="label">Subject</span>
+            <span class="value"><strong>{{ email.subject }}</strong></span>
+        </div>
+        <div class="meta-row">
+            <span class="label">Sent At</span>
+            <span class="value">{{ email.sent_at|date:"Y-m-d H:i" }}</span>
+        </div>
 
-        <div class="label">Message:</div>
+        <div class="section-label"><i class="fa-solid fa-align-left"></i> Message</div>
         <div class="message-content">
             {{ email.message|linebreaksbr }}
         </div>
 
-        <div class="label" style="margin-top: 10px;">Signature:</div>
-        <div style="margin-top: 8px;">
-            <div style="font-family:sans-serif; font-size:14px; line-height: 1.2rem; border: 1px solid #ddd; padding: 15px; border-radius: 8px; background-color: #fafafa;">
-                Thanking you<br><br>
-                {% if email.user.first_name and email.user.last_name %}
-                    {{ email.user.profile.name_prefix|default:"" }}. {{ email.user.first_name }} {{ email.user.last_name }}
-                {% else %}
-                    {{ email.user.profile.name_prefix|default:"" }}. {{ email.user }}
-                {% endif %}
-                <br>
-                {% if email.user.profile.designation %}
-                    {{ email.user.profile.designation }}<br>
-                {% endif %}
-                Phone : {{ email.user.profile.phone_number }}<br><br>
-                                        
-                <strong>P Mohan & Associates LLP</strong><br>
-                <strong>Chartered Accountants</strong><br><br>
-                <strong>Tellicherry Office</strong><br>
-                Office No. CS-1 | Jubilee Complex | Thalassery - 670101 | Kannur | Kerala | India <br>
-                Ph(O):+91 4902322832, 8891022832<br>
-                <a href="mailto:info@pmallp.in">info@pmallp.in</a><br><br>
-                <strong>Bangalore Office</strong><br>
-                Office No.1098 | 2nd Floor, Near Poorna Pragna School | New Tippasandra - 560075 | Bangalore | Karnataka | India <br>
-                Ph(O): +91 8029710457 | 7356837077<br>
-                <a href="mailto:blrca@pmallp.in">blrca@pmallp.in</a>
-            </div>
+        <div class="section-label"><i class="fa-solid fa-signature"></i> Signature</div>
+        <div class="signature">
+            Thanking you<br><br>
+            {% if email.user.first_name and email.user.last_name %}
+                {{ email.user.profile.name_prefix|default:"" }}. {{ email.user.first_name }} {{ email.user.last_name }}
+            {% else %}
+                {{ email.user.profile.name_prefix|default:"" }}. {{ email.user }}
+            {% endif %}
+            <br>
+            {% if email.user.profile.designation %}
+                {{ email.user.profile.designation }}<br>
+            {% endif %}
+            Phone : {{ email.user.profile.phone_number }}<br><br>
+
+            <strong>P Mohan &amp; Associates LLP</strong><br>
+            <strong>Chartered Accountants</strong><br><br>
+            <strong>Tellicherry Office</strong><br>
+            Office No. CS-1 | Jubilee Complex | Thalassery - 670101 | Kannur | Kerala | India <br>
+            Ph(O):+91 4902322832, 8891022832<br>
+            <a href="mailto:info@pmallp.in">info@pmallp.in</a><br><br>
+            <strong>Bangalore Office</strong><br>
+            Office No.1098 | 2nd Floor, Near Poorna Pragna School | New Tippasandra - 560075 | Bangalore | Karnataka | India <br>
+            Ph(O): +91 8029710457 | 7356837077<br>
+            <a href="mailto:blrca@pmallp.in">blrca@pmallp.in</a>
         </div>
-        
+
         {% if email.attachments.all %}
-            <div class="attachments" style="margin-top: 10px;">
-                <div class="label">Attachments:</div>
+            <div class="section-label"><i class="fa-solid fa-paperclip"></i> Attachments</div>
+            <div class="attachments">
                 <ul class="attachment-list">
                     {% for attachment in email.attachments.all %}
                         <li>
@@ -103,11 +282,9 @@
             </div>
         {% endif %}
 
-        <br>
-        
-        <div style="display: flex; justify-content: space-between;">
-            <a href="{% url 'helpdesk:sent_emails' %}" style="background:#0066cc;color:white;padding:8px 14px;border-radius:6px;">&larr; Back to Sent Emails</a>
-            <a href="{% url 'helpdesk:forward_email' email.id %}" style="background:#0066cc;color:white;padding:8px 14px;border-radius:6px;">Forward Email &rarr;</a>
+        <div class="actions">
+            <a href="{% url 'helpdesk:sent_emails' %}" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back to Sent Emails</a>
+            <a href="{% url 'helpdesk:forward_email' email.id %}" class="btn btn-primary-x">Forward Email <i class="fa-solid fa-share"></i></a>
         </div>
 
     </div>
