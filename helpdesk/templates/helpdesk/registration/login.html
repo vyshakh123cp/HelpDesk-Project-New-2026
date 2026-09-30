@@ -1,317 +1,515 @@
-{% extends "helpdesk/public_base.html" %}{% load i18n bootstrap4form %}
-{% block helpdesk_title %}{% trans "Helpdesk Login" %}{% endblock %}
+{% load i18n %}{% load static %}
 
-{% block helpdesk_body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block helpdesk_title %}{% trans "Helpdesk Login" %}{% endblock %} :: {% trans "Powered by Ecodians" %}</title>
+    <link rel="shortcut icon" href="{% static 'helpdesk/img/favicon.ico' %}" type="image/x-icon">
 
-{% if request.user.is_authenticated %}
-    <meta http-equiv="REFRESH" content="0;url={% url 'helpdesk:home' %}">
-{% else %}
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-<!-- Add Font Awesome -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        :root {
+            --brand-900: #0f1e46;
+            --brand-700: #1e3a8a;
+            --brand-600: #1d4ed8;
+            --brand-500: #2563eb;
+            --brand-100: #dbeafe;
+            --ink-900: #0f172a;
+            --ink-600: #475569;
+            --ink-400: #94a3b8;
+            --line: #e2e8f0;
+            --bg: #f8fafc;
+            --danger: #dc2626;
+        }
 
-<!-- Custom CSS -->
-<style>
-    body {
-        background-color: #f5f7fb;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    
-    .login-card {
-        background: white;
-        border-radius: 12px;
-        box-shadow: 0 8px 24px rgba(149, 157, 165, 0.2);
-        overflow: hidden;
-        width: 100%;
-        margin-bottom: 20px;
-    }
-    
-    .login-header {
-        background: #4361ee;
-        color: white;
-        padding: 20px;
-        text-align: center;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    
-    .login-header h4 {
-        margin: 0;
-        font-weight: 500;
-        font-size: 1.2rem;
-    }
-    
-    .login-body {
-        padding: 30px;
-    }
-    
-    .login-footer {
-        padding: 15px;
-        text-align: center;
-        border-top: 1px solid #eaedf3;
-        background-color: #f9fafc;
-    }
-    
-    .login-footer a {
-        color: #4361ee;
-        text-decoration: none;
-        font-size: 0.9rem;
-        transition: all 0.2s;
-    }
-    
-    .login-footer a:hover {
-        text-decoration: underline;
-        color: #3246b8;
-    }
-    
-    .login-alert {
-        background-color: #fff0f0;
-        border-left: 4px solid #ff6b6b;
-        color: #e63946;
-        padding: 12px 15px;
-        margin-bottom: 25px;
-        border-radius: 4px;
-        font-size: 0.9rem;
-        display: flex;
-        align-items: center;
-    }
-    
-    .login-alert i {
-        margin-right: 8px;
-        font-size: 1rem;
-    }
-    
-    .form-group {
-        margin-bottom: 20px;
-    }
-    
-    .form-group label {
-        display: block;
-        margin-bottom: 8px;
-        font-weight: 500;
-        color: #4f5d75;
-        font-size: 0.9rem;
-    }
-    
-    .input-wrapper {
-        position: relative;
-        display: flex;
-        align-items: center;
-        background-color: #f5f7fb;
-        border-radius: 6px;
-        transition: all 0.3s;
-        border: 1px solid #e1e5eb;
-    }
-    
-    .input-wrapper:focus-within {
-        border-color: #4361ee;
-        box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
-        background-color: #fff;
-    }
-    
-    .input-wrapper i {
-        color: #9aa3b2;
-        padding: 0 15px;
-        font-size: 1rem;
-    }
-    
-    .input-wrapper input {
-        width: 100%;
-        padding: 12px 15px 12px 0;
-        border: none;
-        background: transparent;
-        font-size: 1rem;
-        color: #364152;
-        outline: none;
-    }
-    
-    .input-wrapper input::placeholder {
-        color: #9aa3b2;
-    }
-    
-    .toggle-password {
-        background: transparent;
-        border: none;
-        color: #9aa3b2;
-        padding: 0 15px;
-        cursor: pointer;
-        font-size: 1rem;
-        margin-left: auto;
-        outline: none;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100%;
-        transition: color 0.2s;
-    }
-    
-    .toggle-password:hover {
-        color: #4361ee;
-    }
-    
-    .login-button {
-        width: 100%;
-        padding: 12px;
-        background: #4361ee;
-        color: white;
-        border: none;
-        border-radius: 6px;
-        font-size: 1rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.3s;
-        box-shadow: 0 4px 6px rgba(67, 97, 238, 0.15);
-    }
-    
-    .login-button:hover {
-        background: #3246b8;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 12px rgba(67, 97, 238, 0.2);
-    }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    .login-button:active {
-        transform: translateY(0);
-        box-shadow: 0 2px 4px rgba(67, 97, 238, 0.1);
-    }
-    
-    .remember-me {
-        display: flex;
-        align-items: center;
-        margin-bottom: 25px;
-    }
-    
-    .checkbox-container {
-        display: flex;
-        align-items: center;
-        position: relative;
-        cursor: pointer;
-        user-select: none;
-    }
-    
-    .checkbox-container input {
-        position: absolute;
-        opacity: 0;
-        cursor: pointer;
-        height: 0;
-        width: 0;
-    }
-    
-    .checkmark {
-        height: 18px;
-        width: 18px;
-        background-color: #f5f7fb;
-        border: 1px solid #e1e5eb;
-        border-radius: 3px;
-        margin-right: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.2s;
-    }
-    
-    .checkbox-container input:checked ~ .checkmark {
-        background-color: #4361ee;
-        border-color: #4361ee;
-    }
-    
-    .checkmark:after {
-        content: "";
-        position: absolute;
-        display: none;
-        width: 5px;
-        height: 10px;
-        border: solid white;
-        border-width: 0 2px 2px 0;
-        transform: rotate(45deg);
-    }
-    
-    .checkbox-container input:checked ~ .checkmark:after {
-        display: block;
-    }
-    
-    .checkbox-text {
-        font-size: 0.9rem;
-        color: #4f5d75;
-    }
-</style>
+        html, body { height: 100%; }
 
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--ink-900);
+            -webkit-font-smoothing: antialiased;
+        }
 
+        .auth-page {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(480px, 44%) 1fr;
+        }
 
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-5 col-md-6">
-            <div class="login-card">
-                <div class="login-header">
-                    <h4>{% trans 'Helpdesk Login' %}</h4>
-                </div>
-                <div class="login-body">
-                    <form role="form" method='post' action='./'>
-                        {% if form.errors %}
-                        <div class="login-alert">
-                            <i class="fas fa-exclamation-circle"></i>
-                            <span>{% trans "Invalid credentials. Please try again." %}</span>
-                        </div>
-                        {% endif %}
-                        
-                        <div class="form-group">
-                            <label for="username">Username</label>
-                            <div class="input-wrapper">
-                                <i class="fas fa-user"></i>
-                                <input type="text" id="username" name="username" 
-                                       placeholder="Enter your username" required="required" autofocus="autofocus">
-                            </div>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label for="password">Password</label>
-                            <div class="input-wrapper">
-                                <i class="fas fa-lock"></i>
-                                <input type="password" id="password" name="password" 
-                                       placeholder="Enter your password" required="required">
-                                <button type="button" class="toggle-password" onclick="togglePasswordVisibility()">
-                                    <i class="fas fa-eye" id="passwordToggleIcon"></i>
-                                </button>
-                            </div>
-                        </div>
-                        
-                        <div class="form-group">
-                            <button type="submit" class="login-button">
-                                {% trans "Sign In" %}
-                            </button>
-                        </div>
-                        
-                        {% if next %}
-                          <input type="hidden" name="next" value="{{ next }}" />
-                        {% endif %}
-                        {% csrf_token %}
-                    </form>
-                </div>
-            </div>
+        /* ============ LEFT: BRAND PANEL ============ */
+        .auth-brand {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 56px 64px;
+            color: #fff;
+            background:
+                radial-gradient(900px 500px at -10% -10%, rgba(96, 165, 250, 0.35), transparent 55%),
+                radial-gradient(800px 600px at 110% 110%, rgba(37, 99, 235, 0.5), transparent 60%),
+                linear-gradient(160deg, var(--brand-900) 0%, var(--brand-700) 55%, var(--brand-600) 100%);
+            overflow: hidden;
+        }
+
+        /* subtle grid texture */
+        .auth-brand::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 44px 44px;
+            mask-image: radial-gradient(ellipse at 30% 30%, black 30%, transparent 75%);
+            -webkit-mask-image: radial-gradient(ellipse at 30% 30%, black 30%, transparent 75%);
+            pointer-events: none;
+        }
+
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-logo .logo-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #60a5fa, #2563eb);
+            display: grid;
+            place-items: center;
+            font-size: 1.15rem;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .brand-hero {
+            position: relative;
+            z-index: 1;
+            max-width: 460px;
+        }
+
+        .brand-hero h1 {
+            font-size: clamp(1.8rem, 2.6vw, 2.4rem);
+            line-height: 1.2;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 16px;
+        }
+
+        .brand-hero h1 em {
+            font-style: normal;
+            background: linear-gradient(90deg, #93c5fd, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-hero p {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 1.02rem;
+            line-height: 1.65;
+            margin-bottom: 36px;
+        }
+
+        .brand-points {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .brand-points li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .brand-points .pt-icon {
+            flex: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(4px);
+            font-size: 0.95rem;
+        }
+
+        .brand-footer {
+            position: relative;
+            z-index: 1;
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        /* floating decorative shapes */
+        .float-chip {
+            position: absolute;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(6px);
+            z-index: 0;
+        }
+
+        .float-chip.fc-1 { width: 150px; height: 150px; top: 12%; right: -40px; transform: rotate(12deg); }
+        .float-chip.fc-2 { width: 90px; height: 90px; bottom: 18%; right: 14%; transform: rotate(-8deg); }
+
+        /* ============ RIGHT: FORM PANEL ============ */
+        .auth-form-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 32px;
+            background: var(--bg);
+            position: relative;
+        }
+
+        .auth-box {
+            width: 100%;
+            max-width: 420px;
+            animation: rise 0.5s ease both;
+        }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: none; }
+        }
+
+        .auth-box h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        .auth-sub {
+            color: var(--ink-600);
+            font-size: 0.95rem;
+            margin-bottom: 32px;
+        }
+
+        /* alert */
+        .auth-alert {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+
+        /* form */
+        .field { margin-bottom: 18px; }
+
+        .field label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--ink-900);
+            margin-bottom: 7px;
+        }
+
+        .input-shell {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            transition: border-color 0.18s, box-shadow 0.18s;
+        }
+
+        .input-shell:focus-within {
+            border-color: var(--brand-500);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+
+        .input-shell > i {
+            flex: none;
+            color: var(--ink-400);
+            font-size: 1.05rem;
+            padding-left: 14px;
+        }
+
+        .input-shell input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            padding: 13px 14px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: var(--ink-900);
+        }
+
+        .input-shell input::placeholder { color: var(--ink-400); }
+
+        .toggle-pass {
+            flex: none;
+            background: transparent;
+            border: 0;
+            color: var(--ink-400);
+            padding: 0 14px;
+            cursor: pointer;
+            font-size: 1.05rem;
+            line-height: 1;
+            transition: color 0.15s;
+        }
+
+        .toggle-pass:hover { color: var(--brand-500); }
+
+        /* options row */
+        .options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 4px 0 22px;
+            font-size: 0.875rem;
+        }
+
+        .remember {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            cursor: pointer;
+            color: var(--ink-600);
+            user-select: none;
+        }
+
+        .remember input { position: absolute; opacity: 0; }
+
+        .remember .box {
+            width: 18px;
+            height: 18px;
+            border-radius: 6px;
+            border: 1.5px solid #cbd5e1;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            transition: all 0.15s;
+        }
+
+        .remember .box i {
+            font-size: 0.7rem;
+            color: #fff;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.15s;
+        }
+
+        .remember input:checked ~ .box {
+            background: var(--brand-500);
+            border-color: var(--brand-500);
+        }
+
+        .remember input:checked ~ .box i { opacity: 1; transform: scale(1); }
+
+        .remember input:focus-visible ~ .box {
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+        }
+
+        .forgot-link {
+            color: var(--brand-500);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .forgot-link:hover { text-decoration: underline; }
+
+        /* button */
+        .btn-signin {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 13px 20px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+            color: #fff;
+            font-size: 0.98rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3);
+            transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+        }
+
+        .btn-signin:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.38);
+            filter: brightness(1.05);
+        }
+
+        .btn-signin:active {
+            transform: none;
+            box-shadow: 0 5px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        /* responsive */
+        @media (max-width: 960px) {
+            .auth-page { grid-template-columns: 1fr; }
+            .auth-brand {
+                display: none;
+            }
+            .auth-form-panel::before {
+                content: "";
+                position: absolute;
+                top: 0; left: 0; right: 0;
+                height: 220px;
+                background: linear-gradient(160deg, var(--brand-900), var(--brand-600));
+            }
+            .auth-box {
+                position: relative;
+                background: #fff;
+                border: 1px solid var(--line);
+                border-radius: 18px;
+                padding: 34px 28px;
+                box-shadow: 0 20px 50px rgba(15, 30, 70, 0.12);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .auth-box { animation: none; }
+            .btn-signin, .toggle-pass, .remember .box, .remember .box i { transition: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-page">
+
+    <!-- LEFT: brand panel -->
+    <aside class="auth-brand">
+        <div class="float-chip fc-1"></div>
+        <div class="float-chip fc-2"></div>
+
+        <div class="brand-logo">
+            <span class="logo-mark"><i class="bi bi-life-preserver"></i></span>
+            <span>Helpdesk</span>
         </div>
-    </div>
-</div>
-{% endif %}
 
-<!-- Password Toggle JavaScript -->
+        <div class="brand-hero">
+            <h1>Your support <em>workspace</em>, all in one place.</h1>
+            <p>Track tickets, collaborate with your team, and resolve issues faster - from a single dashboard.</p>
+            <ul class="brand-points">
+                <li>
+                    <span class="pt-icon"><i class="bi bi-lightning-charge"></i></span>
+                    Fast ticket triage &amp; routing
+                </li>
+                <li>
+                    <span class="pt-icon"><i class="bi bi-people"></i></span>
+                    Real-time team collaboration
+                </li>
+                <li>
+                    <span class="pt-icon"><i class="bi bi-graph-up-arrow"></i></span>
+                    Insights &amp; SLA tracking
+                </li>
+            </ul>
+        </div>
+
+        <div class="brand-footer">
+            Helpdesk - Powered by Ecodians
+        </div>
+    </aside>
+
+    <!-- RIGHT: form panel -->
+    <main class="auth-form-panel">
+        <div class="auth-box">
+
+            <h2>Welcome back 👋</h2>
+            <p class="auth-sub">Sign in to your account to continue.</p>
+
+            {% if request.user.is_authenticated %}
+            <meta http-equiv="REFRESH" content="0;url={% url 'helpdesk:home' %}">
+            {% else %}
+
+            <form role="form" method="post" action="./">
+                {% csrf_token %}
+
+                {% if form.errors %}
+                <div class="auth-alert" role="alert">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <span>{% trans "Invalid credentials. Please try again." %}</span>
+                </div>
+                {% endif %}
+
+                <div class="field">
+                    <label for="username">Username</label>
+                    <div class="input-shell">
+                        <i class="bi bi-person"></i>
+                        <input type="text" id="username" name="username" placeholder="Enter your username" required autofocus>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <div class="input-shell">
+                        <i class="bi bi-lock"></i>
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                        <button type="button" class="toggle-pass" aria-label="Toggle password visibility" onclick="togglePasswordVisibility()">
+                            <i class="bi bi-eye" id="passwordToggleIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="options-row">
+                    <label class="remember">
+                        <input type="checkbox" name="remember">
+                        <span class="box"><i class="bi bi-check"></i></span>
+                        Remember me
+                    </label>
+                    <a class="forgot-link" href="#">Forgot password?</a>
+                    <input type="hidden" name="next" value="{{ next }}" />
+                </div>
+
+                <button type="submit" class="btn-signin">
+                    Sign In <i class="bi bi-arrow-right"></i>
+                </button>
+            </form>
+
+            {% endif %}
+        </div>
+    </main>
+
+</div>
+
 <script>
-  // Wait for the DOM to be fully loaded
-  document.addEventListener('DOMContentLoaded', function() {
-      // Ensure this function exists in the global scope
-      window.togglePasswordVisibility = function() {
-          const passwordInput = document.getElementById('password');
-          const toggleIcon = document.getElementById('passwordToggleIcon');
-          
-          if (passwordInput.type === 'password') {
-              passwordInput.type = 'text';
-              toggleIcon.classList.remove('fa-eye');
-              toggleIcon.classList.add('fa-eye-slash');
-          } else {
-              passwordInput.type = 'password';
-              toggleIcon.classList.remove('fa-eye-slash');
-              toggleIcon.classList.add('fa-eye');
-          }
-      };
-  });
+  function togglePasswordVisibility() {
+      const passwordInput = document.getElementById('password');
+      const toggleIcon = document.getElementById('passwordToggleIcon');
+      if (!passwordInput) return;
+      if (passwordInput.type === 'password') {
+          passwordInput.type = 'text';
+          toggleIcon.classList.replace('bi-eye', 'bi-eye-slash');
+      } else {
+          passwordInput.type = 'password';
+          toggleIcon.classList.replace('bi-eye-slash', 'bi-eye');
+      }
+  }
 </script>
 
-{% endblock %}
-
+</body>
+</html>

@@ -1,173 +1,563 @@
-{% extends "helpdesk/public_base.html" %}
-{% load i18n bootstrap4form %}
-{% load static %}
-{% block helpdesk_head %}
-<!-- Add this to the <head> section of your base template -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+{% load i18n %}{% load static %}
 
-<style>
- 
-    /* Hero Section */
-    #hero {
-        padding: 10px 15px;
-        color: #333;
-        text-align: left;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); /* Soft shadow for hero section */
-    }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block helpdesk_title %}PMA Helpdesk{% endblock %} :: {% trans "Powered by Ecodians" %}</title>
+    <link rel="shortcut icon" href="{% static 'helpdesk/img/favicon.ico' %}" type="image/x-icon">
 
-    .kicker {
-        font-size: 1.1rem;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        color: #777; /* Softer grey for kicker */
-    }
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    .jumbo {
-        font-size: 3.2rem;
-        font-weight: 600;
-        margin: 20px 0;
-        color: #222; /* Darker for more contrast */
-    }
-
-    .hero-img {
-        width: 85%;
-        height: auto;
-    }
-
-    /* Features Section */
-    #features {
-        padding: 60px 15px;
-        background-color: #f9f9f9; /* Light background for contrast */
-    }
-
-    .features-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 20px;
-        justify-content: center;
-    }
-
-    .feature-card {
-        background-color: #ffffff;
-        border-radius: 10px;
-        padding: 20px;
-        text-align: center;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .feature-card:hover {
-        transform: translateY(-10px);
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-    }
-
-    .icon {
-        font-size: 2rem;
-        color: #037bff;
-        margin-bottom: 10px;
-    }
-
-   /* Example icons using Font Awesome */
-#auto-generate-icon {
-    content: '\f0e8'; /* Email icon */
-    font-family: 'Font Awesome 5 Free'; /* Make sure the font family is correct */
-    font-weight: 900; /* Font Awesome icons are typically bold */
-}
-
-#real-time-tracking-icon {
-    content: '\f017'; /* Clock icon */
-    font-family: 'Font Awesome 5 Free';
-    font-weight: 900;
-}
-
-#custom-alerts-icon {
-    content: '\f0f3'; /* Bell icon */
-    font-family: 'Font Awesome 5 Free';
-    font-weight: 900;
-}
-
-    h3 {
-        font-size: 1.25rem;
-        color: #333;
-        margin: 10px 0;
-    }
-
-    p {
-        font-size: 1rem;
-        color: #666;
-    }
-
-    /* Responsive styles */
-    @media (max-width: 768px) {
-        .features-grid {
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    <style>
+        :root {
+            --brand-900: #0f1e46;
+            --brand-700: #1e3a8a;
+            --brand-600: #1d4ed8;
+            --brand-500: #2563eb;
+            --ink-900: #0f172a;
+            --ink-600: #475569;
+            --ink-400: #94a3b8;
+            --line: #e2e8f0;
+            --bg: #f8fafc;
         }
-    }
 
-    @media (max-width: 480px) {
-        .features-grid {
-            grid-template-columns: 1fr;
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--ink-900);
+            -webkit-font-smoothing: antialiased;
         }
-    }
 
-    /* Additional styles */
-    .img-left {
-        width: 82%;
-        height: auto;
-    }
-</style>
-{% endblock %}
+        .container-x {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
 
-{% block helpdesk_body %}
-<section id="hero">
-    <div class="container">
-        <div class="row" style="align-items: center!important;;">
-            <div class="col-sm-6">
-                <p class="kicker">Ticket Management</p>
-                <h1 class="jumbo">PMA Helpdesk: Support Simplified</h1>
-                <p>We streamline your support process by allowing customers to generate tickets directly via email, ensuring quick and efficient resolution of issues.</p>
-                <a href="{% url 'helpdesk:login' %}?next={% if next %}{{ next|escape }}{% else %}{% url 'helpdesk:home' %}{% endif %}" class="btn btn-primary px-4">LogIn</a>
+        /* ============ NAVBAR ============ */
+        .topnav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(15, 30, 70, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .topnav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .nav-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.08rem;
+            letter-spacing: -0.01em;
+        }
+
+        .nav-logo .logo-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #60a5fa, #2563eb);
+            display: grid;
+            place-items: center;
+            font-size: 1rem;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.45);
+        }
+
+        .nav-actions { display: flex; align-items: center; gap: 12px; }
+
+        .nav-link-x {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .nav-link-x:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+        .btn-nav-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 9px 18px;
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+
+        .btn-nav-ghost:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
+        /* ============ HERO ============ */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            color: #fff;
+            background:
+                radial-gradient(900px 500px at -10% -10%, rgba(96, 165, 250, 0.35), transparent 55%),
+                radial-gradient(800px 600px at 110% 110%, rgba(37, 99, 235, 0.5), transparent 60%),
+                linear-gradient(160deg, var(--brand-900) 0%, var(--brand-700) 55%, var(--brand-600) 100%);
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 44px 44px;
+            mask-image: radial-gradient(ellipse at 30% 30%, black 30%, transparent 75%);
+            -webkit-mask-image: radial-gradient(ellipse at 30% 30%, black 30%, transparent 75%);
+            pointer-events: none;
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            align-items: center;
+            gap: 48px;
+            padding: 96px 0 110px;
+        }
+
+        .kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #93c5fd;
+            background: rgba(147, 197, 253, 0.12);
+            border: 1px solid rgba(147, 197, 253, 0.3);
+            padding: 7px 14px;
+            border-radius: 999px;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+            line-height: 1.12;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 em {
+            font-style: normal;
+            background: linear-gradient(90deg, #93c5fd, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero .lede {
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 1.08rem;
+            line-height: 1.7;
+            max-width: 480px;
+            margin-bottom: 34px;
+        }
+
+        .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; }
+
+        .btn-hero-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 14px 28px;
+            border-radius: 11px;
+            background: #fff;
+            color: var(--brand-700);
+            font-size: 1rem;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 10px 26px rgba(2, 8, 23, 0.35);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .btn-hero-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 32px rgba(2, 8, 23, 0.4);
+            color: var(--brand-700);
+        }
+
+        .btn-hero-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 14px 28px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            backdrop-filter: blur(4px);
+            transition: background 0.15s;
+        }
+
+        .btn-hero-ghost:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
+        .hero-art { position: relative; display: flex; justify-content: center; }
+
+        .hero-art img {
+            width: 100%;
+            max-width: 520px;
+            height: auto;
+            border-radius: 18px;
+            box-shadow: 0 24px 60px rgba(2, 8, 23, 0.45);
+        }
+
+        .float-chip {
+            position: absolute;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(6px);
+            z-index: 0;
+        }
+
+        .float-chip.fc-1 { width: 150px; height: 150px; top: 8%; right: -40px; transform: rotate(12deg); }
+        .float-chip.fc-2 { width: 90px; height: 90px; bottom: 12%; left: -30px; transform: rotate(-8deg); }
+
+        /* ============ STATS BAR ============ */
+        .stats {
+            position: relative;
+            z-index: 2;
+            margin-top: -46px;
+        }
+
+        .stats-card {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: 0 18px 44px rgba(15, 30, 70, 0.1);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            overflow: hidden;
+        }
+
+        .stat {
+            padding: 26px 20px;
+            text-align: center;
+        }
+
+        .stat + .stat { border-left: 1px solid var(--line); }
+
+        .stat .num {
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat .lbl {
+            font-size: 0.85rem;
+            color: var(--ink-600);
+            margin-top: 4px;
+        }
+
+        /* ============ FEATURES ============ */
+        .features { padding: 96px 0; }
+
+        .section-head {
+            max-width: 620px;
+            margin: 0 auto 52px;
+            text-align: center;
+        }
+
+        .section-head .kicker-dark {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--brand-600);
+            background: var(--brand-100, #dbeafe);
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+
+        .section-head h2 {
+            font-size: clamp(1.6rem, 3vw, 2.2rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+        }
+
+        .section-head p { color: var(--ink-600); font-size: 1rem; line-height: 1.65; }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 30px 26px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 40px rgba(15, 30, 70, 0.1);
+            border-color: #dbeafe;
+        }
+
+        .feature-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 1.35rem;
+            color: var(--brand-500);
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            border: 1px solid #dbeafe;
+            margin-bottom: 18px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.12rem;
+            font-weight: 700;
+            margin-bottom: 9px;
+            letter-spacing: -0.01em;
+        }
+
+        .feature-card p {
+            color: var(--ink-600);
+            font-size: 0.93rem;
+            line-height: 1.65;
+        }
+
+        /* ============ CTA STRIP ============ */
+        .cta-strip { padding: 0 0 96px; }
+
+        .cta-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 22px;
+            padding: 56px 48px;
+            color: #fff;
+            text-align: center;
+            background:
+                radial-gradient(700px 300px at 15% 0%, rgba(96, 165, 250, 0.35), transparent 60%),
+                linear-gradient(150deg, var(--brand-900), var(--brand-700) 60%, var(--brand-600));
+            box-shadow: 0 24px 60px rgba(15, 30, 70, 0.25);
+        }
+
+        .cta-card h2 {
+            font-size: clamp(1.5rem, 2.8vw, 2rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+        }
+
+        .cta-card p {
+            color: rgba(255, 255, 255, 0.75);
+            max-width: 520px;
+            margin: 0 auto 30px;
+            font-size: 1rem;
+            line-height: 1.65;
+        }
+
+        .cta-card .btn-hero-primary { box-shadow: 0 10px 26px rgba(2, 8, 23, 0.4); }
+
+        /* ============ FOOTER ============ */
+        .footer {
+            border-top: 1px solid var(--line);
+            padding: 28px 0;
+            text-align: center;
+            font-size: 0.88rem;
+            color: var(--ink-400);
+            background: #fff;
+        }
+
+        .footer a { color: var(--brand-500); text-decoration: none; font-weight: 600; }
+        .footer a:hover { text-decoration: underline; }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 960px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+                padding: 72px 0 96px;
+                text-align: center;
+            }
+            .hero .lede { margin-left: auto; margin-right: auto; }
+            .hero-cta { justify-content: center; }
+            .hero-art { display: none; }
+            .stats-card { grid-template-columns: 1fr; }
+            .stat + .stat { border-left: 0; border-top: 1px solid var(--line); }
+            .features-grid { grid-template-columns: 1fr; }
+            .cta-card { padding: 44px 26px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .feature-card, .btn-hero-primary { transition: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<header class="topnav">
+    <div class="container-x topnav-inner">
+        <a class="nav-logo" href="{% url 'helpdesk:home' %}">
+            <span class="logo-mark"><i class="bi bi-life-preserver"></i></span>
+            <span>PMA Helpdesk</span>
+        </a>
+
+        <nav class="nav-actions">
+            {% if user.is_authenticated %}
+                <a class="btn-nav-ghost" href="{% url 'helpdesk:dashboard' %}">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+            {% else %}
+                <a class="nav-link-x" href="#features">Features</a>
+                <a class="btn-nav-ghost" href="{% url 'helpdesk:login' %}?next={% if next %}{{ next|escape }}{% else %}{% url 'helpdesk:home' %}{% endif %}">
+                    <i class="bi bi-box-arrow-in-right"></i> Log In
+                </a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+    <div class="float-chip fc-1"></div>
+    <div class="float-chip fc-2"></div>
+
+    <div class="container-x hero-inner">
+        <div>
+            <span class="kicker"><i class="bi bi-ticket-perforated"></i> Ticket Management</span>
+            <h1>PMA Helpdesk: <em>Support Simplified</em></h1>
+            <p class="lede">
+                We streamline your support process by allowing customers to generate tickets
+                directly via email - ensuring quick and efficient resolution of issues.
+            </p>
+            <div class="hero-cta">
+                {% if user.is_authenticated %}
+                <a href="{% url 'helpdesk:dashboard' %}" class="btn-hero-primary">
+                    Open Dashboard <i class="bi bi-arrow-right"></i>
+                </a>
+                {% else %}
+                <a href="{% url 'helpdesk:login' %}?next={% if next %}{{ next|escape }}{% else %}{% url 'helpdesk:home' %}{% endif %}" class="btn-hero-primary">
+                    Log In <i class="bi bi-arrow-right"></i>
+                </a>
+                <a href="#features" class="btn-hero-ghost"><i class="bi bi-stars"></i> Explore features</a>
+                {% endif %}
             </div>
-            <div class="col-sm-6">
-                <!-- <img src="https://assets.codepen.io/772926/hero.png" class="hero-img" alt=""> -->
-                <img src="{% static 'helpdesk/img/hero.png' %}" class="img-left" alt="hero">
+        </div>
+
+        <div class="hero-art">
+            <img src="{% static 'helpdesk/img/hero.png' %}" alt="Helpdesk support illustration">
+        </div>
+    </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<div class="container-x stats">
+    <div class="stats-card">
+        <div class="stat">
+            <div class="num">Email</div>
+            <div class="lbl">Tickets created automatically from your inbox</div>
+        </div>
+        <div class="stat">
+            <div class="num">Real-Time</div>
+            <div class="lbl">Live status tracking for every ticket</div>
+        </div>
+        <div class="stat">
+            <div class="num">24/7</div>
+            <div class="lbl">Always-on portal for your customers</div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ FEATURES ============ -->
+<section class="features" id="features">
+    <div class="container-x">
+        <div class="section-head">
+            <span class="kicker-dark">Features of Our Ticketing System</span>
+            <h2>Everything you need to run support</h2>
+            <p>Built to keep your team organized and your customers informed - from first email to final resolution.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="bi bi-envelope-paper"></i></div>
+                <h3>Automated Ticket Generation</h3>
+                <p>Convert email inquiries into support tickets automatically, reducing manual data entry and streamlining your workflow.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="bi bi-clock-history"></i></div>
+                <h3>Real-Time Tracking</h3>
+                <p>Monitor the status of each ticket in real-time to ensure timely follow-ups and resolution.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="bi bi-bell"></i></div>
+                <h3>Customizable Alerts</h3>
+                <p>Set up notifications and alerts to stay informed about ticket updates and important actions.</p>
             </div>
         </div>
     </div>
 </section>
 
-<section id="features" class="features-section">
-    <div class="container">
-        <div class="row">
-            <div class="col-sm-6">
-                <p class="kicker">Features of Our Ticketing System</p>
-                <!-- <img src="https://assets.codepen.io/772926/section-img-02.png" class="img-left" alt=""> -->
-                <img src="{% static 'helpdesk/img/report.png' %}" class="img-left" alt="report">
-                <div class="feature-card">
-                    <i class="fas fa-bell icon"></i>
-                    <h3>Customizable Alerts</h3>
-                    <p>Set up notifications and alerts to stay informed about ticket updates and important actions.</p>
-                </div>
-            </div>
-            <div class="col-sm-6" style="padding-top: 10%;">
-                <div class="features-grid">
-                    <div class="feature-card">
-                        <i class="fas fa-envelope icon"></i>
-                        <h3>Automated Ticket Generation</h3>
-                        <p>Convert email inquiries into support tickets automatically, reducing manual data entry and streamlining your workflow.</p>
-                    </div>
-                    <div class="feature-card">
-                        <i class="fas fa-clock icon"></i>
-                        <h3>Real-Time Tracking</h3>
-                        <p>Monitor the status of each ticket in real-time to ensure timely follow-ups and resolution.</p>
-                    </div>
-                    
-                </div>
-            </div>
+<!-- ============ CTA STRIP ============ -->
+<section class="cta-strip">
+    <div class="container-x">
+        <div class="cta-card">
+            <h2>Ready to get started?</h2>
+            <p>Sign in to manage tickets, track progress, and keep your customers happy.</p>
+            <a href="{% url 'helpdesk:login' %}?next={% if next %}{{ next|escape }}{% else %}{% url 'helpdesk:home' %}{% endif %}" class="btn-hero-primary">
+                Log In <i class="bi bi-arrow-right"></i>
+            </a>
         </div>
     </div>
 </section>
 
-{% endblock %}
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+    {% now "Y" %} PMA Helpdesk - Powered by <a href="https://www.ecodians.com" target="_blank" rel="noopener">Ecodians</a>.
+</footer>
 
-{% block helpdesk_js %}
-{% endblock %}
+</body>
+</html>

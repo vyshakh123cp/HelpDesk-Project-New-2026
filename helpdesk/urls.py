@@ -9,6 +9,7 @@ from django.views.generic import TemplateView
 from helpdesk import settings as helpdesk_settings
 from helpdesk.decorators import helpdesk_staff_member_required, protect_view
 from helpdesk.views import feeds, login, public, staff
+from helpdesk.views.login import LogoutView
 from helpdesk.views.api import CreateUserView, FollowUpAttachmentViewSet, FollowUpViewSet, TicketViewSet, UserTicketViewSet
 
 from rest_framework.routers import DefaultRouter
@@ -202,7 +203,7 @@ urlpatterns += [
     path("login/", login.login, name="login"),
     path(
         "logout/",
-        auth_views.LogoutView.as_view(
+        LogoutView.as_view(
             template_name="helpdesk/registration/logged_out.html"
         ),
         name="logout",

@@ -1,25 +1,318 @@
-{% extends "helpdesk/public_base.html" %}{% load i18n %}
-{% block helpdesk_title %}{% trans "Logged Out" %}{% endblock %}
+{% load i18n %}{% load static %}
 
-{% block helpdesk_body %}
-    {% blocktrans %}
-        <div class="col-md-4 offset-md-4">
-            <div class="alert alert-success">
-                <h2>Successfully Logged Out</h2>
-                <p>
-                    Thanks for being here. Hopefully you've helped resolve a few tickets 
-                    and made the world a better place.
-                </p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block helpdesk_title %}{% trans "Logged Out" %}{% endblock %} :: {% trans "Powered by Ecodians" %}</title>
+    <link rel="shortcut icon" href="{% static 'helpdesk/img/favicon.ico' %}" type="image/x-icon">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --brand-900: #0f1e46;
+            --brand-700: #1e3a8a;
+            --brand-600: #1d4ed8;
+            --brand-500: #2563eb;
+            --brand-100: #dbeafe;
+            --ink-900: #0f172a;
+            --ink-600: #475569;
+            --ink-400: #94a3b8;
+            --line: #e2e8f0;
+            --bg: #f8fafc;
+            --success: #16a34a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body { height: 100%; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--ink-900);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .out-page {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(480px, 44%) 1fr;
+        }
+
+        /* ============ LEFT: BRAND PANEL ============ */
+        .out-brand {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 56px 64px;
+            color: #fff;
+            background:
+                radial-gradient(900px 500px at -10% -10%, rgba(96, 165, 250, 0.35), transparent 55%),
+                radial-gradient(800px 600px at 110% 110%, rgba(37, 99, 235, 0.5), transparent 60%),
+                linear-gradient(160deg, var(--brand-900) 0%, var(--brand-700) 55%, var(--brand-600) 100%);
+            overflow: hidden;
+        }
+
+        .out-brand::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 44px 44px;
+            mask-image: radial-gradient(ellipse at 30% 30%, black 30%, transparent 75%);
+            -webkit-mask-image: radial-gradient(ellipse at 30% 30%, black 30%, transparent 75%);
+            pointer-events: none;
+        }
+
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-logo .logo-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #60a5fa, #2563eb);
+            display: grid;
+            place-items: center;
+            font-size: 1.15rem;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .out-hero {
+            position: relative;
+            z-index: 1;
+            max-width: 460px;
+        }
+
+        .out-hero h1 {
+            font-size: clamp(1.8rem, 2.6vw, 2.4rem);
+            line-height: 1.2;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 16px;
+        }
+
+        .out-hero h1 em {
+            font-style: normal;
+            background: linear-gradient(90deg, #93c5fd, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .out-hero p {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 1.02rem;
+            line-height: 1.65;
+        }
+
+        .out-footer {
+            position: relative;
+            z-index: 1;
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        .float-chip {
+            position: absolute;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(6px);
+            z-index: 0;
+        }
+
+        .float-chip.fc-1 { width: 150px; height: 150px; top: 12%; right: -40px; transform: rotate(12deg); }
+        .float-chip.fc-2 { width: 90px; height: 90px; bottom: 18%; right: 14%; transform: rotate(-8deg); }
+
+        /* ============ RIGHT: CONTENT PANEL ============ */
+        .out-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 32px;
+            background: var(--bg);
+        }
+
+        .out-box {
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            animation: rise 0.5s ease both;
+        }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: none; }
+        }
+
+        .out-icon {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 24px;
+            border-radius: 22px;
+            display: grid;
+            place-items: center;
+            font-size: 2rem;
+            color: var(--success);
+            background: linear-gradient(135deg, #dcfce7, #d1fae5);
+            border: 1px solid #bbf7d0;
+            box-shadow: 0 10px 24px rgba(22, 163, 74, 0.15);
+        }
+
+        .out-box h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+        }
+
+        .out-box p {
+            color: var(--ink-600);
+            font-size: 0.98rem;
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+
+        .out-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-primary-x {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 13px 20px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+            color: #fff;
+            font-size: 0.98rem;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3);
+            transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+        }
+
+        .btn-primary-x:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.38);
+            filter: brightness(1.05);
+            color: #fff;
+        }
+
+        .btn-primary-x:active { transform: none; }
+
+        .btn-ghost-x {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            background: #fff;
+            border: 1.5px solid var(--line);
+            color: var(--ink-600);
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: border-color 0.15s, color 0.15s, background 0.15s;
+        }
+
+        .btn-ghost-x:hover {
+            border-color: #cbd5e1;
+            color: var(--ink-900);
+            background: #fff;
+        }
+
+        /* responsive */
+        @media (max-width: 960px) {
+            .out-page { grid-template-columns: 1fr; }
+            .out-brand { display: none; }
+            .out-panel::before {
+                content: "";
+                position: absolute;
+                top: 0; left: 0; right: 0;
+                height: 220px;
+                background: linear-gradient(160deg, var(--brand-900), var(--brand-600));
+            }
+            .out-panel { position: relative; }
+            .out-box {
+                position: relative;
+                background: #fff;
+                border: 1px solid var(--line);
+                border-radius: 18px;
+                padding: 36px 28px;
+                box-shadow: 0 20px 50px rgba(15, 30, 70, 0.12);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .out-box { animation: none; }
+            .btn-primary-x { transition: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="out-page">
+
+    <!-- LEFT: brand panel -->
+    <aside class="out-brand">
+        <div class="float-chip fc-1"></div>
+        <div class="float-chip fc-2"></div>
+
+        <div class="brand-logo">
+            <span class="logo-mark"><i class="bi bi-life-preserver"></i></span>
+            <span>Helpdesk</span>
+        </div>
+
+        <div class="out-hero">
+            <h1>Thanks for <em>stopping by.</em></h1>
+            <p>You've been signed out securely. See you next time - hopefully a few tickets got resolved along the way.</p>
+        </div>
+
+        <div class="out-footer">
+            Helpdesk - Powered by Ecodians
+        </div>
+    </aside>
+
+    <!-- RIGHT: content panel -->
+    <main class="out-panel">
+        <div class="out-box">
+            <div class="out-icon"><i class="bi bi-patch-check"></i></div>
+            <h1>You're signed out</h1>
+            <p>Your session has ended safely. You can sign back in whenever you're ready.</p>
+
+            <div class="out-actions">
+                <a class="btn-primary-x" href="{% url 'helpdesk:login' %}">
+                    Log In again <i class="bi bi-arrow-right"></i>
+                </a>
+                <a class="btn-ghost-x" href="{% url 'helpdesk:home' %}">
+                    <i class="bi bi-house"></i> Go to homepage
+                </a>
             </div>
         </div>
-    {% endblocktrans %}
-    
-    <div class="clearfix"></div>
-    
-    <div class="col-md-4 offset-md-4 text-center">
-        <a class="btn btn-secondary" href="{% url 'helpdesk:login' %}">
-            <i class="fas fa-fw fa-sign-in-alt"></i>
-            {% trans "Log In again" %}
-        </a>
-    </div>
-{% endblock %}
+    </main>
+
+</div>
+
+</body>
+</html>
