@@ -2,134 +2,268 @@
 
 {% block helpdesk_body %}
 <style>
-    .table-modern > thead > tr > th {
-        background-color: #f8f9fa;
-        border-bottom: 2px solid #dee2e6;
-        font-weight: bold;
+    /* Modern styling scoped to the Open Assigned Tickets page */
+
+    :root {
+        --brand-900: #0f1e46;
+        --brand-700: #1e3a8a;
+        --brand-600: #1d4ed8;
+        --brand-500: #2563eb;
+        --brand-100: #dbeafe;
+        --ink-900: #0f172a;
+        --ink-600: #475569;
+        --ink-400: #94a3b8;
+        --line: #e2e8f0;
+        --bg: #f8fafc;
     }
 
-    .table-modern > tbody > tr > td {
-        border: 1px solid #e1e1e1;
-        padding: 12px;
+    body#bg-dark #content-wrapper,
+    body#bg-dark .container-fluid {
+        background-color: var(--bg) !important;
     }
 
-    .table-modern > tbody > tr:hover > td {
-        background-color: #f1f1f1;
+    /* ============ CARD ============ */
+    body#bg-dark .custom-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+        overflow: hidden;
     }
 
-    .priority-high { 
-        background-color: #ff4d4f; 
-        color: white; 
-    }
-    .priority-medium { 
-        background-color: #ffa940; 
-        color: white; 
-    }
-    .priority-low { 
-        background-color: #36cfc9; 
-        color: white; 
+    body#bg-dark .custom-card-header {
+        background: #fff !important;
+        color: var(--ink-900) !important;
+        border-bottom: 1px solid var(--line);
+        font-weight: 700;
+        font-size: 1.02rem;
+        padding: 16px 20px;
     }
 
-    .btn-sm i { 
-        margin-right: 5px; 
+    body#bg-dark .custom-card-header i { color: var(--brand-500); margin-right: 8px; }
+
+    body#bg-dark .custom-card-body { padding: 20px; }
+
+    body#bg-dark .custom-card-footer {
+        background: #fafbfd !important;
+        border-top: 1px solid var(--line);
+        color: var(--ink-600);
+        font-size: 0.88rem;
+        padding: 14px 20px;
     }
 
-    .custom-card-header {
-        background: #007bff;
-        color: white;
-        padding: 10px 15px;
-        border-top-left-radius: 8px;
-        border-top-right-radius: 8px;
+    /* ============ FILTER FORM ============ */
+    body#bg-dark .filter-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px;
+        padding: 20px 20px 4px;
     }
 
-    .custom-card-footer {
-        background: #f8f9fa;
-        padding: 10px;
-        border-bottom-left-radius: 8px;
-        border-bottom-right-radius: 8px;
+    body#bg-dark .filter-row .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
     }
 
-    .input-group button { 
-        border-top-left-radius: 0; 
-        border-bottom-left-radius: 0; 
+    body#bg-dark .filter-row label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-600);
+        margin-bottom: 0;
     }
-    a:hover{
+
+    body#bg-dark .filter-row .form-control,
+    body#bg-dark .filter-row .form-select {
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.92rem;
+        background-color: #fff;
+        color: var(--ink-900);
+        min-width: 170px;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark .filter-row .form-control:focus,
+    body#bg-dark .filter-row .form-select:focus {
+        outline: none;
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    /* ============ TABLE ============ */
+    body#bg-dark .table-modern {
+        color: var(--ink-900);
+        margin-bottom: 0;
+    }
+
+    body#bg-dark .table-modern > thead > tr > th {
+        background: #f8fafc;
+        border-bottom: 1px solid var(--line) !important;
+        color: var(--ink-600);
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 12px 16px;
+        white-space: nowrap;
+    }
+
+    body#bg-dark .table-modern > tbody > tr > td {
+        border-top: 1px solid #eef2f7 !important;
+        padding: 13px 16px;
+        font-size: 0.92rem;
+        vertical-align: middle;
+    }
+
+    body#bg-dark .table-modern > tbody > tr:hover > td {
+        background: #f6f9ff !important;
+    }
+
+    body#bg-dark .table-modern tbody td a {
+        color: var(--brand-500);
+        font-weight: 600;
         text-decoration: none;
     }
-    /* Custom style for the select dropdown */
-    form select.form-select {
-        border: 1px solid #ced4da;
-        border-radius: 4px;
-        padding: 0.375rem 0.75rem;
-        background-color: #ffffff;
+
+    body#bg-dark .table-modern tbody td a:hover { text-decoration: underline; }
+
+    /* assignee chip */
+    body#bg-dark .assignee-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #f1f5f9;
+        border: 1px solid var(--line);
+        color: var(--ink-900);
+        border-radius: 999px;
+        padding: 4px 12px 4px 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
     }
 
-    form select.form-select:focus {
-        border-color: #80bdff;
-        box-shadow: 0 0 0 0.25rem rgba(38, 143, 255, 0.25);
+    body#bg-dark .assignee-chip .avatar {
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
     }
-    .w-100{
-        width: 100%;
+
+    /* ============ PRIORITY BADGES ============ */
+    body#bg-dark .badge {
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.75rem;
+        padding: 6px 12px;
+        letter-spacing: 0.02em;
     }
-    .w-60{
-        width: 95%;
+
+    body#bg-dark .badge.priority-high {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
     }
-    .plr{
-        padding-left: 5px;
-        padding-right: 5px;
+
+    body#bg-dark .badge.priority-medium {
+        background: #fef3c7;
+        color: #b45309;
+        border: 1px solid #fde68a;
+    }
+
+    body#bg-dark .badge.priority-low {
+        background: #dbeafe;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+    }
+
+    /* ============ PAGINATION ============ */
+    body#bg-dark .pagination { margin: 22px 0 6px; }
+
+    body#bg-dark .pagination .page-link {
+        border: 1.5px solid var(--line);
+        color: var(--ink-600);
+        border-radius: 9px !important;
+        margin: 0 4px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        min-width: 36px;
+        text-align: center;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    body#bg-dark .pagination .page-link:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-500);
+        background: #fff;
+    }
+
+    body#bg-dark .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500)) !important;
+        border-color: transparent !important;
+        color: #fff !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    body#bg-dark .pagination .page-item.disabled .page-link {
+        border-color: var(--line);
+        color: var(--ink-400);
+        background: #fafbfd;
     }
 </style>
 
 <div class="custom-card mb-4">
 
-<!-- FILTER FORM -->
-<form method="get" class="row g-3 align-items-end mb-4">
-
-    <!-- Search Box -->
-    <div class="col-md-3 plr">
-        <label for="search" class="form-label">{% trans "Search" %}</label>
-        <input type="text" name="search" id="search" class="form-control" placeholder="{% trans 'Search tickets...' %}" value="{{ search_query }}">
-    </div>
-
-    <!-- Assigned To Dropdown -->
-    <div class="col-md-3 plr">
-        <label for="assigned_to" class="form-label">{% trans "Assigned Staff" %}</label>
-        <select name="assigned_to" class="form-select w-100">
-            <option value="">{% trans "All Staff" %}</option>
-            {% for user in assigned_users %}
-                <option value="{{ user.id }}" {% if assigned_to_filter == user.id|stringformat:"s" %}selected{% endif %}>
-                    {{ user.get_full_name|default:user.username }}
-                </option>
-            {% endfor %}
-        </select>
-    </div>
-
-    <!-- From Date -->
-    <div class="col-md-2 plr">
-        <label for="start_date" class="form-label">{% trans "From" %}</label>
-        <input type="date" name="start_date" id="start_date" class="form-control" value="{{ start_date }}">
-    </div>
-
-    <!-- To Date -->
-    <div class="col-md-2 plr">
-        <label for="end_date" class="form-label">{% trans "To" %}</label>
-        <input type="date" name="end_date" id="end_date" class="form-control" value="{{ end_date }}">
-    </div>
-
-    <!-- Submit Button -->
-    <div class="col-md-2 plr">
-        <button type="submit" class="btn btn-primary w-60">
-            <i class="fas fa-filter me-1"></i> {% trans "Filter" %}
-        </button>
-    </div>
-</form>
-
-
-
     <div class="custom-card-header">
         <i class="fas fa-table"></i>
         {% trans "Open Tickets" %}
     </div>
+
+    <!-- FILTER FORM -->
+    <form method="get" class="filter-row">
+        <div class="field">
+            <label for="search">{% trans "Search" %}</label>
+            <input type="text" name="search" id="search" class="form-control" placeholder="{% trans 'Search tickets...' %}" value="{{ search_query }}">
+        </div>
+
+        <div class="field">
+            <label for="assigned_to">{% trans "Assigned Staff" %}</label>
+            <select name="assigned_to" id="assigned_to" class="form-select">
+                <option value="">{% trans "All Staff" %}</option>
+                {% for user in assigned_users %}
+                    <option value="{{ user.id }}" {% if assigned_to_filter == user.id|stringformat:"s" %}selected{% endif %}>
+                        {{ user.get_full_name|default:user.username }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="start_date">{% trans "From" %}</label>
+            <input type="date" name="start_date" id="start_date" class="form-control" value="{{ start_date }}">
+        </div>
+
+        <div class="field">
+            <label for="end_date">{% trans "To" %}</label>
+            <input type="date" name="end_date" id="end_date" class="form-control" value="{{ end_date }}">
+        </div>
+
+        <div class="field">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-filter"></i> {% trans "Filter" %}
+            </button>
+        </div>
+    </form>
 
     <div class="custom-card-body">
         <div class="table-responsive">
@@ -137,7 +271,7 @@
                 <thead>
                     <tr>
                         <th style="width: 100px;">{% trans "Ticket No" %}</th>
-                        <th style="width: 650px;">{% trans "Ticket" %}</th>
+                        <th>{% trans "Ticket" %}</th>
                         <th>{% trans "Submitter" %}</th>
                         <th>{% trans "Priority" %}</th>
                         <th>{% trans "Assigned to" %}</th>
@@ -146,26 +280,28 @@
                 </thead>
                 <tbody>
                 {% for ticket in open_tickets %}
-                    <tr class="{{ ticket.get_priority_css_class }}">
+                    <tr>
                         <td><a href="{{ ticket.get_absolute_url }}">{{ ticket.id }}</a></td>
                         <td><a href="{{ ticket.get_absolute_url }}">{{ ticket.title }}</a></td>
                         <td>{{ ticket.submitter_email }}</td>
-                        <!-- <td>{{ ticket.get_priority_display }}</td> -->
                         <td><span class='badge {% if ticket.priority == "High" %}priority-high{% elif ticket.priority == "Medium" %}priority-medium{% else %}priority-low{% endif %}'>{{ ticket.priority }}</span></td>
                         <td>
-                            {% if ticket.assigned_to.first_name and ticket.assigned_to.last_name %}
-                                {{ ticket.assigned_to.first_name }} {{ ticket.assigned_to.last_name }}
-                            {% else %}
-                                {{ ticket.assigned_to.username }}
-                            {% endif %}
+                            <span class="assignee-chip">
+                                <span class="avatar">{% if ticket.assigned_to.first_name %}{{ ticket.assigned_to.first_name|slice:":1" }}{% if ticket.assigned_to.last_name %}{{ ticket.assigned_to.last_name|slice:":1" }}{% endif %}{% else %}{{ ticket.assigned_to.username|slice:":2"|upper }}{% endif %}</span>
+                                {% if ticket.assigned_to.first_name and ticket.assigned_to.last_name %}
+                                    {{ ticket.assigned_to.first_name }} {{ ticket.assigned_to.last_name }}
+                                {% else %}
+                                    {{ ticket.assigned_to.username }}
+                                {% endif %}
+                            </span>
                         </td>
                         <td>
-                            <span title="{{ ticket.created|date:'DATE_FORMAT' }}">{{ ticket.created|date:'DATE_FORMAT' }}</span>
+                            <span title="{{ ticket.created|date:'DATETIME_FORMAT' }}">{{ ticket.created|naturaltime }}</span>
                         </td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="5" class="text-center">{% trans "There are no open tickets." %}</td>
+                        <td colspan="6" class="text-center" style="padding: 32px; color: var(--ink-400);">{% trans "There are no open tickets." %}</td>
                     </tr>
                 {% endfor %}
                 </tbody>
@@ -174,11 +310,11 @@
     </div>
 
     <!-- PAGINATION -->
-    <div class="pagination">
+    <div class="pagination px-3">
         <nav aria-label="Pagination">
             <ul class="pagination">
                 {% with "&search="|add:search_query|add:"&assigned_to="|add:assigned_to_filter|add:"&start_date="|add:start_date|add:"&end_date="|add:end_date as filter_params %}
-                
+
                 {% if open_tickets.has_previous %}
                     <li class="page-item">
                         <a class="page-link" href="?page=1{{ filter_params }}" aria-label="First">
@@ -228,7 +364,7 @@
                         </a>
                     </li>
                 {% endif %}
-                
+
                 {% endwith %}
             </ul>
         </nav>

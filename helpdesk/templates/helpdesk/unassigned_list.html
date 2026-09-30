@@ -2,93 +2,238 @@
 
 {% block helpdesk_body %}
 <style>
-    .table-modern > thead > tr > th {
-        background-color: #f8f9fa;
-        border-bottom: 2px solid #dee2e6;
-        font-weight: bold;
+    /* Modern styling scoped to the Unassigned Tickets page */
+
+    :root {
+        --brand-900: #0f1e46;
+        --brand-700: #1e3a8a;
+        --brand-600: #1d4ed8;
+        --brand-500: #2563eb;
+        --brand-100: #dbeafe;
+        --ink-900: #0f172a;
+        --ink-600: #475569;
+        --ink-400: #94a3b8;
+        --line: #e2e8f0;
+        --bg: #f8fafc;
     }
 
-    .table-modern > tbody > tr > td {
-        border: 1px solid #e1e1e1;
-        padding: 12px;
+    body#bg-dark #content-wrapper,
+    body#bg-dark .container-fluid {
+        background-color: var(--bg) !important;
     }
 
-    .table-modern > tbody > tr:hover > td {
-        background-color: #f1f1f1;
-    }
-
-    .priority-high { 
-        background-color: #ff4d4f; 
-        color: white; 
-    }
-    .priority-medium { 
-        background-color: #ffa940; 
-        color: white; 
-    }
-    .priority-low { 
-        background-color: #36cfc9; 
-        color: white; 
-    }
-
-    .btn-sm i { 
-        margin-right: 5px; 
-    }
-
-    .custom-card-header {
-        background: #007bff;
-        color: white;
-        padding: 10px 15px;
-        border-top-left-radius: 8px;
-        border-top-right-radius: 8px;
-    }
-
-    .custom-card-footer {
-        background: #f8f9fa;
-        padding: 10px;
-        border-bottom-left-radius: 8px;
-        border-bottom-right-radius: 8px;
-    }
-
-    .input-group button { 
-        border-top-left-radius: 0; 
-        border-bottom-left-radius: 0; 
-    }
-
-    .filter-form {
+    /* ============ FILTER BAR ============ */
+    body#bg-dark .filter-form {
         display: flex;
+        flex-wrap: wrap;
+        align-items: center;
         gap: 10px;
         margin-bottom: 20px;
     }
 
-    .filter-form input[type="text"], .filter-form input[type="date"], .filter-form button {
-        padding: 2px 12px;
-        border-radius: 5px;
-        border: 1px solid #ccc;
-    }
-    .search-input {
-        background: #ffffff;
-        border: 0;
-        padding: 4px 16px;
-        border-radius: 7px;
-    }
-    a:hover {
-        text-decoration: none;
-    }
-    form select.form-select {
-        border: 1px solid #ced4da;
-        border-radius: 4px;
-        padding: 0.375rem 0.75rem;
-        background-color: #ffffff;
+    body#bg-dark .filter-form input[type="text"],
+    body#bg-dark .filter-form input[type="date"] {
+        padding: 10px 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        font-size: 0.92rem;
+        background: #fff;
+        color: var(--ink-900);
+        transition: border-color 0.15s, box-shadow 0.15s;
     }
 
-    form select.form-select:focus {
-        border-color: #80bdff;
-        box-shadow: 0 0 0 0.25rem rgba(38, 143, 255, 0.25);
+    body#bg-dark .filter-form input:focus {
+        outline: none;
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
     }
-    .w-300px{
-        width: 300px;
+
+    body#bg-dark .search-input { min-width: 220px; }
+
+    body#bg-dark form select.form-select {
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 14px;
+        font-size: 0.92rem;
+        background-color: #ffffff;
+        color: var(--ink-900);
+        transition: border-color 0.15s, box-shadow 0.15s;
     }
+
+    body#bg-dark form select.form-select:focus {
+        outline: none;
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    body#bg-dark .w-300px { width: 260px; }
+
+    /* ============ CARD ============ */
+    body#bg-dark .custom-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+        overflow: hidden;
+    }
+
+    body#bg-dark .custom-card-header {
+        background: #fff !important;
+        color: var(--ink-900) !important;
+        border-bottom: 1px solid var(--line);
+        font-weight: 700;
+        font-size: 1.02rem;
+        padding: 16px 20px;
+    }
+
+    body#bg-dark .custom-card-header i { color: var(--brand-500); margin-right: 8px; }
+
+    body#bg-dark .custom-card-header small,
+    body#bg-dark .custom-card-header .text-muted { color: var(--ink-400) !important; font-weight: 500; }
+
+    body#bg-dark .custom-card-body { padding: 20px; }
+
+    body#bg-dark .custom-card-footer {
+        background: #fafbfd !important;
+        border-top: 1px solid var(--line);
+        color: var(--ink-600);
+        font-size: 0.88rem;
+        padding: 14px 20px;
+    }
+
+    /* ============ TABLE ============ */
+    body#bg-dark .table-modern {
+        color: var(--ink-900);
+        margin-bottom: 0;
+    }
+
+    body#bg-dark .table-modern > thead > tr > th {
+        background: #f8fafc;
+        border-bottom: 1px solid var(--line) !important;
+        color: var(--ink-600);
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 12px 16px;
+        white-space: nowrap;
+    }
+
+    body#bg-dark .table-modern > tbody > tr > td {
+        border-top: 1px solid #eef2f7 !important;
+        padding: 13px 16px;
+        font-size: 0.92rem;
+        vertical-align: middle;
+    }
+
+    body#bg-dark .table-modern > tbody > tr:hover > td {
+        background: #f6f9ff !important;
+    }
+
+    body#bg-dark .table-modern tbody td a {
+        color: var(--brand-500);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    body#bg-dark .table-modern tbody td a:hover { text-decoration: underline; }
+
+    /* ============ PRIORITY BADGES ============ */
+    body#bg-dark .badge {
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.75rem;
+        padding: 6px 12px;
+        letter-spacing: 0.02em;
+    }
+
+    body#bg-dark .badge.priority-high {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+    }
+
+    body#bg-dark .badge.priority-medium {
+        background: #fef3c7;
+        color: #b45309;
+        border: 1px solid #fde68a;
+    }
+
+    body#bg-dark .badge.priority-low {
+        background: #dbeafe;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+    }
+
+    /* ============ BUTTONS ============ */
+    body#bg-dark .btn {
+        border-radius: 9px;
+        font-weight: 600;
+        font-size: 0.88rem;
+        transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+    }
+
+    body#bg-dark .btn:hover { transform: translateY(-1px); }
+
+    body#bg-dark .btn-primary {
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500)) !important;
+        border: 0 !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    body#bg-dark .btn-primary:hover {
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+        filter: brightness(1.05);
+    }
+
+    body#bg-dark .btn-danger {
+        background: linear-gradient(135deg, #dc2626, #ef4444) !important;
+        border: 0 !important;
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+    }
+
+    body#bg-dark .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+
+    body#bg-dark .btn-sm i { margin-right: 5px; }
+
+    /* ============ PAGINATION ============ */
+    body#bg-dark .pagination { margin: 22px 0 6px; }
+
+    body#bg-dark .pagination .page-link {
+        border: 1.5px solid var(--line);
+        color: var(--ink-600);
+        border-radius: 9px !important;
+        margin: 0 4px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        min-width: 36px;
+        text-align: center;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    body#bg-dark .pagination .page-link:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-500);
+        background: #fff;
+    }
+
+    body#bg-dark .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500)) !important;
+        border-color: transparent !important;
+        color: #fff !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    body#bg-dark .pagination .page-item.disabled .page-link {
+        border-color: var(--line);
+        color: var(--ink-400);
+        background: #fafbfd;
+    }
+
+    body#bg-dark .custom-card a { color: var(--brand-500); }
+    body#bg-dark .custom-card a:hover { color: var(--brand-600); }
 </style>
+
 <form method="GET" class="filter-form">
     <input class="search-input" type="text" name="search" placeholder="Search tickets..." value="{{ search_query }}">
     <input type="date" name="start_date" value="{{ start_date }}">
@@ -103,12 +248,14 @@
         {% endfor %}
     </select>
 
-    <button type="submit" class="btn btn-primary">{% trans "Apply Filters" %}</button>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i>&nbsp;{% trans "Apply Filters" %}</button>
 </form>
-<div class="custom-card mb-4 shadow-sm">
+
+<div class="custom-card mb-4">
     <div class="custom-card-header">
         <i class="fas fa-ticket-alt"></i>
-        {% trans "Unassigned Tickets" %} {% trans "(pick up a ticket if you start to work on it)" %}
+        {% trans "Unassigned Tickets" %}
+        <small class="text-muted">- {% trans "pick up a ticket if you start to work on it" %}</small>
     </div>
     <div class="custom-card-body">
         <div class="table-responsive">
@@ -125,44 +272,36 @@
                 </thead>
                 <tbody>
                 {% for ticket in unassigned_tickets %}
-                    <tr class="{{ ticket.get_priority_css_class }}">
+                    <tr>
                         <td><a href='{{ ticket.get_absolute_url }}'>{{ ticket.id }}</a></td>
                         <td><a href='{{ ticket.get_absolute_url }}'>{{ ticket.title }}</a></td>
                         <td><a href='{{ ticket.get_absolute_url }}'>{{ ticket.submitter_email }}</a></td>
                         <td><span class='badge {% if ticket.priority == "High" %}priority-high{% elif ticket.priority == "Medium" %}priority-medium{% else %}priority-low{% endif %}'>{{ ticket.priority }}</span></td>
-                        <td><span title='{{ ticket.created|date:"DATETIME_FORMAT" }}'>{{ ticket.created }}</span></td>
-                        
-                        <td>
+                        <td><span title='{{ ticket.created|date:"DATETIME_FORMAT" }}'>{{ ticket.created|naturaltime }}</span></td>
+
+                        <td class="text-nowrap">
                             {% if is_manager or user.is_superuser %}
                             <a href='{{ ticket.get_absolute_url }}'><button class='btn btn-primary btn-sm'><i class="fas fa-eye"></i>{% trans "View" %}</button></a>
                             {% endif %}
-                            {% if user.is_superuser or is_manager %} 
-                            <a href="#" onclick="confirmDelete('{% url 'helpdesk:unassigned_delete' ticket.id %}?next=dashboard'); return false;">
+                            {% if user.is_superuser or is_manager %}
+                            <a href="#" onclick="confirmDelete('{% url 'helpdesk:unassigned_delete' ticket.id %}?next=/tickets/unassigned_tickets/'); return false;">
                                 <button class='btn btn-danger btn-sm'>
                                   <i class="fas fa-trash"></i>{% trans "Delete" %}
                                 </button>
                             </a>
-                            
-                              <script type="text/javascript">
-                                function confirmDelete(url) {
-                                  if (confirm("{% trans 'Are you sure you want to delete this ticket?' %}")) {
-                                    window.location.href = url;
-                                  }
-                                }
-                              </script>
                             {% endif %}
                         </td>
 
                     </tr>
                 {% empty %}
-                    <tr><td colspan="5" class="text-center">{% trans "There are no unassigned tickets." %}</td></tr>
+                    <tr><td colspan="6" class="text-center" style="padding: 32px; color: var(--ink-400);">{% trans "There are no unassigned tickets." %}</td></tr>
                 {% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
 
-    <div class="pagination">
+    <div class="pagination px-3">
         <nav aria-label="Pagination">
             <ul class="pagination">
                 {% if unassigned_tickets.has_previous %}
@@ -177,7 +316,7 @@
                     </a>
                 </li>
                 {% endif %}
-    
+
                 {% for num in unassigned_tickets.paginator.page_range %}
                     {% if num == 1 or num == unassigned_tickets.paginator.num_pages %}
                     <li class="page-item {% if unassigned_tickets.number == num %}active{% endif %}">
@@ -193,7 +332,7 @@
                     </li>
                     {% endif %}
                 {% endfor %}
-    
+
                 {% if unassigned_tickets.has_next %}
                 <li class="page-item">
                     <a class="page-link" href="?ut_page_unassigned={{ unassigned_tickets.next_page_number }}&search={{ search_query }}&start_date={{ start_date }}&end_date={{ end_date }}&queue={{ queue_id }}" aria-label="Next">
@@ -209,11 +348,19 @@
             </ul>
         </nav>
     </div>
-    
+
 
     <div class="custom-card-footer">
         Listing {{ unassigned_tickets|length }} ticket(s).
     </div>
 </div>
+
+<script type="text/javascript">
+    function confirmDelete(url) {
+        if (confirm("{% trans 'Are you sure you want to delete this ticket?' %}")) {
+            window.location.href = url;
+        }
+    }
+</script>
 
 {% endblock %}
