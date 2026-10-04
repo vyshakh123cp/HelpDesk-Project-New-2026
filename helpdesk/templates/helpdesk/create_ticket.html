@@ -2,60 +2,515 @@
 
 {% block helpdesk_title %}{% trans "Create Ticket" %}{% endblock %}
 
-{% block helpdesk_breadcrumb %}
-    <li class="breadcrumb-item">
-        <a href="#">{% trans "Tickets" %}</a>
-    </li>
-    <li class="breadcrumb-item active">{% trans "Create Ticket" %}</li>
-{% endblock %}
-
-{% block helpdesk_head %}
-{% endblock %}
-
 {% block helpdesk_body %}
-    <div class="container">
-        <div class="card card-register mx-auto mt-5">
-            <div class="card-header">{% trans "Submit a Ticket" %}</div>
-            <div class="card-body">
-                <p>
-                    {% trans "Unless otherwise stated, all fields are required." %}
-                    {% trans "Please provide as descriptive a title and description as possible." %}
-                </p>
+<style>
+    /* ===== Modern styling scoped to the Create Ticket page ===== */
+    :root {
+        --brand-900: #0f1e46;
+        --brand-700: #1e3a8a;
+        --brand-600: #1d4ed8;
+        --brand-500: #2563eb;
+        --brand-100: #dbeafe;
+        --ink-900: #0f172a;
+        --ink-600: #475569;
+        --ink-400: #94a3b8;
+        --line: #e2e8f0;
+        --bg: #f8fafc;
+    }
 
-                {% if form.errors %}
-                    {% include 'helpdesk/include/alert_form_errors.html' %}
-                {% endif %}
+    body#bg-dark #content-wrapper,
+    body#bg-dark .container-fluid {
+        background-color: var(--bg) !important;
+    }
 
-                <form method='post' enctype='multipart/form-data'>
-                    {% csrf_token %}
-                    {% for field in form %}
-                        {% if field.is_hidden %}
-                            {{ field }}
-                        {% else %}
-                            <div class="form-group">
-                                <label for='id_{{ field.name }}'>
-                                    {{ field.label }}
-                                    {% if not field.field.required %}
-                                        ({% trans "Optional" %})
-                                    {% endif %}
-                                </label>
-                                {{ field }}
-                                {% if field.errors %}
-                                    <small class='error'>{{ field.errors }}</small>
-                                {% endif %}
-                                {% if field.help_text %}
-                                    <small class='form_help_text help-block'>{% trans field.help_text %}</small>
-                                {% endif %}
-                            </div>
+    /* ===== Page header ===== */
+    body#bg-dark .page-head { margin-bottom: 22px; }
+
+    body#bg-dark .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--brand-100);
+        color: var(--brand-700);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+    }
+
+    body#bg-dark .page-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink-900);
+        margin: 0 0 6px;
+    }
+
+    body#bg-dark .page-sub { color: var(--ink-600); font-size: 0.95rem; margin: 0; }
+
+    /* ===== Two-column layout ===== */
+    body#bg-dark .submit-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 24px;
+        align-items: start;
+    }
+
+    @media (max-width: 991.98px) {
+        body#bg-dark .submit-grid { grid-template-columns: 1fr; }
+    }
+
+    body#bg-dark .panel-card {
+        background: #fff;
+        padding: 30px 32px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+    }
+
+    /* ===== Side panel ===== */
+    body#bg-dark .side-panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+        padding: 24px;
+        position: sticky;
+        top: 90px;
+    }
+
+    @media (max-width: 991.98px) {
+        body#bg-dark .side-panel { position: static; order: 2; }
+    }
+
+    body#bg-dark .side-panel h3 {
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-900);
+        margin: 0 0 16px;
+    }
+
+    body#bg-dark .tips { list-style: none; padding: 0; margin: 0; }
+
+    body#bg-dark .tips li {
+        display: flex;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.86rem;
+        color: var(--ink-600);
+        line-height: 1.55;
+    }
+
+    body#bg-dark .tips li:last-child { border-bottom: none; }
+
+    body#bg-dark .tips .tip-icon {
+        flex: 0 0 30px;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--brand-100);
+        color: var(--brand-600);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.82rem;
+        margin-top: 1px;
+    }
+
+    body#bg-dark .tips strong { color: var(--ink-900); font-weight: 700; }
+
+    body#bg-dark .side-note {
+        margin-top: 16px;
+        padding: 12px 14px;
+        background: #f8faff;
+        border: 1px solid var(--brand-100);
+        border-radius: 10px;
+        font-size: 0.8rem;
+        color: var(--ink-600);
+    }
+
+    /* ===== Form fields ===== */
+    body#bg-dark .form-group { margin: 0 0 18px; }
+
+    body#bg-dark label {
+        display: block;
+        margin: 0 0 6px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--ink-900);
+    }
+
+    body#bg-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.combo-search),
+    body#bg-dark textarea {
+        width: 100%;
+        height: auto;
+        padding: 11px 14px;
+        margin-top: 0;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        font-size: 0.93rem;
+        line-height: 1.4;
+        font-family: inherit;
+        color: var(--ink-900);
+        background: #fff;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark textarea { min-height: 150px; resize: vertical; line-height: 1.6; }
+
+    body#bg-dark input:focus,
+    body#bg-dark textarea:focus,
+    body#bg-dark select:focus {
+        outline: none;
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    body#bg-dark select {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        appearance: none;
+        -webkit-appearance: none;
+        padding: 10px 40px 10px 14px;
+        line-height: 1.4;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        font-size: 0.93rem;
+        font-family: inherit;
+        color: var(--ink-900);
+        background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 14px;
+        cursor: pointer;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark input[type="checkbox"],
+    body#bg-dark input[type="radio"] {
+        width: 16px;
+        height: 16px;
+        margin: 0 8px 0 0;
+        accent-color: var(--brand-500);
+        vertical-align: middle;
+        cursor: pointer;
+    }
+
+    /* File input */
+    body#bg-dark input[type="file"] {
+        display: block;
+        width: 100%;
+        padding: 12px 14px;
+        border: 1.5px dashed #bfdbfe;
+        border-radius: 10px;
+        background: #f8faff;
+        color: var(--ink-600);
+        font-size: 0.88rem;
+        font-family: inherit;
+        cursor: pointer;
+    }
+
+    body#bg-dark input[type="file"]::file-selector-button,
+    body#bg-dark input[type="file"]::-webkit-file-upload-button {
+        margin-right: 12px;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        background: var(--brand-100);
+        color: var(--brand-700);
+        font-weight: 700;
+        font-size: 0.82rem;
+        font-family: inherit;
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+
+    body#bg-dark input[type="file"]::file-selector-button:hover,
+    body#bg-dark input[type="file"]::-webkit-file-upload-button:hover {
+        background: #c7dbfe;
+    }
+
+    /* Help text & errors */
+    body#bg-dark .form_help_text,
+    body#bg-dark .help-block {
+        display: block;
+        color: var(--ink-400);
+        font-size: 0.8rem;
+        margin-top: 6px;
+    }
+
+    body#bg-dark small.error,
+    body#bg-dark .invalid-feedback {
+        display: block;
+        color: #dc2626;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-top: 6px;
+    }
+
+    /* Form-level error alert */
+    body#bg-dark .alert-danger {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 14px 18px;
+        margin-bottom: 20px;
+    }
+
+    body#bg-dark .alert .close {
+        color: #b91c1c;
+        opacity: 0.7;
+        text-shadow: none;
+    }
+
+    /* ===== Actions ===== */
+    body#bg-dark .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 26px;
+        flex-wrap: wrap;
+    }
+
+    body#bg-dark .btn-submit {
+        flex: 1 1 220px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 13px 26px;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        color: #fff !important;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.97rem;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+        transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+        text-decoration: none;
+    }
+
+    body#bg-dark .btn-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 22px rgba(37, 99, 235, 0.38);
+        filter: brightness(1.05);
+        color: #fff;
+        text-decoration: none;
+    }
+
+    body#bg-dark .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        border: 1.5px solid var(--line);
+        color: var(--ink-600);
+        padding: 12px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.88rem;
+        transition: border-color 0.15s, color 0.15s;
+    }
+
+    body#bg-dark .btn-ghost:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-600);
+        text-decoration: none;
+    }
+
+    /* ===== Assignee search combobox (progressive enhancement) ===== */
+    body#bg-dark .assignee-combobox { position: relative; }
+
+    body#bg-dark .combo-search-wrap { position: relative; }
+
+    body#bg-dark .combo-search-wrap .combo-search-icon {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ink-400);
+        font-size: 0.85rem;
+        pointer-events: none;
+    }
+
+    body#bg-dark .combo-search {
+        width: 100%;
+        padding: 10px 36px 10px 36px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        font-family: inherit;
+        color: var(--ink-900);
+        background: #fff;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark .combo-search::placeholder { color: var(--ink-400); }
+
+    body#bg-dark .combo-search:focus {
+        outline: none;
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    body#bg-dark .combo-clear {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: none;
+        padding: 2px 6px;
+        font-size: 0.95rem;
+        line-height: 1;
+        color: var(--ink-400);
+        cursor: pointer;
+        display: none;
+    }
+
+    body#bg-dark .combo-clear:hover { color: #dc2626; }
+
+    body#bg-dark .combo-menu {
+        position: absolute;
+        z-index: 30;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        max-height: 240px;
+        overflow-y: auto;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(15, 30, 70, 0.14);
+        display: none;
+    }
+
+    body#bg-dark .combo-menu.open { display: block; }
+
+    body#bg-dark .combo-item {
+        padding: 9px 14px;
+        font-size: 0.88rem;
+        color: var(--ink-900);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    body#bg-dark .combo-item:hover,
+    body#bg-dark .combo-item.active {
+        background: #f8faff;
+        color: var(--brand-700);
+    }
+
+    body#bg-dark .combo-item.selected {
+        background: var(--brand-100);
+        color: var(--brand-700);
+        font-weight: 700;
+    }
+
+    body#bg-dark .combo-item .combo-avatar {
+        flex: 0 0 26px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--brand-100);
+        color: var(--brand-700);
+        font-size: 0.72rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-transform: uppercase;
+    }
+
+    body#bg-dark .combo-empty {
+        padding: 14px;
+        text-align: center;
+        font-size: 0.85rem;
+        color: var(--ink-400);
+    }
+</style>
+
+<div class="page-head">
+    <span class="kicker"><i class="fa fa-plus-circle"></i> New Request</span>
+    <h2 class="page-title">Submit a Ticket</h2>
+    <p class="page-sub">Open a new support request - please provide as descriptive a title and description as possible.</p>
+</div>
+
+<div class="submit-grid">
+    <div class="panel-card">
+        {% if form.errors %}
+            {% include 'helpdesk/include/alert_form_errors.html' %}
+        {% endif %}
+
+        <form method='post' enctype='multipart/form-data'>
+            {% csrf_token %}
+            {% for field in form %}
+                {% if field.is_hidden %}
+                    {{ field }}
+                {% else %}
+                    <div class="form-group">
+                        <label for='id_{{ field.name }}'>
+                            {{ field.label }}
+                            {% if not field.field.required %}
+                                ({% trans "Optional" %})
+                            {% endif %}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <small class='error'>{{ field.errors }}</small>
                         {% endif %}
-                    {% endfor %}
-                    <button type="submit" class="btn btn-primary btn-lg btn-block">
-                        <i class="fa fa-send"></i> {% trans "Submit Ticket" %}
-                    </button>
-                </form>
+                        {% if field.help_text %}
+                            <small class='form_help_text help-block'>{% trans field.help_text %}</small>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">
+                    <i class="fa fa-send"></i> Submit Ticket
+                </button>
+                <a href="{% url 'helpdesk:dashboard' %}" class="btn-ghost">
+                    <i class="fa fa-arrow-left"></i> Back to Dashboard
+                </a>
             </div>
-        </div>
+        </form>
     </div>
+
+    <aside class="side-panel">
+        <h3>Before you submit</h3>
+        <ul class="tips">
+            <li>
+                <span class="tip-icon"><i class="fa fa-heading"></i></span>
+                <span><strong>Be descriptive.</strong> A clear subject and detailed description help us resolve your ticket faster.</span>
+            </li>
+            <li>
+                <span class="tip-icon"><i class="fa fa-paperclip"></i></span>
+                <span><strong>Attach evidence.</strong> Screenshots (.png, .jpg) or documents (.pdf, .docx) can be attached to the ticket.</span>
+            </li>
+            <li>
+                <span class="tip-icon"><i class="fa fa-flag"></i></span>
+                <span><strong>Set priority carefully.</strong> If you are unsure, leave the priority as the default.</span>
+            </li>
+        </ul>
+        <div class="side-note">
+            All fields are required unless marked <em>(Optional)</em>.
+        </div>
+    </aside>
+</div>
 
 {% endblock %}
 
@@ -72,5 +527,136 @@
                 label = input.val().replace(/\\/g, '/').replace(/.*\//, '');
             input.trigger('fileselect', [numFiles, label, inputWidgetNum]);
         });
+
+        // ===== Searchable "Ticket Assigned To" combobox =====
+        // Progressive enhancement: the native select stays in the form and
+        // remains the source of truth; JS layers a search box + dropdown on
+        // top. If JS fails, the plain select still works.
+        (function () {
+            var select = document.getElementById('id_assigned_to');
+            if (!select) return;
+
+            var wrap = document.createElement('div');
+            wrap.className = 'assignee-combobox';
+            select.parentNode.insertBefore(wrap, select);
+            wrap.innerHTML =
+                '<div class="combo-search-wrap">' +
+                '  <i class="fa fa-search combo-search-icon"></i>' +
+                '  <input type="text" class="combo-search" autocomplete="off" placeholder="Search staff to assign...">' +
+                '  <button type="button" class="combo-clear" title="Clear" tabindex="-1">&times;</button>' +
+                '</div>' +
+                '<div class="combo-menu" role="listbox"></div>';
+            wrap.appendChild(select); // keep the real select inside the form
+            select.style.display = 'none';
+
+            var search = wrap.querySelector('.combo-search');
+            var clearBtn = wrap.querySelector('.combo-clear');
+            var menu = wrap.querySelector('.combo-menu');
+            var activeIdx = -1;
+
+            function labelFor(opt) {
+                return opt.value === '' ? 'Unassigned' : opt.text;
+            }
+
+            function initials(name) {
+                var parts = name.replace('-', ' ').trim().split(/\s+/);
+                return (parts[0] || '?').charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '');
+            }
+
+            function visibleOptions() {
+                var q = search.value.trim().toLowerCase();
+                return Array.prototype.filter.call(select.options, function (opt) {
+                    return !q || labelFor(opt).toLowerCase().indexOf(q) !== -1;
+                });
+            }
+
+            function render() {
+                var opts = visibleOptions();
+                menu.innerHTML = '';
+                activeIdx = -1;
+                if (!opts.length) {
+                    menu.innerHTML = '<div class="combo-empty">No staff found</div>';
+                    return;
+                }
+                opts.forEach(function (opt) {
+                    var item = document.createElement('div');
+                    item.className = 'combo-item' + (opt.value === select.value ? ' selected' : '');
+                    item.setAttribute('role', 'option');
+                    item.innerHTML = '<span class="combo-avatar">' + initials(labelFor(opt)) + '</span>' + labelFor(opt);
+                    item.addEventListener('mousedown', function (e) {
+                        e.preventDefault(); // keep focus in the search box
+                        choose(opt.value);
+                    });
+                    menu.appendChild(item);
+                });
+            }
+
+            function choose(value) {
+                select.value = value;
+                refreshDisplay();
+                close();
+            }
+
+            // Show the selected staff's name; when nothing is assigned show
+            // an empty box (placeholder) instead of the word "Unassigned".
+            function refreshDisplay() {
+                search.value = select.value ? labelFor(select.options[select.selectedIndex]) : '';
+            }
+
+            function open() {
+                render();
+                menu.classList.add('open');
+                clearBtn.style.display = search.value ? 'block' : 'none';
+            }
+
+            function close() {
+                menu.classList.remove('open');
+            }
+
+            function moveActive(delta) {
+                var items = menu.querySelectorAll('.combo-item');
+                if (!items.length) return;
+                activeIdx = (activeIdx + delta + items.length) % items.length;
+                items.forEach(function (el, i) { el.classList.toggle('active', i === activeIdx); });
+                items[activeIdx].scrollIntoView({ block: 'nearest' });
+            }
+
+            search.addEventListener('focus', open);
+            search.addEventListener('click', open);
+            search.addEventListener('input', function () { open(); search.focus(); });
+
+            search.addEventListener('keydown', function (e) {
+                var opts = visibleOptions();
+                if (e.key === 'ArrowDown') { e.preventDefault(); open(); moveActive(1); }
+                else if (e.key === 'ArrowUp') { e.preventDefault(); open(); moveActive(-1); }
+                else if (e.key === 'Enter') {
+                    if (menu.classList.contains('open') && opts.length) {
+                        // Enter picks the highlighted (or first) match instead
+                        // of accidentally submitting the form.
+                        e.preventDefault();
+                        choose(opts[Math.max(activeIdx, 0)].value);
+                    }
+                } else if (e.key === 'Escape') { close(); }
+            });
+
+            clearBtn.addEventListener('click', function () {
+                // Reset the assignment back to Unassigned and reopen the list.
+                select.value = '';
+                search.value = '';
+                open();
+                search.focus();
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    // Clicked away: restore the display text of the current selection.
+                    refreshDisplay();
+                    close();
+                }
+            });
+
+            // Initial display value from the select's current selection.
+            refreshDisplay();
+        })();
     </script>
 {% endblock %}

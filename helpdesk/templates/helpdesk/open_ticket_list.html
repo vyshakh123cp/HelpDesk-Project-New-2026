@@ -1,9 +1,10 @@
-{% extends "helpdesk/base.html" %}{% load i18n bootstrap4form humanize %}
+{% extends "helpdesk/base.html" %}{% load i18n humanize %}
 
-{% block helpdesk_body %}
+{% block helpdesk_title %}{% trans "Open Tickets" %}{% endblock %}
+
+{% block helpdesk_head %}
 <style>
-    /* Modern styling scoped to the Open Assigned Tickets page */
-
+    /* ===== Modern styling scoped to the Open Assigned Tickets page ===== */
     :root {
         --brand-900: #0f1e46;
         --brand-700: #1e3a8a;
@@ -22,127 +23,190 @@
         background-color: var(--bg) !important;
     }
 
-    /* ============ CARD ============ */
-    body#bg-dark .custom-card {
+    /* ===== Page header ===== */
+    body#bg-dark .page-head { margin: 6px 0 18px; }
+
+    body#bg-dark .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--brand-100);
+        color: var(--brand-700);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+    }
+
+    body#bg-dark .page-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink-900);
+        margin: 0 0 6px;
+    }
+
+    body#bg-dark .page-sub { color: var(--ink-600); font-size: 0.95rem; margin: 0; }
+
+    /* ===== Filter bar ===== */
+    body#bg-dark .filter-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+        padding: 14px 16px;
+        margin-bottom: 18px;
+    }
+
+    body#bg-dark .filter-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+
+    body#bg-dark .filter-form input[type="text"],
+    body#bg-dark .filter-form input[type="date"] {
+        padding: 10px 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        font-size: 0.9rem;
+        background: #fff;
+        color: var(--ink-900);
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark .filter-form input:focus {
+        outline: none;
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    body#bg-dark .filter-form .search-input { min-width: 220px; }
+    body#bg-dark .filter-form input[type="date"] { min-width: 150px; color: var(--ink-600); }
+
+    body#bg-dark .filter-form select.form-select {
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        background-color: #fff;
+        color: var(--ink-900);
+        min-width: 190px;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark .filter-form select.form-select:focus {
+        outline: none;
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    body#bg-dark .btn-apply {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        color: #fff;
+        font-size: 0.88rem;
+        font-weight: 700;
+        padding: 10px 18px;
+        border-radius: 10px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+        transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+    }
+
+    body#bg-dark .btn-apply:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.36);
+        filter: brightness(1.05);
+    }
+
+    body#bg-dark .filter-spacer { flex: 1; }
+
+    /* ===== Table card ===== */
+    body#bg-dark .table-card {
         background: #fff;
         border: 1px solid var(--line);
         border-radius: 16px;
         box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
         overflow: hidden;
+        margin-bottom: 20px;
     }
 
-    body#bg-dark .custom-card-header {
-        background: #fff !important;
-        color: var(--ink-900) !important;
-        border-bottom: 1px solid var(--line);
-        font-weight: 700;
-        font-size: 1.02rem;
-        padding: 16px 20px;
-    }
+    body#bg-dark .table { margin: 0; }
 
-    body#bg-dark .custom-card-header i { color: var(--brand-500); margin-right: 8px; }
-
-    body#bg-dark .custom-card-body { padding: 20px; }
-
-    body#bg-dark .custom-card-footer {
-        background: #fafbfd !important;
-        border-top: 1px solid var(--line);
-        color: var(--ink-600);
-        font-size: 0.88rem;
-        padding: 14px 20px;
-    }
-
-    /* ============ FILTER FORM ============ */
-    body#bg-dark .filter-row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        gap: 12px;
-        padding: 20px 20px 4px;
-    }
-
-    body#bg-dark .filter-row .field {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    body#bg-dark .filter-row label {
-        font-size: 0.78rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--ink-600);
-        margin-bottom: 0;
-    }
-
-    body#bg-dark .filter-row .form-control,
-    body#bg-dark .filter-row .form-select {
-        border: 1.5px solid var(--line);
-        border-radius: 10px;
-        padding: 10px 14px;
-        font-size: 0.92rem;
-        background-color: #fff;
-        color: var(--ink-900);
-        min-width: 170px;
-        transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    body#bg-dark .filter-row .form-control:focus,
-    body#bg-dark .filter-row .form-select:focus {
-        outline: none;
-        border-color: var(--brand-500);
-        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
-    }
-
-    /* ============ TABLE ============ */
-    body#bg-dark .table-modern {
-        color: var(--ink-900);
-        margin-bottom: 0;
-    }
-
-    body#bg-dark .table-modern > thead > tr > th {
+    body#bg-dark thead th {
         background: #f8fafc;
-        border-bottom: 1px solid var(--line) !important;
         color: var(--ink-600);
-        font-size: 0.78rem;
-        font-weight: 700;
+        font-size: 0.72rem;
+        font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
-        padding: 12px 16px;
+        letter-spacing: 0.07em;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
         white-space: nowrap;
     }
 
-    body#bg-dark .table-modern > tbody > tr > td {
-        border-top: 1px solid #eef2f7 !important;
-        padding: 13px 16px;
+    body#bg-dark tbody td {
+        padding: 13px 18px;
+        border-bottom: 1px solid #eef2f7;
+        color: var(--ink-900);
         font-size: 0.92rem;
         vertical-align: middle;
     }
 
-    body#bg-dark .table-modern > tbody > tr:hover > td {
-        background: #f6f9ff !important;
-    }
+    body#bg-dark tbody tr:last-child td { border-bottom: none; }
 
-    body#bg-dark .table-modern tbody td a {
+    body#bg-dark tbody tr { transition: background-color 0.15s ease; }
+
+    body#bg-dark tbody tr:hover td { background: #f6f9ff; }
+
+    body#bg-dark tbody td a {
+        text-decoration: none;
         color: var(--brand-500);
         font-weight: 600;
-        text-decoration: none;
     }
 
-    body#bg-dark .table-modern tbody td a:hover { text-decoration: underline; }
+    body#bg-dark tbody td a:hover {
+        color: var(--brand-600);
+        text-decoration: underline;
+    }
 
-    /* assignee chip */
+    body#bg-dark .cell-id {
+        font-weight: 700;
+        color: var(--ink-600);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    body#bg-dark .cell-submitter {
+        color: var(--ink-600);
+        max-width: 210px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    body#bg-dark .cell-created { color: var(--ink-600); white-space: nowrap; }
+
+    /* ===== Assignee chip ===== */
     body#bg-dark .assignee-chip {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        gap: 8px;
         background: #f1f5f9;
         border: 1px solid var(--line);
         color: var(--ink-900);
         border-radius: 999px;
-        padding: 4px 12px 4px 6px;
-        font-size: 0.85rem;
+        padding: 4px 12px 4px 5px;
+        font-size: 0.83rem;
         font-weight: 600;
         white-space: nowrap;
     }
@@ -155,117 +219,161 @@
         color: #fff;
         display: grid;
         place-items: center;
-        font-size: 0.62rem;
+        font-size: 0.6rem;
         font-weight: 700;
         letter-spacing: 0.02em;
+        flex-shrink: 0;
     }
 
-    /* ============ PRIORITY BADGES ============ */
-    body#bg-dark .badge {
-        border-radius: 999px;
+    /* ===== Priority dot badge ===== */
+    body#bg-dark .priority-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
         font-weight: 700;
-        font-size: 0.75rem;
-        padding: 6px 12px;
-        letter-spacing: 0.02em;
-    }
-
-    body#bg-dark .badge.priority-high {
-        background: #fee2e2;
-        color: #b91c1c;
-        border: 1px solid #fecaca;
-    }
-
-    body#bg-dark .badge.priority-medium {
-        background: #fef3c7;
-        color: #b45309;
-        border: 1px solid #fde68a;
-    }
-
-    body#bg-dark .badge.priority-low {
-        background: #dbeafe;
-        color: #1d4ed8;
-        border: 1px solid #bfdbfe;
-    }
-
-    /* ============ PAGINATION ============ */
-    body#bg-dark .pagination { margin: 22px 0 6px; }
-
-    body#bg-dark .pagination .page-link {
-        border: 1.5px solid var(--line);
+        font-size: 0.78rem;
+        white-space: nowrap;
         color: var(--ink-600);
-        border-radius: 9px !important;
-        margin: 0 4px;
-        font-size: 0.88rem;
-        font-weight: 600;
-        min-width: 36px;
-        text-align: center;
+    }
+
+    body#bg-dark .priority-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: #94a3b8;
+        box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
+    }
+
+    body#bg-dark .prio-1 .priority-dot { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15); }
+    body#bg-dark .prio-2 .priority-dot { background: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15); }
+    body#bg-dark .prio-3 .priority-dot { background: #eab308; box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.15); }
+    body#bg-dark .prio-4 .priority-dot { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15); }
+    body#bg-dark .prio-5 .priority-dot { background: #94a3b8; box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.2); }
+
+    /* ===== Row action button ===== */
+    body#bg-dark .row-actions { white-space: nowrap; }
+
+    body#bg-dark .btn-view {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1.5px solid var(--line);
+        background: #fff;
+        color: var(--ink-600);
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 6px 13px;
+        border-radius: 8px;
+        text-decoration: none;
         transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
 
-    body#bg-dark .pagination .page-link:hover {
+    body#bg-dark .btn-view:hover {
         border-color: var(--brand-500);
-        color: var(--brand-500);
+        color: var(--brand-600);
+        background: #f8faff;
+        text-decoration: none;
+    }
+
+    /* ===== Empty state ===== */
+    body#bg-dark .table-state {
+        text-align: center;
+        padding: 46px 20px;
+        color: var(--ink-400);
+        font-size: 0.92rem;
+    }
+
+    body#bg-dark .table-state .state-icon {
+        display: block;
+        font-size: 1.7rem;
+        color: #cbd5e1;
+        margin-bottom: 10px;
+    }
+
+    /* ===== Card footer ===== */
+    body#bg-dark .card-footer-modern {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 14px 18px;
+        border-top: 1px solid var(--line);
+        background: #fafbfd;
+        color: var(--ink-600);
+        font-size: 0.85rem;
+    }
+
+    body#bg-dark .footer-count strong { color: var(--ink-900); }
+
+    body#bg-dark .footer-hint { color: var(--ink-400); }
+
+    /* ===== Pagination ===== */
+    body#bg-dark .pagination-modern { margin: 18px 0 6px; }
+
+    body#bg-dark .pagination-modern .page-link {
+        border: 1.5px solid var(--line);
+        color: var(--ink-600);
+        font-weight: 600;
+        font-size: 0.86rem;
+        margin: 0 3px;
+        border-radius: 9px !important;
+        padding: 6px 12px;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    body#bg-dark .pagination-modern .page-link:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-600);
+        background: #f8faff;
+    }
+
+    body#bg-dark .pagination-modern .page-item.active .page-link {
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    body#bg-dark .pagination-modern .page-item.disabled .page-link {
+        color: #cbd5e1;
+        border-color: var(--line);
         background: #fff;
     }
-
-    body#bg-dark .pagination .page-item.active .page-link {
-        background: linear-gradient(135deg, var(--brand-600), var(--brand-500)) !important;
-        border-color: transparent !important;
-        color: #fff !important;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-    }
-
-    body#bg-dark .pagination .page-item.disabled .page-link {
-        border-color: var(--line);
-        color: var(--ink-400);
-        background: #fafbfd;
-    }
 </style>
+{% endblock %}
 
-<div class="custom-card mb-4">
+{% block helpdesk_body %}
+<div class="page-head">
+    <span class="kicker"><i class="fa fa-user-check"></i> In progress</span>
+    <h2 class="page-title">{% trans "Open Assigned Tickets" %}</h2>
+    <p class="page-sub">{% trans "Open tickets currently owned by staff members." %}</p>
+</div>
 
-    <div class="custom-card-header">
-        <i class="fas fa-table"></i>
-        {% trans "Open Tickets" %}
-    </div>
+<div class="container custom-container" style="max-width: 100%; padding: 0;">
 
-    <!-- FILTER FORM -->
-    <form method="get" class="filter-row">
-        <div class="field">
-            <label for="search">{% trans "Search" %}</label>
-            <input type="text" name="search" id="search" class="form-control" placeholder="{% trans 'Search tickets...' %}" value="{{ search_query }}">
-        </div>
-
-        <div class="field">
-            <label for="assigned_to">{% trans "Assigned Staff" %}</label>
-            <select name="assigned_to" id="assigned_to" class="form-select">
+    <form method="get" class="filter-card">
+        <div class="filter-form">
+            <input type="text" name="search" class="search-input" placeholder="{% trans 'Search tickets...' %}" value="{{ search_query }}">
+            <select name="assigned_to" class="form-select">
                 <option value="">{% trans "All Staff" %}</option>
-                {% for user in assigned_users %}
-                    <option value="{{ user.id }}" {% if assigned_to_filter == user.id|stringformat:"s" %}selected{% endif %}>
-                        {{ user.get_full_name|default:user.username }}
+                {% for staff_user in assigned_users %}
+                    <option value="{{ staff_user.id }}" {% if assigned_to_filter == staff_user.id|stringformat:"s" %}selected{% endif %}>
+                        {{ staff_user.get_full_name|default:staff_user.username }}
                     </option>
                 {% endfor %}
             </select>
-        </div>
-
-        <div class="field">
-            <label for="start_date">{% trans "From" %}</label>
-            <input type="date" name="start_date" id="start_date" class="form-control" value="{{ start_date }}">
-        </div>
-
-        <div class="field">
-            <label for="end_date">{% trans "To" %}</label>
-            <input type="date" name="end_date" id="end_date" class="form-control" value="{{ end_date }}">
-        </div>
-
-        <div class="field">
-            <button type="submit" class="btn btn-primary">
-                <i class="fas fa-filter"></i> {% trans "Filter" %}
+            <input type="date" name="start_date" value="{{ start_date }}" title="{% trans 'Created from' %}">
+            <input type="date" name="end_date" value="{{ end_date }}" title="{% trans 'Created until' %}">
+            <span class="filter-spacer"></span>
+            <button type="submit" class="btn-apply">
+                <i class="fa fa-filter"></i>&nbsp;{% trans "Apply Filters" %}
             </button>
         </div>
     </form>
 
-    <div class="custom-card-body">
+    <div class="table-card">
         <div class="table-responsive">
             <table class="table table-modern">
                 <thead>
@@ -275,16 +383,21 @@
                         <th>{% trans "Submitter" %}</th>
                         <th>{% trans "Priority" %}</th>
                         <th>{% trans "Assigned to" %}</th>
-                        <th>{% trans "Created at" %}</th>
+                        <th>{% trans "Created" %}</th>
+                        <th>{% trans "Actions" %}</th>
                     </tr>
                 </thead>
                 <tbody>
                 {% for ticket in open_tickets %}
                     <tr>
-                        <td><a href="{{ ticket.get_absolute_url }}">{{ ticket.id }}</a></td>
+                        <td class="cell-id"><a href="{{ ticket.get_absolute_url }}">#{{ ticket.id }}</a></td>
                         <td><a href="{{ ticket.get_absolute_url }}">{{ ticket.title }}</a></td>
-                        <td>{{ ticket.submitter_email }}</td>
-                        <td><span class='badge {% if ticket.priority == "High" %}priority-high{% elif ticket.priority == "Medium" %}priority-medium{% else %}priority-low{% endif %}'>{{ ticket.priority }}</span></td>
+                        <td class="cell-submitter" title="{{ ticket.submitter_email }}">{{ ticket.submitter_email }}</td>
+                        <td>
+                            <span class="priority-badge prio-{{ ticket.priority }}">
+                                <span class="priority-dot"></span>{{ ticket.get_priority_display }}
+                            </span>
+                        </td>
                         <td>
                             <span class="assignee-chip">
                                 <span class="avatar">{% if ticket.assigned_to.first_name %}{{ ticket.assigned_to.first_name|slice:":1" }}{% if ticket.assigned_to.last_name %}{{ ticket.assigned_to.last_name|slice:":1" }}{% endif %}{% else %}{{ ticket.assigned_to.username|slice:":2"|upper }}{% endif %}</span>
@@ -295,86 +408,89 @@
                                 {% endif %}
                             </span>
                         </td>
-                        <td>
-                            <span title="{{ ticket.created|date:'DATETIME_FORMAT' }}">{{ ticket.created|naturaltime }}</span>
+                        <td class="cell-created"><span title="{{ ticket.created|date:'DATETIME_FORMAT' }}">{{ ticket.created|naturaltime }}</span></td>
+                        <td class="row-actions">
+                            <a href="{{ ticket.get_absolute_url }}" class="btn-view">
+                                <i class="fa fa-eye"></i>&nbsp;{% trans "View" %}
+                            </a>
                         </td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="6" class="text-center" style="padding: 32px; color: var(--ink-400);">{% trans "There are no open tickets." %}</td>
+                        <td colspan="7" class="table-state">
+                            <i class="fa fa-inbox state-icon"></i>
+                            {% trans "There are no open tickets." %}
+                        </td>
                     </tr>
                 {% endfor %}
                 </tbody>
             </table>
         </div>
+
+        <div class="card-footer-modern">
+            <span class="footer-count">
+                {% blocktrans with shown=open_tickets|length total=open_tickets.paginator.count %}Showing <strong>{{ shown }}</strong> of <strong>{{ total }}</strong> ticket(s).{% endblocktrans %}
+            </span>
+            {% if search_query or assigned_to_filter or start_date or end_date %}
+            <span class="footer-hint"><i class="fa fa-filter"></i>&nbsp;{% trans "Filters are active." %}</span>
+            {% endif %}
+        </div>
     </div>
 
-    <!-- PAGINATION -->
-    <div class="pagination px-3">
-        <nav aria-label="Pagination">
-            <ul class="pagination">
-                {% with "&search="|add:search_query|add:"&assigned_to="|add:assigned_to_filter|add:"&start_date="|add:start_date|add:"&end_date="|add:end_date as filter_params %}
+    {% if open_tickets.has_previous or open_tickets.has_next %}
+    <nav aria-label="{% trans 'Page navigation' %}">
+        <ul class="pagination pagination-modern justify-content-center">
+            {% if open_tickets.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1&search={{ search_query|urlencode }}&assigned_to={{ assigned_to_filter|urlencode }}&start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}" aria-label="First">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ open_tickets.previous_page_number }}&search={{ search_query|urlencode }}&assigned_to={{ assigned_to_filter|urlencode }}&start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}" aria-label="Previous">
+                    <span aria-hidden="true">&lsaquo;</span>
+                </a>
+            </li>
+            {% endif %}
 
-                {% if open_tickets.has_previous %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page=1{{ filter_params }}" aria-label="First">
-                            <span aria-hidden="true">&laquo;</span>
-                        </a>
-                    </li>
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ open_tickets.previous_page_number }}{{ filter_params }}" aria-label="Previous">
-                            <span aria-hidden="true">&lsaquo;</span>
-                        </a>
-                    </li>
-                {% endif %}
+            {% if open_tickets.number|add:'-2' > 1 %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
 
-                {% if open_tickets.number|add:'-2' > 1 %}
-                    <li class="page-item disabled"><span class="page-link">...</span></li>
-                {% endif %}
+            {% if open_tickets.number|add:'-1' > 1 %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ open_tickets.number|add:'-1' }}&search={{ search_query|urlencode }}&assigned_to={{ assigned_to_filter|urlencode }}&start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}">{{ open_tickets.number|add:'-1' }}</a>
+            </li>
+            {% endif %}
 
-                {% if open_tickets.number|add:'-1' > 1 %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ open_tickets.number|add:'-1' }}{{ filter_params }}">{{ open_tickets.number|add:'-1' }}</a>
-                    </li>
-                {% endif %}
+            <li class="page-item active">
+                <a class="page-link" href="">{{ open_tickets.number }}</a>
+            </li>
 
-                <li class="page-item active">
-                    <a class="page-link" href="#">{{ open_tickets.number }}</a>
-                </li>
+            {% if open_tickets.number|add:'1' <= open_tickets.paginator.num_pages %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ open_tickets.number|add:'1' }}&search={{ search_query|urlencode }}&assigned_to={{ assigned_to_filter|urlencode }}&start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}">{{ open_tickets.number|add:'1' }}</a>
+            </li>
+            {% endif %}
 
-                {% if open_tickets.number|add:'1' <= open_tickets.paginator.num_pages %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ open_tickets.number|add:'1' }}{{ filter_params }}">{{ open_tickets.number|add:'1' }}</a>
-                    </li>
-                {% endif %}
+            {% if open_tickets.number|add:'2' <= open_tickets.paginator.num_pages %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
 
-                {% if open_tickets.number|add:'2' <= open_tickets.paginator.num_pages %}
-                    <li class="page-item disabled"><span class="page-link">...</span></li>
-                {% endif %}
-
-                {% if open_tickets.has_next %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ open_tickets.next_page_number }}{{ filter_params }}" aria-label="Next">
-                            <span aria-hidden="true">&rsaquo;</span>
-                        </a>
-                    </li>
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ open_tickets.paginator.num_pages }}{{ filter_params }}" aria-label="Last">
-                            <span aria-hidden="true">&raquo;</span>
-                        </a>
-                    </li>
-                {% endif %}
-
-                {% endwith %}
-            </ul>
-        </nav>
-    </div>
-
-
-    <div class="custom-card-footer">
-        {% trans "Listing" %} {{ open_tickets.paginator.count }} {% trans "ticket(s)." %}
-    </div>
+            {% if open_tickets.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ open_tickets.next_page_number }}&search={{ search_query|urlencode }}&assigned_to={{ assigned_to_filter|urlencode }}&start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}" aria-label="Next">
+                    <span aria-hidden="true">&rsaquo;</span>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ open_tickets.paginator.num_pages }}&search={{ search_query|urlencode }}&assigned_to={{ assigned_to_filter|urlencode }}&start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}" aria-label="Last">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
 </div>
-
-
 {% endblock %}

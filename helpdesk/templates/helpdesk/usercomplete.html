@@ -1,378 +1,531 @@
 {% extends "helpdesk/base.html" %}
 {% load i18n %}
 
-{% block helpdesk_title %}
-    {% trans "Helpdesk Dashboard" %}
-{% endblock %}
+{% block helpdesk_title %}{% trans "Users" %}{% endblock %}
 
 {% load helpdesk_util %}
-{% block helpdesk_breadcrumb %}
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 
+{% block helpdesk_head %}
 <style>
-    /* Reset and base styles */
-    * {
-        box-sizing: border-box;
+    /* ===== Modern styling scoped to the Users page ===== */
+    :root {
+        --brand-900: #0f1e46;
+        --brand-700: #1e3a8a;
+        --brand-600: #1d4ed8;
+        --brand-500: #2563eb;
+        --brand-100: #dbeafe;
+        --ink-900: #0f172a;
+        --ink-600: #475569;
+        --ink-400: #94a3b8;
+        --line: #e2e8f0;
+        --bg: #f8fafc;
     }
-    
-    body {
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        background-color: #f8f9fa;
-        color: #333;
+
+    body#bg-dark #content-wrapper,
+    body#bg-dark .container-fluid {
+        background-color: var(--bg) !important;
     }
-    
-    .container {
-        padding: 25px;
-        background-color: #fff;
-        border-radius: 12px;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-        margin-top: 20px;
-        margin-bottom: 20px;
-    }
-    
-    /* Alert messages */
-    .alert {
-        padding: 15px;
-        border-radius: 8px;
-        margin-bottom: 20px;
-        font-weight: 500;
-    }
-    
-    .alert-success {
-        background-color: #d4edda;
-        color: #155724;
-        border-left: 5px solid #28a745;
-    }
-    
-    /* Header styling */
-    h3 {
-        color: #2c3e50;
-        font-weight: 600;
-        margin-bottom: 0;
-    }
-    
-    /* Button styles */
-    .buttons-class {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        flex-wrap: wrap;
-    }
-    
-    .blue-button {
-        background: #3498db;
-        color: white;
-        border: 0;
-        padding: 8px 16px;
-        border-radius: 6px;
-        font-size: 14px;
-        font-weight: 500;
+
+    /* ===== Page header ===== */
+    body#bg-dark .page-head { margin: 6px 0 18px; }
+
+    body#bg-dark .kicker {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        transition: all 0.2s ease;
-        cursor: pointer;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    }
-    
-    .blue-button:hover {
-        background: #2980b9;
-        color: white;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-    }
-    
-    .blue-button i {
-        font-size: 14px;
-    }
-    
-    .update-profile {
-        background: #f39c12 !important;
-    }
-    
-    .update-profile:hover {
-        background: #e67e22 !important;
-    }
-    
-    .in-active-button {
-        background: #7f8c8d !important;
-    }
-    
-    .in-active-button:hover {
-        background: #6c7a7d !important;
-    }
-    
-    /* Search input styling */
-    .search-input {
-        background: #f1f3f5;
-        border: 1px solid #e9ecef;
-        padding: 8px 16px;
-        border-radius: 6px;
-        font-size: 14px;
-        transition: all 0.2s ease;
-        width: 220px;
-    }
-    
-    .search-input:focus {
-        outline: none;
-        border-color: #3498db;
-        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
-    }
-    
-    .search-input::placeholder {
-        color: #adb5bd;
-    }
-    
-    /* Table styling */
-    .styled-table {
-        width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
-        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
-        border-radius: 10px;
-        overflow: hidden;
-        margin: 25px 0;
-    }
-    
-    .styled-table th {
-        padding: 15px;
-        text-align: left;
-        font-weight: 600;
-        font-size: 14px;
+        gap: 7px;
+        background: var(--brand-100);
+        color: var(--brand-700);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
     }
-    
-    .styled-table td {
-        padding: 15px;
-        text-align: left;
-        vertical-align: middle;
-        font-size: 14px;
-        border-top: 1px solid #edf2f7;
+
+    body#bg-dark .page-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink-900);
+        margin: 0 0 6px;
     }
-    
-    .styled-table thead {
-        background-color: #3498db;
-        color: white;
-    }
-    
-    .styled-table tbody tr:nth-child(even) {
-        background-color: #f8fafc;
-    }
-    
-    .styled-table tbody tr:hover {
-        background-color: #edf2f7;
-    }
-    
-    /* Status indicators */
-    .active-span {
-        color: #27ae60;
-        font-weight: 600;
-        background-color: rgba(39, 174, 96, 0.1);
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 12px;
-        display: inline-block;
-    }
-    
-    .inactive-span {
-        color: #e74c3c;
-        font-weight: 600;
-        background-color: rgba(231, 76, 60, 0.1);
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 12px;
-        display: inline-block;
-    }
-    
-    /* Table actions */
-    .table-actions a {
-        color: #3498db;
-        transition: color 0.2s ease;
-        font-weight: 500;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-    }
-    
-    .table-actions a:hover {
-        color: #2980b9;
-        text-decoration: none;
-    }
-    
-    .table-actions a i {
-        font-size: 14px;
-    }
-    
-    /* Links styling */
-    a {
-        color: #3498db;
-        text-decoration: none;
-        transition: color 0.2s ease;
-    }
-    
-    a:hover {
-        color: #2980b9;
-        text-decoration: none;
-    }
-    
-    /* Pagination */
-    .pagination {
-        margin-top: 25px;
+
+    body#bg-dark .page-sub { color: var(--ink-600); font-size: 0.95rem; margin: 0; }
+
+    /* ===== Toolbar ===== */
+    body#bg-dark .toolbar-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+        padding: 14px 16px;
+        margin-bottom: 18px;
         display: flex;
-        justify-content: center;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    body#bg-dark .search-wrap { position: relative; }
+
+    body#bg-dark .search-wrap .search-icon {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ink-400);
+        font-size: 0.85rem;
+        pointer-events: none;
+    }
+
+    body#bg-dark .search-input {
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 14px 10px 36px;
+        font-size: 0.9rem;
+        background: #fff;
+        color: var(--ink-900);
+        min-width: 240px;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark .search-input:focus {
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    body#bg-dark .btn-primary-modern {
+        display: inline-flex;
         align-items: center;
         gap: 8px;
+        border: none;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        color: #fff;
+        font-size: 0.88rem;
+        font-weight: 700;
+        padding: 10px 18px;
+        border-radius: 10px;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+        transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
     }
-    
-    .pagination a, .pagination span {
-        padding: 8px 15px;
-        border-radius: 6px;
-        font-size: 14px;
-        font-weight: 500;
-        transition: all 0.2s ease;
+
+    body#bg-dark .btn-primary-modern:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.36);
+        filter: brightness(1.05);
+        color: #fff;
+        text-decoration: none;
     }
-    
-    .pagination span {
-        background-color: #e9ecef;
+
+    body#bg-dark .btn-outline-modern {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1.5px solid var(--line);
+        background: #fff;
+        color: var(--ink-600);
+        font-size: 0.88rem;
+        font-weight: 700;
+        padding: 9px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
-    
-    /* Responsive adjustments */
-    @media (max-width: 768px) {
-        .d-flex {
-            flex-direction: column;
-            align-items: flex-start !important;
-        }
-        
-        .buttons-class {
-            margin-top: 15px;
-            width: 100%;
-        }
-        
-        .styled-table {
-            display: block;
-            overflow-x: auto;
-        }
-        
-        .search-input {
-            width: 100%;
-            margin-bottom: 10px;
-        }
+
+    body#bg-dark .btn-outline-modern:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-600);
+        background: #f8faff;
+        text-decoration: none;
+    }
+
+    body#bg-dark .toolbar-spacer { flex: 1; }
+
+    /* ===== Table card ===== */
+    body#bg-dark .table-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    body#bg-dark .table { margin: 0; }
+
+    body#bg-dark thead th {
+        background: #f8fafc;
+        color: var(--ink-600);
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+    }
+
+    body#bg-dark tbody td {
+        padding: 13px 18px;
+        border-bottom: 1px solid #eef2f7;
+        color: var(--ink-900);
+        font-size: 0.92rem;
+        vertical-align: middle;
+    }
+
+    body#bg-dark tbody tr:last-child td { border-bottom: none; }
+
+    body#bg-dark tbody tr { transition: background-color 0.15s ease; }
+
+    body#bg-dark tbody tr:hover td { background: #f6f9ff; }
+
+    body#bg-dark tbody td a {
+        text-decoration: none;
+        color: var(--brand-500);
+        font-weight: 600;
+    }
+
+    body#bg-dark tbody td a:hover {
+        color: var(--brand-600);
+        text-decoration: underline;
+    }
+
+    body#bg-dark .cell-index {
+        color: var(--ink-400);
+        font-variant-numeric: tabular-nums;
+        width: 60px;
+        white-space: nowrap;
+    }
+
+    body#bg-dark .user-cell {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    body#bg-dark .user-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        flex-shrink: 0;
+    }
+
+    body#bg-dark .cell-muted { color: var(--ink-600); }
+
+    /* ===== Role & status pills ===== */
+    body#bg-dark .role-badge,
+    body#bg-dark .status-badge {
+        display: inline-block;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.73rem;
+        padding: 5px 11px;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+
+    body#bg-dark .role-badge.rl-admin   { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+    body#bg-dark .role-badge.rl-manager { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    body#bg-dark .role-badge.rl-staff   { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+
+    body#bg-dark .status-badge.st-active   { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    body#bg-dark .status-badge.st-inactive { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+    /* ===== Row action button ===== */
+    body#bg-dark .row-actions { white-space: nowrap; }
+
+    body#bg-dark .btn-edit {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1.5px solid var(--line);
+        background: #fff;
+        color: var(--ink-600);
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 6px 13px;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    body#bg-dark .btn-edit:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-600);
+        background: #f8faff;
+        text-decoration: none;
+    }
+
+    /* ===== Alert messages ===== */
+    body#bg-dark .alert-modern {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #dcfce7;
+        border: 1px solid #bbf7d0;
+        color: #15803d;
+        font-weight: 600;
+        font-size: 0.92rem;
+        border-radius: 12px;
+        padding: 13px 16px;
+        margin-bottom: 18px;
+    }
+
+    /* ===== Empty state ===== */
+    body#bg-dark .table-state {
+        text-align: center;
+        padding: 46px 20px;
+        color: var(--ink-400);
+        font-size: 0.92rem;
+    }
+
+    body#bg-dark .table-state .state-icon {
+        display: block;
+        font-size: 1.7rem;
+        color: #cbd5e1;
+        margin-bottom: 10px;
+    }
+
+    /* ===== Card footer ===== */
+    body#bg-dark .card-footer-modern {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 14px 18px;
+        border-top: 1px solid var(--line);
+        background: #fafbfd;
+        color: var(--ink-600);
+        font-size: 0.85rem;
+    }
+
+    body#bg-dark .footer-count strong { color: var(--ink-900); }
+
+    body#bg-dark .footer-hint { color: var(--ink-400); }
+
+    /* ===== Pagination ===== */
+    body#bg-dark .pagination-modern { margin: 18px 0 6px; }
+
+    body#bg-dark .pagination-modern .page-link {
+        border: 1.5px solid var(--line);
+        color: var(--ink-600);
+        font-weight: 600;
+        font-size: 0.86rem;
+        margin: 0 3px;
+        border-radius: 9px !important;
+        padding: 6px 12px;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    body#bg-dark .pagination-modern .page-link:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-600);
+        background: #f8faff;
+    }
+
+    body#bg-dark .pagination-modern .page-item.active .page-link {
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    body#bg-dark .pagination-modern .page-item.disabled .page-link {
+        color: #cbd5e1;
+        border-color: var(--line);
+        background: #fff;
     }
 </style>
+{% endblock %}
 
-<div class="container">
+{% block helpdesk_body %}
+<div class="page-head">
+    <span class="kicker"><i class="fa fa-users-cog"></i> Administration</span>
+    <h2 class="page-title">{% trans "Users" %}</h2>
+    <p class="page-sub">{% trans "All helpdesk staff, managers and admin accounts." %}</p>
+</div>
+
+<div class="container custom-container" style="max-width: 100%; padding: 0;">
+
     {% if messages %}
         {% for message in messages %}
-            <div class="alert alert-success">
-                <i class="fa-solid fa-circle-check"></i> {{ message }}
+            <div class="alert-modern">
+                <i class="fa fa-check-circle"></i> {{ message }}
             </div>
         {% endfor %}
     {% endif %}
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h4 class="mb-0">All Users</h4>
-            {% if users %}
-            <p class="text-muted mt-1" style="font-size: 14px;">Total: {{ users.paginator.count }} users</p>
-            {% endif %}
-        </div>
-        <div class="buttons-class">
-            <form method="get" action="{% url 'helpdesk:usercomplete' %}" style="display: flex; gap: 8px;">
-                <input class="search-input" type="text" name="q" value="{{ search_query|escape }}" placeholder="Search Users..." />
-                {% if show_inactive %}
-                    <input type="hidden" name="inactive" value="1">
-                {% endif %}
-                <button type="submit" class="blue-button"><i class="fa-solid fa-magnifying-glass"></i></button>
-            </form>
-            <a href="{% url 'helpdesk:usergeneral' %}" class="blue-button"><i class="fa-solid fa-plus"></i> Add New User</a>
+    <div class="toolbar-card">
+        <form method="get" action="{% url 'helpdesk:usercomplete' %}" style="display: flex; gap: 10px;">
+            <div class="search-wrap">
+                <i class="fa fa-search search-icon"></i>
+                <input class="search-input" type="text" name="q" value="{{ search_query|escape }}"
+                       placeholder="{% trans 'Search users' %}">
+            </div>
             {% if show_inactive %}
-                <a href="{% url 'helpdesk:usercomplete' %}" class="blue-button">
-                    <i class="fa-solid fa-users"></i> Show Active Users
-                </a>
-            {% else %}
-                <a href="{% url 'helpdesk:usercomplete' %}?inactive=1" class="blue-button in-active-button">
-                    <i class="fa-solid fa-user-slash"></i> Show Inactive Users
-                </a>
+                <input type="hidden" name="inactive" value="1">
             {% endif %}
+            <button type="submit" class="btn-outline-modern">
+                <i class="fa fa-search"></i>&nbsp;{% trans "Search" %}
+            </button>
+        </form>
+        <span class="toolbar-spacer"></span>
+        <a href="{% url 'helpdesk:usergeneral' %}" class="btn-primary-modern">
+            <i class="fa fa-plus"></i>&nbsp;{% trans "Add New User" %}
+        </a>
+        {% if show_inactive %}
+            <a href="{% url 'helpdesk:usercomplete' %}" class="btn-outline-modern">
+                <i class="fa fa-users"></i>&nbsp;{% trans "Show Active Users" %}
+            </a>
+        {% else %}
+            <a href="{% url 'helpdesk:usercomplete' %}?inactive=1" class="btn-outline-modern">
+                <i class="fa fa-user-slash"></i>&nbsp;{% trans "Show Inactive Users" %}
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table table-modern">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">#</th>
+                        <th>{% trans "Name" %}</th>
+                        <th>{% trans "Phone" %}</th>
+                        <th>{% trans "Designation" %}</th>
+                        <th>{% trans "Role" %}</th>
+                        <th>{% trans "Status" %}</th>
+                        <th>{% trans "Actions" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for user_ in users %}
+                    <tr>
+                        <td class="cell-index">{{ users.start_index|add:forloop.counter0 }}</td>
+                        <td>
+                            <a href="{% url 'helpdesk:userpersonal' user_.id %}" class="user-cell">
+                                <span class="user-avatar">{% if user_.first_name %}{{ user_.first_name|slice:":1"|upper }}{% if user_.last_name %}{{ user_.last_name|slice:":1"|upper }}{% endif %}{% else %}{{ user_.username|slice:":2"|upper }}{% endif %}</span>
+                                <span>
+                                    {% if user_.profile.name_prefix %}{{ user_.profile.name_prefix }}. {% endif %}{{ user_.first_name|default:user_.username }} {% if user_.last_name %}{{ user_.last_name }}{% endif %}
+                                </span>
+                            </a>
+                        </td>
+                        <td class="cell-muted">{{ user_.profile.phone_number|default:"..." }}</td>
+                        <td class="cell-muted">{{ user_.profile.designation|default:"..." }}</td>
+                        <td>
+                            {% if user_.is_superuser %}
+                                {% if user_|is_manager %}
+                                    <span class="role-badge rl-manager">{% trans "Manager" %}</span>
+                                {% else %}
+                                    <span class="role-badge rl-admin">{% trans "Admin" %}</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="role-badge rl-staff">{% trans "Staff" %}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user_.is_active %}
+                                <span class="status-badge st-active"><i class="fa fa-check-circle"></i> {% trans "Active" %}</span>
+                            {% else %}
+                                <span class="status-badge st-inactive"><i class="fa fa-times-circle"></i> {% trans "Inactive" %}</span>
+                            {% endif %}
+                        </td>
+                        <td class="row-actions">
+                            <a href="{% url 'helpdesk:userpersonal' user_.id %}" class="btn-edit">
+                                <i class="fa fa-pencil-alt"></i>&nbsp;{% trans "Edit" %}
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="table-state">
+                            <i class="fa fa-users state-icon"></i>
+                            {% trans "No users found. Try adjusting your search or add new users." %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer-modern">
+            <span class="footer-count">
+                {% blocktrans with shown=users|length total=users.paginator.count %}Showing <strong>{{ shown }}</strong> of <strong>{{ total }}</strong> user(s).{% endblocktrans %}
+            </span>
+            <span class="footer-hint">
+                {% if show_inactive %}{% trans "Viewing inactive users." %}{% elif search_query %}{% trans "Search is active." %}{% endif %}
+            </span>
         </div>
     </div>
 
-    {% if users %}
-        <table class="styled-table">
-            <thead>
-                <tr>
-                    <th>Sl.No</th>
-                    <th>Name</th>
-                    <th>Phone</th>
-                    <th>Designation</th>
-                    <th>Role</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for user_ in users %}
-                <tr>
-                    <td>{{ users.start_index|add:forloop.counter0 }}</td>
-                    <td>
-                        <a href="{% url 'helpdesk:userpersonal' user_.id %}">
-                            {% if user_.profile.name_prefix %}
-                                {{ user_.profile.name_prefix }}. 
-                            {% endif %}
-                            {{ user_.first_name|default:user_.username }} 
-                            {% if user_.last_name %}
-                                {{ user_.last_name }}
-                            {% endif %}
-                        </a>
-                    </td>
-                    <td>{{ user_.profile.phone_number|default:"-" }}</td>
-                    <td>{{ user_.profile.designation|default:"-" }}</td>
-                    <td>
-                        {% if user_.is_superuser %}
-                            {% if user_|is_manager %}
-                                <span style="background-color: rgba(41, 128, 185, 0.1); color: #2980b9; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">Manager</span>
-                            {% else %}
-                                <span style="background-color: rgba(155, 89, 182, 0.1); color: #8e44ad; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">Admin</span>
-                            {% endif %}
-                        {% else %}
-                            <span style="background-color: rgba(46, 204, 113, 0.1); color: #27ae60; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">Staff</span>
-                        {% endif %}
-                    </td>
-                    <td>{% if user_.is_active %}<span class="active-span"><i class="fa-solid fa-circle-check"></i> Active</span>{% else %}<span class="inactive-span"><i class="fa-solid fa-circle-xmark"></i> Inactive</span>{% endif %}</td>
-                    <td class="table-actions">
-                        <a href="{% url 'helpdesk:userpersonal' user_.id %}" class="edit-button"><i class="fa-solid fa-pencil"></i> Edit</a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-
-        {% if users.has_other_pages %}
-        <div class="pagination mt-4 d-flex justify-content-center gap-2">
+    {% if users.has_other_pages %}
+    <nav aria-label="{% trans 'Page navigation' %}">
+        <ul class="pagination pagination-modern justify-content-center">
             {% if users.has_previous %}
-                <a class="blue-button" href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if show_inactive %}inactive=1&{% endif %}page={{ users.previous_page_number }}">
-                    <i class="fa-solid fa-chevron-left"></i> Previous
+            <li class="page-item">
+                <a class="page-link" href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if show_inactive %}inactive=1&{% endif %}page=1" aria-label="First">
+                    <span aria-hidden="true">&laquo;</span>
                 </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if show_inactive %}inactive=1&{% endif %}page={{ users.previous_page_number }}" aria-label="Previous">
+                    <span aria-hidden="true">&lsaquo;</span>
+                </a>
+            </li>
             {% endif %}
 
-            <span class="blue-button" style="cursor: default; background: #e9ecef; color: #495057;">
-                Page {{ users.number }} of {{ users.paginator.num_pages }}
-            </span>
+            {% if users.number|add:'-2' > 1 %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+
+            {% if users.number|add:'-1' > 1 %}
+            <li class="page-item">
+                <a class="page-link" href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if show_inactive %}inactive=1&{% endif %}page={{ users.number|add:'-1' }}">{{ users.number|add:'-1' }}</a>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <a class="page-link" href="">{{ users.number }}</a>
+            </li>
+
+            {% if users.number|add:'1' <= users.paginator.num_pages %}
+            <li class="page-item">
+                <a class="page-link" href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if show_inactive %}inactive=1&{% endif %}page={{ users.number|add:'1' }}">{{ users.number|add:'1' }}</a>
+            </li>
+            {% endif %}
+
+            {% if users.number|add:'2' <= users.paginator.num_pages %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
 
             {% if users.has_next %}
-                <a class="blue-button" href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if show_inactive %}inactive=1&{% endif %}page={{ users.next_page_number }}">
-                    Next <i class="fa-solid fa-chevron-right"></i>
+            <li class="page-item">
+                <a class="page-link" href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if show_inactive %}inactive=1&{% endif %}page={{ users.next_page_number }}" aria-label="Next">
+                    <span aria-hidden="true">&rsaquo;</span>
                 </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if show_inactive %}inactive=1&{% endif %}page={{ users.paginator.num_pages }}" aria-label="Last">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
             {% endif %}
-        </div>
-        {% endif %}
-    {% else %}
-        <div class="alert" style="background-color: #f8f9fa; border-left: 5px solid #6c757d; padding: 20px; text-align: center;">
-            <i class="fa-solid fa-info-circle" style="font-size: 24px; color: #6c757d; margin-bottom: 10px;"></i>
-            <p style="margin: 0; font-size: 16px;">No users found. Try adjusting your search criteria or add new users.</p>
-        </div>
+        </ul>
+    </nav>
     {% endif %}
 </div>
-
 {% endblock %}

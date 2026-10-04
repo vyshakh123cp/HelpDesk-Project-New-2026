@@ -1,9 +1,9 @@
 {% extends "helpdesk/base.html" %}
 {% load i18n %}
 
-{% block helpdesk_body %}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+{% block helpdesk_title %}{% trans "Send Email" %}{% endblock %}
 
+{% block helpdesk_head %}
 <style>
     /* ===== Modern styling scoped to the Send Email page ===== */
     :root {
@@ -24,13 +24,29 @@
         background-color: var(--bg) !important;
     }
 
-    body#bg-dark .new-container {
-        background: #fff;
-        margin: 0 0 30px;
-        padding: 32px;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+    /* ===== Page header ===== */
+    body#bg-dark .page-head {
+        margin: 6px 0 18px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    body#bg-dark .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--brand-100);
+        color: var(--brand-700);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
     }
 
     body#bg-dark .page-title {
@@ -41,14 +57,48 @@
         margin: 0 0 6px;
     }
 
-    body#bg-dark .page-sub { color: var(--ink-600); font-size: 0.95rem; margin: 0 0 22px; }
+    body#bg-dark .page-sub { color: var(--ink-600); font-size: 0.95rem; margin: 0; }
+
+    body#bg-dark .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        border: 1.5px solid var(--line);
+        color: var(--ink-600);
+        padding: 9px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.88rem;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    body#bg-dark .back-link:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-600);
+        background: #f8faff;
+        text-decoration: none;
+    }
+
+    /* ===== Compose card ===== */
+    body#bg-dark .new-container {
+        background: #fff;
+        margin: 0 0 30px;
+        padding: 28px 30px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+    }
 
     body#bg-dark label {
         display: block;
         margin: 0 0 6px;
-        font-size: 0.85rem;
+        font-size: 0.78rem;
         font-weight: 700;
-        color: var(--ink-900);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-600);
     }
 
     body#bg-dark input,
@@ -69,10 +119,22 @@
     body#bg-dark textarea:focus {
         outline: none;
         border-color: var(--brand-500);
-        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
     body#bg-dark .field-group { margin-top: 18px; }
+    body#bg-dark .field-group:first-of-type { margin-top: 0; }
+
+    body#bg-dark .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 18px;
+    }
+
+    @media (max-width: 768px) {
+        body#bg-dark .field-row { grid-template-columns: 1fr; }
+    }
 
     body#bg-dark .filterHelp { color: var(--ink-400); font-size: 0.8rem; margin: 6px 0 0; }
 
@@ -84,7 +146,7 @@
         font-weight: 600;
         font-size: 0.87rem;
         text-decoration: none;
-        margin-top: 10px;
+        margin-top: 14px;
     }
 
     body#bg-dark #toggleCcBcc:hover { color: var(--brand-600); text-decoration: underline; }
@@ -109,7 +171,7 @@
     /* ===== Drop zone ===== */
     body#bg-dark .drop-zone {
         margin-top: 4px;
-        padding: 34px;
+        padding: 30px;
         border: 2px dashed #bfdbfe;
         border-radius: 14px;
         text-align: center;
@@ -170,8 +232,18 @@
     body#bg-dark .remove-file:hover { color: #b91c1c; }
 
     /* ===== Buttons ===== */
+    body#bg-dark .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
+
     body#bg-dark .btn-send {
-        margin-top: 22px;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
         padding: 12px 26px;
         background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
         color: #fff;
@@ -179,41 +251,19 @@
         border-radius: 10px;
         cursor: pointer;
         font-size: 0.95rem;
-        font-weight: 600;
+        font-weight: 700;
         font-family: inherit;
-        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
         transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
     }
 
     body#bg-dark .btn-send:hover {
         transform: translateY(-1px);
-        box-shadow: 0 8px 22px rgba(37, 99, 235, 0.38);
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.36);
         filter: brightness(1.05);
     }
 
     body#bg-dark .btn-send:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
-
-    /* ===== Back link ===== */
-    body#bg-dark .back-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: #fff;
-        border: 1.5px solid var(--line);
-        color: var(--ink-600);
-        padding: 9px 16px;
-        border-radius: 10px;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 0.88rem;
-        transition: border-color 0.15s, color 0.15s;
-    }
-
-    body#bg-dark .back-link:hover {
-        border-color: var(--brand-500);
-        color: var(--brand-600);
-        text-decoration: none;
-    }
 
     /* ===== Messages & progress ===== */
     body#bg-dark .messages {
@@ -244,16 +294,21 @@
 
     body#bg-dark #uploadStatus { font-size: 0.82rem; color: var(--ink-600); margin-top: 6px; }
 </style>
+{% endblock %}
 
-<div style="margin-bottom: 20px;">
+{% block helpdesk_body %}
+<div class="page-head">
+    <div>
+        <span class="kicker"><i class="fa fa-paper-plane"></i> Compose</span>
+        <h2 class="page-title">{% trans "Send Email" %}</h2>
+        <p class="page-sub">{% trans "Compose and send an email with attachments." %}</p>
+    </div>
     <a href="{% url 'helpdesk:sent_emails' %}" class="back-link">
-        <i class="fa-solid fa-envelope-open-text"></i> View Previous Sent Mails
+        <i class="fa fa-envelope-open-text"></i>&nbsp;{% trans "View Previous Sent Mails" %}
     </a>
 </div>
 
-<div class="container new-container">
-    <h2 class="page-title">Send Email</h2>
-    <p class="page-sub">Compose and send an email with attachments.</p>
+<div class="container custom-container" style="max-width: 100%; padding: 0;">
 
     {% if messages %}
         <div class="messages">
@@ -263,86 +318,97 @@
         </div>
     {% endif %}
 
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
+    <div class="new-container">
+        <form method="post" enctype="multipart/form-data" id="sendEmailForm">
+            {% csrf_token %}
 
-        <div class="field-group">
-            <label>To Email(s):</label>
-            <input list="email_suggestions" name="to_email" required>
-            <datalist id="email_suggestions">
-                {% for email in suggested_emails %}
-                    <option value="{{ email }}">
-                {% endfor %}
-            </datalist>
-            <p class="filterHelp">Multiple emails can be separated by commas</p>
-        </div>
+            <div class="field-row">
+                <div>
+                    <label for="to_email">{% trans "To Email(s)" %}:</label>
+                    <input id="to_email" list="email_suggestions" name="to_email" placeholder="name@example.com" required>
+                    <datalist id="email_suggestions">
+                        {% for email in suggested_emails %}
+                            <option value="{{ email }}">
+                        {% endfor %}
+                    </datalist>
+                    <p class="filterHelp">{% trans "Multiple emails can be separated by commas" %}</p>
+                </div>
+                <div>
+                    <label for="subject">{% trans "Subject" %}:</label>
+                    <input type="text" id="subject" name="subject" placeholder="{% trans 'Email subject' %}" required>
+                </div>
+            </div>
 
-        <!-- Toggle link -->
-        <a href="#" id="toggleCcBcc"><i class="fa-solid fa-plus"></i> Add CC/BCC</a>
+            <!-- Toggle link -->
+            <a href="#" id="toggleCcBcc"><i class="fa fa-plus"></i>&nbsp;{% trans "Add CC/BCC" %}</a>
 
-        <!-- Hidden optional fields -->
-        <div id="ccBccFields" style="display: none;">
+            <!-- Hidden optional fields -->
+            <div id="ccBccFields" style="display: none;">
+                <div class="field-row">
+                    <div>
+                        <label for="cc">{% trans "CC" %}:</label>
+                        <input id="cc" name="cc" placeholder="{% trans 'Optional' %}">
+                    </div>
+                    <div>
+                        <label for="bcc">{% trans "BCC" %}:</label>
+                        <input id="bcc" name="bcc" placeholder="{% trans 'Optional' %}">
+                    </div>
+                </div>
+            </div>
+
             <div class="field-group">
-                <label>CC:</label>
-                <input name="cc" placeholder="Optional">
+                <label for="message">{% trans "Message" %}:</label>
+                <textarea id="message" name="message" rows="12" placeholder="{% trans 'Write your message' %}" required></textarea>
             </div>
+
+            <!-- Signature preview -->
+            <div class="signature-p">
+                <p class="mb-1">{% trans "Thanking you" %}</p>
+                <p class="mb-1"><strong>{{ user.get_full_name }}</strong></p>
+                <p class="mb-1">{{ user.profile.designation|default:"" }}</p>
+                <p class="mb-1">Phone: {{ user.profile.phone_number|default:"N/A" }}</p>
+                <p class="mt-3 mb-1"><strong>P Mohan &amp; Associates LLP</strong></p>
+                <p class="mb-3"><strong>Chartered Accountants</strong></p>
+                <p class="mb-1"><strong>Tellicherry Office</strong>:<br>
+                Office No. CS-1, Jubilee Complex, Thalassery - 670101, Kannur, Kerala, India<br>
+                ph(o): +91 4902322832, 8891022832<br>
+                <a href="mailto:info@pmallp.in">info@pmallp.in</a></p>
+                <p class="mt-3 mb-1"><strong>Bangalore Office</strong>:<br>
+                Office No.1098, 2nd Floor, Near Poorna Pragna School, New Tippasandra - 560075, Bangalore, Karnataka, India<br>
+                ph(o): +91 8029710457 | 7356837077<br>
+                <a href="mailto:blrca@pmallp.in">blrca@pmallp.in</a></p>
+            </div>
+
+            <!-- Drag & Drop File Upload -->
             <div class="field-group">
-                <label>BCC:</label>
-                <input name="bcc" placeholder="Optional">
+                <label>{% trans "Attachments" %}:</label>
+                <div class="drop-zone" id="drop-zone">
+                    <i class="fa fa-cloud-upload-alt dz-icon"></i>
+                    <p>{% trans "Drag & drop files here or click to browse" %}</p>
+                    <input type="file" id="attachments" name="attachments" multiple hidden>
+                </div>
+                <div id="file-preview"></div>
             </div>
-        </div>
 
-        <div class="field-group">
-            <label>Subject:</label>
-            <input type="text" name="subject" required>
-        </div>
-
-        <div class="field-group">
-            <label>Message:</label>
-            <textarea name="message" rows="12" required></textarea>
-        </div>
-
-        <!-- Signature -->
-        <div class="signature-p">
-            <p class="mb-1">Thanking you</p>
-            <p class="mb-1"><strong>{{ user.get_full_name }}</strong></p>
-            <p class="mb-1">{{ user.profile.designation|default:"" }}</p>
-            <p class="mb-1">Phone: {{ user.profile.phone_number|default:"N/A" }}</p>
-            <p class="mt-3 mb-1"><strong>P Mohan &amp; Associates LLP</strong></p>
-            <p class="mb-3"><strong>Chartered Accountants</strong></p>
-            <p class="mb-1"><strong>Tellicherry Office</strong>:<br>
-            Office No. CS-1, Jubilee Complex, Thalassery - 670101, Kannur, Kerala, India<br>
-            ph(o): +91 4902322832, 8891022832<br>
-            <a href="mailto:info@pmallp.in">info@pmallp.in</a></p>
-            <p class="mt-3 mb-1"><strong>Bangalore Office</strong>:<br>
-            Office No.1098, 2nd Floor, Near Poorna Pragna School, New Tippasandra - 560075, Bangalore, Karnataka, India<br>
-            ph(o): +91 8029710457 | 7356837077<br>
-            <a href="mailto:blrca@pmallp.in">blrca@pmallp.in</a></p>
-        </div>
-
-        <!-- Drag & Drop File Upload -->
-        <div class="field-group">
-            <label>Attachments:</label>
-            <div class="drop-zone" id="drop-zone">
-                <i class="fa-solid fa-cloud-arrow-up dz-icon"></i>
-                <p>Drag &amp; drop files here or click to browse</p>
-                <input type="file" id="attachments" name="attachments" multiple hidden>
+            <div class="form-actions">
+                <button type="submit" id="sendEmailBtn" class="btn-send">
+                    <i class="fa fa-paper-plane"></i>&nbsp;{% trans "Send Email" %}
+                </button>
             </div>
-            <div id="file-preview"></div>
-        </div>
 
-        <button type="submit" id="sendEmailBtn" class="btn-send"><i class="fa-solid fa-paper-plane"></i> Send Email</button>
-
-        <div id="uploadProgressContainer" style="display:none; margin-top:15px;">
-            <div class="progress-track">
-                <div id="uploadProgressBar" style="width:0%;"></div>
+            <div id="uploadProgressContainer" style="display:none; margin-top:15px;">
+                <div class="progress-track">
+                    <div id="uploadProgressBar" style="width:0%;"></div>
+                </div>
+                <p id="uploadStatus">{% trans "Uploading" %}</p>
             </div>
-            <p id="uploadStatus">Uploading...</p>
-        </div>
 
-    </form>
+        </form>
+    </div>
 </div>
+{% endblock %}
 
+{% block helpdesk_js %}
 <script>
     // Toggle CC/BCC fields
     document.getElementById('toggleCcBcc').addEventListener('click', function(e) {
@@ -350,10 +416,10 @@
         const ccBccDiv = document.getElementById('ccBccFields');
         if (ccBccDiv.style.display === 'none') {
             ccBccDiv.style.display = 'block';
-            this.innerHTML = '<i class="fa-solid fa-minus"></i> Hide CC/BCC';
+            this.innerHTML = '<i class="fa fa-minus"></i>&nbsp;Hide CC/BCC';
         } else {
             ccBccDiv.style.display = 'none';
-            this.innerHTML = '<i class="fa-solid fa-plus"></i> Add CC/BCC';
+            this.innerHTML = '<i class="fa fa-plus"></i>&nbsp;Add CC/BCC';
         }
     });
 </script>
@@ -386,12 +452,12 @@
 
     function getFileIconClass(file) {
         const type = file.type;
-        if (type.startsWith('image/')) return 'fa-solid fa-image';
-        if (type === 'application/pdf') return 'fa-solid fa-file-pdf';
-        if (type.startsWith('video/')) return 'fa-solid fa-video';
-        if (type.includes('zip')) return 'fa-solid fa-file-zipper';
-        if (type.startsWith('text/')) return 'fa-solid fa-file-lines';
-        return 'fa-solid fa-paperclip';
+        if (type.startsWith('image/')) return 'fa fa-image';
+        if (type === 'application/pdf') return 'fa fa-file-pdf';
+        if (type.startsWith('video/')) return 'fa fa-video';
+        if (type.includes('zip')) return 'fa fa-file-archive';
+        if (type.startsWith('text/')) return 'fa fa-file-alt';
+        return 'fa fa-paperclip';
     }
 
     function formatFileSize(bytes) {
@@ -436,8 +502,9 @@
         input.files = dataTransfer.files;
     }
 </script>
+
 <script>
-const form = document.querySelector(".new-container form");
+const form = document.getElementById("sendEmailForm");
 const btn = document.getElementById("sendEmailBtn");
 
 form.addEventListener("submit", function(e) {
@@ -454,7 +521,7 @@ form.addEventListener("submit", function(e) {
     progressContainer.style.display = "block";
 
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+    btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i>&nbsp;Sending';
 
     xhr.upload.addEventListener("progress", function(e) {
         if (e.lengthComputable) {
@@ -469,7 +536,7 @@ form.addEventListener("submit", function(e) {
             progressBar.style.width = "100%";
             statusText.innerText = "Email sent successfully!";
             setTimeout(() => {
-                window.location.href = "/sent-emails/"; // adjust URL if needed
+                window.location.href = "{% url 'helpdesk:sent_emails' %}";
             }, 1000);
         } else {
             statusText.innerText = "Error sending email!";
@@ -486,6 +553,4 @@ form.addEventListener("submit", function(e) {
     xhr.send(formData);
 });
 </script>
-
-
 {% endblock %}
