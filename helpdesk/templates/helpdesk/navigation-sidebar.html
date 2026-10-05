@@ -1,106 +1,232 @@
-{% load i18n helpdesk_staff %}
+{% load i18n helpdesk_staff helpdesk_counts %}
 <style>
-.sidebar {
-  background-color: #04182d;
-  position: fixed;
-  height: 100%;
-  padding-top: 5%;
-}
-.nav-item:hover {
-  background-color: #031122;
-  color: white !important;
-}
+    .sidebar {
+        background: linear-gradient(180deg, #0f1e46 0%, #0b1638 55%, #0a1330 100%);
+        position: fixed;
+        height: 100%;
+        padding-top: 18px;
+        z-index: 90;
+    }
 
+    .sidebar::-webkit-scrollbar { width: 8px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 99px; }
+    .sidebar::-webkit-scrollbar-track { background: transparent; }
+
+    /* Section group labels */
+    .sidebar .nav-group-label {
+        display: block;
+        font-size: 0.62rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(148, 163, 184, 0.65);
+        padding: 16px 22px 6px;
+        margin: 0;
+    }
+    .sidebar .nav-group-label::after {
+        content: "";
+        display: block;
+        height: 1px;
+        margin-top: 6px;
+        background: linear-gradient(90deg, rgba(255,255,255,0.12), rgba(255,255,255,0));
+    }
+
+    /* Menu items */
+    .sidebar .nav-item { position: relative; }
+
+    .sidebar .nav-item .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        width: auto;
+        margin: 2px 12px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        color: rgba(226, 232, 240, 0.78);
+        font-size: 0.9rem;
+        font-weight: 600;
+        line-height: 1.35;
+        transition: background 0.15s, color 0.15s;
+    }
+
+    .sidebar .nav-item .nav-link i {
+        width: 20px;
+        text-align: center;
+        font-size: 0.95rem;
+        opacity: 0.9;
+    }
+
+    .sidebar .nav-item .nav-link span {
+        font-size: 0.9rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sidebar .nav-item .nav-link:hover {
+        background: rgba(255, 255, 255, 0.07);
+        color: #fff;
+    }
+
+    /* Active pill */
+    .sidebar .nav-item.active .nav-link {
+        background: linear-gradient(135deg, var(--brand-600, #1d4ed8), var(--brand-500, #2563eb));
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+
+    .sidebar .nav-item.active .nav-link::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 22px;
+        border-radius: 0 3px 3px 0;
+        background: #7fb2ff;
+    }
+
+    .sidebar .nav-item.active .nav-link i { opacity: 1; }
+
+    /* Count badges (e.g. My Tickets) */
+    .sidebar .nav-count {
+        margin-left: auto;
+        min-width: 22px;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.14);
+        color: #e2e8f0;
+        border-radius: 999px;
+        font-size: 0.68rem;
+        font-weight: 800;
+        padding: 2px 7px;
+        line-height: 1.5;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sidebar .nav-item.active .nav-count {
+        background: rgba(255, 255, 255, 0.28);
+        color: #fff;
+    }
+
+    /* ===== Small screens (collapsed 90px rail) ===== */
+    @media (max-width: 767.98px) {
+        .sidebar .nav-item .nav-link {
+            flex-direction: column;
+            gap: 6px;
+            margin: 6px 8px;
+            padding: 10px 6px;
+        }
+        .sidebar .nav-item .nav-link span {
+            font-size: 0.62rem;
+            white-space: normal;
+            text-align: center;
+            line-height: 1.2;
+        }
+        .sidebar .nav-item.active .nav-link::before { display: none; }
+        .sidebar .nav-group-label { display: none; }
+        .sidebar .nav-count { margin-left: 0; }
+    }
 </style>
-    <!-- Sidebar -->
-    <ul class="sidebar navbar-nav">
+<!-- Sidebar -->
+<ul class="sidebar navbar-nav">
     {% if helpdesk_settings.HELPDESK_NAVIGATION_ENABLED and user.is_authenticated or user|is_helpdesk_staff %}
-        <li class="nav-item{% if 'dashboard' in request.path %} active{% endif %}">
-          <a class="nav-link" href="{% url 'helpdesk:dashboard' %}">
-            <i class="fas fa-fw fa-tachometer-alt"></i>
-            <span>{% trans "Dashboard" %}</span>
-          </a>
-        </li>
+    <li class="nav-group-label">{% trans "Overview" %}</li>
 
-        {% if request.user.is_superuser and not is_manager %}
-        <li class="nav-item {% if 'usercomplete' in request.path %} active{% endif %}">
-            <a href="{% url 'helpdesk:usercomplete' %}" class="nav-link">
-                <i class="fas fa-user"></i>
-                <span>Users</span>
-            </a>
-        </li>
-        {% endif %}
-        
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'helpdesk:list' %}">
-            <i class="fas fa-fw fa-tasks"></i>
-            <span>{% trans "All Tickets" %}</span>
-          </a>
-        </li>
+    <li class="nav-item{% if 'dashboard' in request.path %} active{% endif %}">
+      <a class="nav-link" href="{% url 'helpdesk:dashboard' %}">
+        <i class="fas fa-fw fa-tachometer-alt"></i>
+        <span>{% trans "Dashboard" %}</span>
+      </a>
+    </li>
 
-        {% if user.is_superuser %}
-        <li class="nav-item {% if 'open' in request.path %} active{% endif %}">
-          <a class="nav-link" href="{% url 'helpdesk:open_assigned_list' %}">
-            <i class="fas fa-fw fa-list"></i>
-            <span>{% trans "Open Assigned Tickets" %}</span>
-          </a>
-        </li>
-        {% endif %}
-
-        {% if user.is_superuser %}
-        <li class="nav-item {% if 'unassigned' in request.path %} active{% endif %}">
-          <a class="nav-link" href="{% url 'helpdesk:unassigned_list' %}">
-            <i class="fas fa-fw fa-table"></i>
-            <span>{% trans "Unassigned Tickets" %}</span>
-          </a>
-        </li>
-        {% endif %}
-        
-        {% if user.is_superuser %}
-        <li class="nav-item {% if 'closed' in request.path %} active{% endif %}">
-          <a class="nav-link" href="{% url 'helpdesk:closed_list' %}">
-            <i class="fas fa-fw fa-check-circle"></i>
-            <span>{% trans "Closed Tickets" %}</span>
-          </a>
-        </li>
-        {% endif %}
-
-        <li class="nav-item {% if 'send-email' in request.path %} active{% endif %}">
-          <a class="nav-link" href="{% url 'helpdesk:send_email' %}">
-            <i class="fas fa-fw fa-envelope"></i>
-            <span>{% trans "Send Email" %}</span>
-          </a>
-        </li>
-
-        <li class="nav-item{% if 'submit' in request.path %} active{% endif %}">
-          <a class="nav-link" href="{% url 'helpdesk:submit' %}">
-            <i class="fas fa-fw fa-plus-circle"></i>
-            <span>{% trans "New Ticket" %}</span>
-          </a>
-        </li>
-        <li class="nav-item{% if 'my-tickets' in request.path %} active{% endif %}">
-            <a class="nav-link" href="{% url 'helpdesk:my-tickets' %}">
-                <i class="fas fa-fw fa-tasks"></i>
-                <span>{% trans "My Tickets" %}</span>
-            </a>
-        </li>
-
-        {% if user.is_superuser %}
-        <li class="nav-item{% if 'archived' in request.path %} active{% endif %}">
-          <a class="nav-link" href="{% url 'helpdesk:archived_ticket_list' %}">
-            <i class="fa fa-archive" aria-hidden="true"></i>
-            <span>{% trans "Archived Ticket" %}</span>
-          </a>
-        </li>
-        {% endif %}
-
-        {% if user.is_superuser and not is_manager %}
-        <li class="nav-item{% if 'reports' in request.path %} active{% endif %}">
-          <a class="nav-link" href="{% url 'helpdesk:report_index' %}">
-            <i class="fas fa-fw fa-chart-area"></i>
-            <span>{% trans "Reports" %}</span>
-          </a>
-        </li>
-        {% endif %}
+    {% if user.is_superuser and not is_manager %}
+    <li class="nav-item{% if 'usercomplete' in request.path %} active{% endif %}">
+        <a href="{% url 'helpdesk:usercomplete' %}" class="nav-link">
+            <i class="fas fa-user"></i>
+            <span>{% trans "Users" %}</span>
+        </a>
+    </li>
     {% endif %}
-    </ul>
+
+    <li class="nav-group-label">{% trans "Tickets" %}</li>
+
+    <li class="nav-item{% if request.path == '/tickets/' %} active{% endif %}">
+      <a class="nav-link" href="{% url 'helpdesk:list' %}">
+        <i class="fas fa-fw fa-tasks"></i>
+        <span>{% trans "All Tickets" %}</span>
+      </a>
+    </li>
+
+    {% if user.is_superuser %}
+    <li class="nav-item {% if 'open_assigned' in request.path %} active{% endif %}">
+      <a class="nav-link" href="{% url 'helpdesk:open_assigned_list' %}">
+        <i class="fas fa-fw fa-list"></i>
+        <span>{% trans "Open Assigned Tickets" %}</span>
+      </a>
+    </li>
+    {% endif %}
+
+    {% if user.is_superuser %}
+    <li class="nav-item {% if 'unassigned' in request.path %} active{% endif %}">
+      <a class="nav-link" href="{% url 'helpdesk:unassigned_list' %}">
+        <i class="fas fa-fw fa-table"></i>
+        <span>{% trans "Unassigned Tickets" %}</span>
+      </a>
+    </li>
+    {% endif %}
+
+    {% if user.is_superuser %}
+    <li class="nav-item {% if 'closed' in request.path %} active{% endif %}">
+      <a class="nav-link" href="{% url 'helpdesk:closed_list' %}">
+        <i class="fas fa-fw fa-check-circle"></i>
+        <span>{% trans "Closed Tickets" %}</span>
+      </a>
+    </li>
+    {% endif %}
+
+    <li class="nav-item{% if 'my-tickets' in request.path %} active{% endif %}">
+        <a class="nav-link" href="{% url 'helpdesk:my-tickets' %}">
+            <i class="fas fa-fw fa-tasks"></i>
+            <span>{% trans "My Tickets" %}</span>
+            {% with my_count=user|my_ticket_count %}
+                {% if my_count %}<span class="nav-count">{{ my_count }}</span>{% endif %}
+            {% endwith %}
+        </a>
+    </li>
+
+    <li class="nav-item{% if 'archived' in request.path %} active{% endif %}">
+      <a class="nav-link" href="{% url 'helpdesk:archived_ticket_list' %}">
+        <i class="fa fa-archive" aria-hidden="true"></i>
+        <span>{% trans "Archived Ticket" %}</span>
+      </a>
+    </li>
+
+    <li class="nav-group-label">{% trans "Actions" %}</li>
+
+    <li class="nav-item{% if 'submit' in request.path %} active{% endif %}">
+      <a class="nav-link" href="{% url 'helpdesk:submit' %}">
+        <i class="fas fa-fw fa-plus-circle"></i>
+        <span>{% trans "New Ticket" %}</span>
+      </a>
+    </li>
+
+    <li class="nav-item{% if 'send-email' in request.path %} active{% endif %}">
+      <a class="nav-link" href="{% url 'helpdesk:send_email' %}">
+        <i class="fas fa-fw fa-envelope"></i>
+        <span>{% trans "Send Email" %}</span>
+      </a>
+    </li>
+
+    {% if user.is_superuser and not is_manager %}
+    <li class="nav-group-label">{% trans "Admin" %}</li>
+
+    <li class="nav-item{% if 'reports' in request.path %} active{% endif %}">
+      <a class="nav-link" href="{% url 'helpdesk:report_index' %}">
+        <i class="fas fa-fw fa-chart-area"></i>
+        <span>{% trans "Reports" %}</span>
+      </a>
+    </li>
+    {% endif %}
+    {% endif %}
+</ul>

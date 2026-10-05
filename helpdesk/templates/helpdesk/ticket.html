@@ -1,79 +1,399 @@
 {% extends "helpdesk/base.html" %}
 {% load i18n bootstrap4form humanize %}
 {% load static %}
-<style>
-
-.filter-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px; /* Reduced gap between filter boxes */
-}
-
-.filter-box {
-    background-color: #f9f9f9;
-    border-radius: 6px; /* Slightly smaller radius */
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); /* Lighter shadow */
-}
-
-.filter-toggle-btn {
-    width: 100%;
-    padding: 12px; /* Reduced padding */
-    background-color: transparent;
-    color: black;
-    border: 1px solid deepskyblue;
-    border-radius: 6px; /* Matching filter-box radius */
-    text-align: left;
-    font-size: 14px; /* Smaller font */
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: background-color 0.2s, transform 0.2s;
-}
-
-.filter-toggle-btn:hover {
-    background-color: deepskyblue;
-}
-
-.filter-toggle-btn i {
-    transition: transform 0.2s; /* Slightly faster rotation */
-}
-
-
-.filter-box.active .filter-content {
-    display: block;
-}
-
-.filter-box.active .filter-toggle-btn i {
-    transform: rotate(180deg);
-}
-
-.actions {
-    margin-top: 15px; /* Reduced margin */
-    text-align: center;
-}
-
-.actions .btn {
-    padding: 8px 25px; /* More compact button */
-    font-size: 14px; /* Smaller font */
-}
-
-
-</style>
-    
-
-
 {% block helpdesk_title %}{{ ticket.queue.slug }}-{{ ticket.id }} : {% trans "View Ticket Details" %}{% endblock %}
 
 {% block h1_title %}{{ ticket.ticket_for_url }}{% endblock %}
 
-{% block helpdesk_breadcrumb %}
-<li class="breadcrumb-item">
-    <a href="{% url 'helpdesk:list' %}">{% trans "Tickets" %}</a>
-</li>
-<li class="breadcrumb-item active">
-    {{ ticket.queue.slug }}-{{ ticket.id }}
-</li>
+{% block helpdesk_head %}
+<style>
+    /* ===== Modern styling scoped to the Ticket Detail page ===== */
+    body#bg-dark {
+        --brand-900: #0f1e46;
+        --brand-700: #1e3a8a;
+        --brand-600: #1d4ed8;
+        --brand-500: #2563eb;
+        --brand-100: #dbeafe;
+        --ink-900: #0f172a;
+        --ink-600: #475569;
+        --ink-400: #94a3b8;
+        --line: #e2e8f0;
+        --bg: #f8fafc;
+    }
+
+    /* ===== Section cards ===== */
+    body#bg-dark .section-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    body#bg-dark .section-card > .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--line);
+        background: #fafbfd;
+    }
+
+    body#bg-dark .section-card > .card-head h3 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--ink-900);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    body#bg-dark .section-card > .card-head h3 i { color: var(--brand-500); font-size: 0.9rem; }
+
+    /* ===== Follow-up timeline ===== */
+    body#bg-dark .followup-list { padding: 18px 22px; }
+
+    body#bg-dark .followup-item {
+        position: relative;
+        padding: 0 0 22px 26px;
+        border-left: 2px solid var(--line);
+        margin-left: 8px;
+    }
+
+    body#bg-dark .followup-item:last-child { padding-bottom: 4px; border-left-color: transparent; }
+
+    body#bg-dark .followup-item::before {
+        content: "";
+        position: absolute;
+        left: -7px;
+        top: 2px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--brand-500);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    body#bg-dark .followup-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    body#bg-dark .followup-title {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--ink-900);
+        margin: 0;
+    }
+
+    body#bg-dark .followup-title a { color: var(--brand-500); text-decoration: none; }
+    body#bg-dark .followup-title a:hover { color: var(--brand-600); text-decoration: underline; }
+
+    body#bg-dark .followup-byline {
+        font-size: 0.78rem;
+        color: var(--ink-400);
+        white-space: nowrap;
+    }
+
+    body#bg-dark .followup-byline .private-tag {
+        background: #fef3c7;
+        color: #b45309;
+        border: 1px solid #fde68a;
+        border-radius: 999px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 2px 9px;
+        margin-left: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    body#bg-dark .followup-comment {
+        color: var(--ink-600);
+        font-size: 0.9rem;
+        line-height: 1.55;
+        margin: 6px 0 0;
+        overflow-wrap: anywhere;
+    }
+
+    body#bg-dark .followup-changes {
+        margin: 10px 0 0;
+        padding: 10px 14px;
+        background: #f8fafc;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        list-style: none;
+    }
+
+    body#bg-dark .followup-changes li {
+        font-size: 0.82rem;
+        color: var(--ink-600);
+        padding: 2px 0;
+    }
+
+    body#bg-dark .followup-changes li::before {
+        content: "\f04b";
+        font-family: "Font Awesome 5 Free";
+        font-weight: 900;
+        font-size: 0.5rem;
+        color: var(--brand-500);
+        margin-right: 8px;
+        vertical-align: 2px;
+    }
+
+    body#bg-dark .followup-attachments {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    body#bg-dark .attachment-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #f8fafc;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 5px 13px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--ink-600);
+        text-decoration: none;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    body#bg-dark .attachment-chip:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-600);
+        background: #f8faff;
+        text-decoration: none;
+    }
+
+    body#bg-dark .attachment-chip i { color: var(--brand-500); }
+
+    body#bg-dark .attachment-del {
+        display: inline-flex;
+        align-items: center;
+        color: #dc2626;
+        text-decoration: none;
+        padding: 2px;
+        border-radius: 6px;
+    }
+
+    body#bg-dark .attachment-del:hover { background: #fef2f2; color: #b91c1c; text-decoration: none; }
+
+    body#bg-dark .followup-actions {
+        margin-top: 10px;
+        display: flex;
+        gap: 8px;
+    }
+
+    body#bg-dark .fu-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1.5px solid var(--line);
+        background: #fff;
+        color: var(--ink-600);
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 4px 11px;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    body#bg-dark .fu-btn:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-600);
+        background: #f8faff;
+        text-decoration: none;
+    }
+
+    /* ===== Forms inside cards ===== */
+    body#bg-dark .form-body { padding: 20px 22px; }
+
+    body#bg-dark .form-body label {
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--ink-400);
+        margin-bottom: 6px;
+    }
+
+    body#bg-dark .form-body .form-control {
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 13px;
+        font-size: 0.9rem;
+        color: var(--ink-900);
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark .form-body .form-control:focus {
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    body#bg-dark .toggle-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--brand-500);
+        text-decoration: none;
+    }
+
+    body#bg-dark .toggle-link:hover { color: var(--brand-600); text-decoration: underline; }
+
+    /* signature preview */
+    body#bg-dark .signature-box {
+        margin-top: 16px;
+        background: #f8fafc;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px 18px;
+        font-size: 0.85rem;
+        line-height: 1.6;
+        color: var(--ink-600);
+    }
+
+    body#bg-dark .signature-box strong { color: var(--ink-900); }
+
+    body#bg-dark .signature-box a { color: var(--brand-500); text-decoration: none; }
+
+    /* status radio pills */
+    body#bg-dark .status-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    body#bg-dark .status-pills .radio-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1.5px solid var(--line);
+        background: #fff;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--ink-600);
+        cursor: pointer;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+        margin: 0;
+    }
+
+    body#bg-dark .status-pills .radio-inline:hover { border-color: var(--brand-500); color: var(--brand-600); }
+
+    body#bg-dark .status-pills .radio-inline.active {
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    body#bg-dark .status-pills .radio-inline input { margin: 0; }
+
+    /* file upload strip */
+    body#bg-dark .file-strip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+    }
+
+    body#bg-dark .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1.5px dashed var(--line);
+        background: #fafbfd;
+        color: var(--ink-600);
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 7px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    body#bg-dark .btn-ghost:hover { border-color: var(--brand-500); color: var(--brand-600); background: #f8faff; }
+
+    /* gradient CTA */
+    body#bg-dark .btn-apply {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.88rem;
+        padding: 10px 18px;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        transition: filter 0.15s, transform 0.15s;
+    }
+
+    body#bg-dark .btn-apply:hover { filter: brightness(1.06); transform: translateY(-1px); color: #fff; }
+
+    body#bg-dark .btn-apply-green {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #15803d, #16a34a);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.88rem;
+        padding: 10px 18px;
+        box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+        transition: filter 0.15s, transform 0.15s;
+    }
+
+    body#bg-dark .btn-apply-green:hover { filter: brightness(1.06); transform: translateY(-1px); color: #fff; }
+
+    /* merged note */
+    body#bg-dark .merged-note {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+        padding: 28px 20px;
+        text-align: center;
+        font-weight: 700;
+        color: var(--ink-900);
+        margin-bottom: 20px;
+    }
+
+    body#bg-dark .merged-note a { color: var(--brand-500); }
+
+    /* empty followups */
+    body#bg-dark .table-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--ink-400);
+        font-size: 0.92rem;
+    }
+
+    body#bg-dark .table-state .state-icon {
+        display: block;
+        font-size: 1.7rem;
+        color: #cbd5e1;
+        margin-bottom: 10px;
+    }
+</style>
 {% endblock %}
 
 {% block helpdesk_body %}
@@ -85,80 +405,77 @@
     {% include "helpdesk/ticket_desc_table.html" %}
 
     {% if ticket.merged_to %}
-        <div class="card card-body bg-light">
-            <h3 class="text-center">
-                {% trans "This ticket has been merged into ticket" %}
-                <a href="{{ ticket.merged_to.get_absolute_url }}">{{ ticket.merged_to }}</a>
-            </h3>
+        <div class="merged-note">
+            {% trans "This ticket has been merged into ticket" %}
+            <a href="{{ ticket.merged_to.get_absolute_url }}">{{ ticket.merged_to }}</a>
         </div>
     {% else %}
         {% if ticket.followup_set.all %}
         {% load ticket_to_link %}
         {% if request.user.is_staff and ticket.get_assigned_to != 'Unassigned' or user.is_superuser or is_manager %}
-            <div class="card mb-3">
-                <div class="card-header"><i class="fas fa-clock fa-fw fa-lg"></i>&nbsp;{% trans "Follow-Ups" %}</div>
-                <div class="card-body">
-                    <div class="list-group">
+            <div class="section-card">
+                <div class="card-head">
+                    <h3><i class="fas fa-clock"></i> {% trans "Follow-Ups" %}</h3>
+                </div>
+                <div class="followup-list">
                     {% for followup in ticket.followup_set.all %}
-                        <div class="list-group-item list-group-item-action">
-                            <div class="d-flex w-100 justify-content-between">
-                                <h5 class="mb-1">{{ followup.title|num_to_link }}</h5>
-                                <small><i class="fas fa-clock"></i>&nbsp;<span class='byline text-info'>{% if followup.user %}by {{ followup.user }},{% endif %} <span title='{{ followup.date|date:"DATETIME_FORMAT" }}'>{{ followup.date|naturaltime }}</span>{% if helpdesk_settings.HELPDESK_ENABLE_TIME_SPENT_ON_TICKET %}{% if followup.time_spent %}{% endif %}, <span>{% trans "time spent" %}: {{ followup.time_spent_formated }}</span>{% endif %} {% if not followup.public %} <span class='private'>({% trans "Private" %})</span>{% endif %}</span></small>
+                        <div class="followup-item">
+                            <div class="followup-top">
+                                <h5 class="followup-title">{{ followup.title|num_to_link }}</h5>
+                                <span class="followup-byline">
+                                    <i class="fas fa-clock"></i>
+                                    {% if followup.user %}by {{ followup.user }},{% endif %}
+                                    <span title='{{ followup.date|date:"DATETIME_FORMAT" }}'>{{ followup.date|naturaltime }}</span>
+                                    {% if helpdesk_settings.HELPDESK_ENABLE_TIME_SPENT_ON_TICKET %}{% if followup.time_spent %}{% endif %}, <span>{% trans "time spent" %}: {{ followup.time_spent_formated }}</span>{% endif %}
+                                    {% if not followup.public %}<span class='private-tag'>{% trans "Private" %}</span>{% endif %}
+                                </span>
                             </div>
-                            <p class="mb-1">
 
-                                {% if not forloop.first %}
-                                    {% if followup.comment %}
-                                        <p>{{ followup.get_markdown|urlizetrunc:50|num_to_link }}</p>
-                                    {% endif %}
+                            {% if not forloop.first %}
+                                {% if followup.comment %}
+                                    <p class="followup-comment">{{ followup.get_markdown|urlizetrunc:50|num_to_link }}</p>
                                 {% endif %}
+                            {% endif %}
 
-                                {% for change in followup.ticketchange_set.all %}
-                                    {% if forloop.first %}<div class='changes'><ul>{% endif %}
-                                    <li>{% blocktrans with change.field as field and change.old_value as old_value and change.new_value as new_value %}Changed {{ field }} from {{ old_value }} to {{ new_value }}.{% endblocktrans %}</li>
-                                    {% if forloop.last %}</ul></div>{% endif %}
-                                {% endfor %}
-                                {% if helpdesk_settings.HELPDESK_ENABLE_ATTACHMENTS %}
-                                    {% for attachment in followup.followupattachment_set.all %}{% if forloop.first %}{% trans "Attachments" %}:<div class='attachments'><ul>{% endif %}
-                                    <li><a href='{{ attachment.file.url }}' target="_blank">{{ attachment.filename }}</a> ({{ attachment.mime_type }}, {{ attachment.size|filesizeformat }})
+                            {% for change in followup.ticketchange_set.all %}
+                                {% if forloop.first %}<ul class='followup-changes'>{% endif %}
+                                <li>{% blocktrans with change.field as field and change.old_value as old_value and change.new_value as new_value %}Changed {{ field }} from {{ old_value }} to {{ new_value }}.{% endblocktrans %}</li>
+                                {% if forloop.last %}</ul>{% endif %}
+                            {% endfor %}
+
+                            {% if helpdesk_settings.HELPDESK_ENABLE_ATTACHMENTS %}
+                                {% for attachment in followup.followupattachment_set.all %}
+                                    {% if forloop.first %}<div class='followup-attachments'>{% endif %}
+                                    <a href='{{ attachment.file.url }}' target="_blank" class="attachment-chip">
+                                        <i class="fas fa-paperclip"></i>{{ attachment.filename }}
+                                        <span class="text-muted">({{ attachment.mime_type }}, {{ attachment.size|filesizeformat }})</span>
                                         {% if followup.user and request.user == followup.user %}
-                                    <a href='{% url 'helpdesk:attachment_del' ticket.id attachment.id %}'><button class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button></a>
+                                            </a><a href='{% url 'helpdesk:attachment_del' ticket.id attachment.id %}' class="attachment-del" title="{% trans 'Delete attachment' %}"><i class="fas fa-trash"></i></a><span class="attachment-chip" style="display:none"></span>
                                         {% endif %}
-                                    </li>
-                                        {% if forloop.last %}</ul></div>{% endif %}
-                                    {% endfor %}
-                                {% endif %}
-                            </p>
-                            <!--- ugly long test to suppress the following if it will be empty, to save vertical space -->
+                                    </a>
+                                    {% if forloop.last %}</div>{% endif %}
+                                {% endfor %}
+                            {% endif %}
+
                             {% with possible=helpdesk_settings.HELPDESK_SHOW_EDIT_BUTTON_FOLLOW_UP %}
                                 {% if  possible and followup.user and request.user == followup.user and not followup.ticketchange_set.all or  possible and user.is_superuser and helpdesk_settings.HELPDESK_SHOW_DELETE_BUTTON_SUPERUSER_FOLLOW_UP %}
-                                <small>
+                                <div class="followup-actions">
                                     {% if helpdesk_settings.HELPDESK_SHOW_EDIT_BUTTON_FOLLOW_UP %}
                                         {% if followup.user and request.user == followup.user and not followup.ticketchange_set.all %}
-                                        <a href="{% url 'helpdesk:followup_edit' ticket.id followup.id %}" class='followup-edit'><button type="button" class="btn btn-warning btn-sm float-right"><i class="fas fa-edit"></i></button></a>
+                                        <a href="{% url 'helpdesk:followup_edit' ticket.id followup.id %}" class="fu-btn"><i class="fas fa-edit"></i>&nbsp;{% trans "Edit" %}</a>
                                         {% endif %}
                                     {% endif %}
                                     {% if user.is_superuser and helpdesk_settings.HELPDESK_SHOW_DELETE_BUTTON_SUPERUSER_FOLLOW_UP %}
-                                        <a href="{% url 'helpdesk:followup_delete' ticket.id followup.id %}" class='followup-edit'><button type="button" class="btn btn-warning btn-sm float-right"><i class="fas fa-trash"></i></button></a>
+                                        <a href="{% url 'helpdesk:followup_delete' ticket.id followup.id %}" class="fu-btn"><i class="fas fa-trash"></i>&nbsp;{% trans "Delete" %}</a>
                                     {% endif %}
-                                </small>
+                                </div>
                             {% endif %}{% endwith %}
                         </div>
-                        <!-- /.list-group-item -->
                     {% endfor %}
-                    </div>
-                    <!-- /.list-group -->
                 </div>
-                <!-- /.card-body -->
             </div>
             {% endif %}
-
-            <!-- /.card -->
-
         {% endif %}
-
-        <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
-        <script src="https://unpkg.com/filepond/dist/filepond.js"></script>
 
         <style>
             .signature-p{
@@ -167,65 +484,70 @@
         </style>
 
         {% if ticket.submitter_email %}
-        <div class="card mb-3">
-        <div class="card-header">{% trans "Reply to Sender" %}</div>
-        <div class="card-body">
-            <form id="replyForm" method="post" action="?sendmail=1" enctype="multipart/form-data">
-            {% csrf_token %}
-            <div class="form-group">
-                <label for="custom_message">{% trans "Custom Message" %}</label>
-                <textarea name="custom_message" id="custom_message" rows="10" class="form-control"></textarea>
+        <div class="section-card">
+            <div class="card-head">
+                <h3><i class="fas fa-reply"></i> {% trans "Reply to Sender" %}</h3>
             </div>
-
-            <!-- Toggle link -->
-            <a href="#" id="toggleCcBcc" style="font-size: 14px;">{% trans "Add CC/BCC" %}</a>
-
-            <!-- Hidden CC and BCC fields -->
-            <div id="ccBccFields" style="display: none; margin-top: 10px;">
+            <div class="form-body">
+                <form id="replyForm" method="post" action="?sendmail=1" enctype="multipart/form-data">
+                {% csrf_token %}
                 <div class="form-group">
-                    <label for="cc">{% trans "CC (comma separated)" %}</label>
-                    <input type="text" name="cc" id="cc" class="form-control">
+                    <label for="custom_message">{% trans "Custom Message" %}</label>
+                    <textarea name="custom_message" id="custom_message" rows="8" class="form-control"></textarea>
                 </div>
 
-                <div class="form-group">
-                    <label for="bcc">{% trans "BCC (comma separated)" %}</label>
-                    <input type="text" name="bcc" id="bcc" class="form-control">
+                <!-- Toggle link -->
+                <a href="#" id="toggleCcBcc" class="toggle-link"><i class="fas fa-plus"></i> {% trans "Add CC/BCC" %}</a>
+
+                <!-- Hidden CC and BCC fields -->
+                <div id="ccBccFields" style="display: none; margin-top: 12px;">
+                    <div class="form-group">
+                        <label for="cc">{% trans "CC (comma separated)" %}</label>
+                        <input type="text" name="cc" id="cc" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bcc">{% trans "BCC (comma separated)" %}</label>
+                        <input type="text" name="bcc" id="bcc" class="form-control">
+                    </div>
                 </div>
+
+                <!-- Signature Display -->
+                <div class="signature-box signature-p">
+                    <p class="mb-1">Thanking you</p>
+                    <p class="mb-1"><strong>{{ user.get_full_name }}</strong></p>
+                    <p class="mb-1">{{ user.profile.designation|default:"" }}</p>
+                    <p class="mb-1">Phone: {{ user.profile.phone_number|default:"N/A" }}</p>
+
+                    <p class="mt-3 mb-1"><strong>P Mohan &amp; Associates LLP</strong></p>
+                    <p class="mb-3"><strong>Chartered Accountants</strong></p>
+
+                    <p class="mb-1"><strong>Tellicherry Office</strong>:<br>
+                    Office No. CS-1, Jubilee Complex, Thalassery - 670101, Kannur, Kerala, India<br>
+                    Ph(O): +91 4902322832 | 8891022832<br>
+                    <a href="mailto:info@pmallp.in">info@pmallp.in</a></p>
+
+                    <p class="mt-3 mb-1"><strong>Bangalore Office</strong>:<br>
+                    Office No.1098, 2nd Floor, Near Poorna Pragna School, New Tippasandra - 560075, Bangalore, Karnataka, India<br>
+                    Ph(O): +91 8029710457 | 7356837077<br>
+                    <a href="mailto:blrca@pmallp.in">blrca@pmallp.in</a></p>
+                </div>
+
+                <div class="form-group mt-3">
+                    <label for="attachments">{% trans "Attachments" %}</label>
+                    <input type="file" class="filepond" name="attachments" id="attachments" multiple>
+                </div>
+
+                <button type="submit" id="sendBtn" class="btn-apply-green">
+                    <i class="fas fa-paper-plane"></i>&nbsp;<span id="sendBtnText">{% trans "Send Email" %}</span>
+                </button>
+                </form>
             </div>
-
-            <!-- Signature Display -->
-            <div class="mt-4 p-3 border rounded bg-light signature-p">
-                <p class="mb-1">Thanking you</p>
-                <p class="mb-1"><strong>{{ user.get_full_name }}</strong></p>
-                <p class="mb-1">{{ user.profile.designation|default:"" }}</p>
-                <p class="mb-1">Phone: {{ user.profile.phone_number|default:"N/A" }}</p>
-
-                <p class="mt-3 mb-1"><strong>P Mohan & Associates LLP</strong></p>
-                <p class="mb-3"><strong>Chartered Accountants</strong></p>
-                
-                <p class="mb-1"><strong>Tellicherry Office</strong>:<br>
-                Office No. CS-1, Jubilee Complex, Thalassery - 670101, Kannur, Kerala, India<br>
-                Ph(O): +91 4902322832 | 8891022832<br>
-                <a href="mailto:info@pmallp.in">info@pmallp.in</a></p>
-
-                <p class="mt-3 mb-1"><strong>Bangalore Office</strong>:<br>
-                Office No.1098, 2nd Floor, Near Poorna Pragna School, New Tippasandra - 560075, Bangalore, Karnataka, India<br>
-                Ph(O): +91 8029710457 | 7356837077<br>
-                <a href="mailto:blrca@pmallp.in">blrca@pmallp.in</a></p>
-            </div>
-
-            <div class="form-group mt-3">
-                <label for="attachments">{% trans "Attachments" %}</label>
-                <input type="file" class="filepond" name="attachments" id="attachments" multiple>
-            </div>
-            
-            <button type="submit" id="sendBtn" class="btn btn-success mt-2">
-                <span id="sendBtnText">{% trans "Send Email" %}</span>
-            </button>
-            </form>
-        </div>
         </div>
         {% endif %}
+
+        <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
+        <script src="https://unpkg.com/filepond/dist/filepond.js"></script>
 
         <script>
             // FilePond init (you already have)
@@ -241,10 +563,10 @@
                 const ccBccDiv = document.getElementById('ccBccFields');
                 if (ccBccDiv.style.display === 'none') {
                     ccBccDiv.style.display = 'block';
-                    this.textContent = '{% trans "Hide CC/BCC" %}';
+                    this.innerHTML = '<i class="fas fa-minus"></i> {% trans "Hide CC/BCC" %}';
                 } else {
                     ccBccDiv.style.display = 'none';
-                    this.textContent = '{% trans "Add CC/BCC" %}';
+                    this.innerHTML = '<i class="fas fa-plus"></i> {% trans "Add CC/BCC" %}';
                 }
             });
 
@@ -275,9 +597,11 @@
 
         {% if request.user.is_staff and ticket.get_assigned_to != 'Unassigned' or user.is_superuser or is_manager %}
 
-        <div class="card mb-3">
-            <div class="card-header">{% trans "Respond to this ticket" %}</div>
-            <div class="card-body">
+        <div class="section-card">
+            <div class="card-head">
+                <h3><i class="fas fa-pen"></i> {% trans "Respond to this ticket" %}</h3>
+            </div>
+            <div class="form-body">
 
                 <form method="post" action="update/" enctype="multipart/form-data">
                     <fieldset>
@@ -287,46 +611,45 @@
                                 <dt><label for="commentBox">{% trans "Internal Note" %}</label></dt>
                                 <dd><textarea rows="8" cols="70" name="comment" id="commentBox" class="form-control"></textarea></dd>
                             </div>
-                            
+
                             <!-- New Status Section -->
                             <dt><label>{% trans "New Status" %}</label></dt>
                             {% if not ticket.can_be_resolved %}
-                                <dd>{% trans "This ticket cannot be resolved or closed until the tickets it depends on are resolved." %}</dd>
+                                <dd class="text-muted small">{% trans "This ticket cannot be resolved or closed until the tickets it depends on are resolved." %}</dd>
                             {% endif %}
                             <dd>
-                                <div class="form-group">
+                                <div class="form-group status-pills">
                                     {% for status_choice in ticket.get_allowed_status_flow %}
                                         <label for="st_{{ status_choice.1|lower }}" class="{% if ticket.status == status_choice.0 %}active{% endif %} radio-inline">
                                             <input type="radio" name="new_status" value="{{ status_choice.0 }}" id="st_{{ status_choice.1|lower }}"
                                                 {% if not ticket.can_be_resolved %}disabled="disabled"{% endif %}
                                                 {% if ticket.status == status_choice.0 %}checked="checked"{% endif %}>
                                             {{ status_choice.1 }}
-                                            {% if not forloop.last %}&raquo;{% endif %}
                                         </label>
                                     {% endfor %}
                                 </div>
                             </dd>
-                
+
                             <!-- File Upload Section -->
                             {% if helpdesk_settings.HELPDESK_ENABLE_ATTACHMENTS %}
-                                <p id="ShowFileUploadPara">
-                                    <button type="button" class="btn btn-warning btn-sm" id="ShowFileUpload">
-                                        {% trans "Attach File(s) &raquo;" %}
+                                <p id="ShowFileUploadPara" style="margin-top: 14px;">
+                                    <button type="button" class="btn-ghost" id="ShowFileUpload">
+                                        <i class="fas fa-paperclip"></i>&nbsp;{% trans "Attach File(s) &raquo;" %}
                                     </button>
                                 </p>
                                 <div id="FileUpload" style="display: none;">
                                     <dl>
                                         <dt><label for="id_file">{% trans "Attach a File" %}</label></dt>
                                         <dd>
-                                            <div class="add_file_fields_wrap">
-                                                <button class="add_file_field_button btn btn-success btn-xs">
-                                                    {% trans "Add Another File" %}
+                                            <div class="add_file_fields_wrap file-strip">
+                                                <button class="add_file_field_button btn-ghost">
+                                                    <i class="fas fa-plus"></i>&nbsp;{% trans "Add Another File" %}
                                                 </button>
                                                 <div>
-                                                    <label class="btn btn-primary btn-sm btn-file">
-                                                        Browse... <input type="file" name="attachment" id="file0" style="display: none;">
+                                                    <label class="btn-ghost" style="border-style: solid;">
+                                                        <i class="fas fa-folder-open"></i>&nbsp;{% trans "Browse..." %} <input type="file" name="attachment" id="file0" style="display: none;">
                                                     </label>
-                                                    <span>&nbsp;</span><span id="selectedfilename0">{% trans "No files selected." %}</span>
+                                                    <span>&nbsp;</span><span id="selectedfilename0" class="text-muted small">{% trans "No files selected." %}</span>
                                                 </div>
                                             </div>
                                         </dd>
@@ -334,13 +657,15 @@
                                 </div>
                             {% endif %}
                         </dl>
-                
+
                         <!-- Submit Button -->
-                        <button class="btn btn-primary float-right" type="submit">{% trans "Update This Ticket" %}</button>
+                        <div style="text-align: right; margin-top: 16px;">
+                            <button class="btn-apply" type="submit"><i class="fas fa-check"></i>&nbsp;{% trans "Update This Ticket" %}</button>
+                        </div>
                         {% csrf_token %}
                     </fieldset>
                 </form>
-                
+
             </div>
         </div>
         {% endif %}
@@ -349,10 +674,6 @@
 
 
 {% block helpdesk_js %}
-<!-- Include Bootstrap JS and Popper.js at the end of your <body> -->
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
-        
 <script type='text/javascript' language='javascript'>
 $( function() {
         $( "#id_due_date" ).datepicker({dateFormat: 'yy-mm-dd'});
@@ -412,7 +733,7 @@ $( function() {
       $(add_button).click(function(e){ //on add input button click
           x++;
           e.preventDefault();
-          $(wrapper).append("<div><label class='btn btn-primary btn-sm btn-file'>Browse... <input type='file' name='attachment' id='file" + x + "' multiple style='display: none;'/></label><span>&nbsp;</span><span id='selectedfilename" + x + "'>{% trans 'No files selected.' %}</span></div>"); //add input box
+          $(wrapper).append("<div><label class='btn-ghost' style='border-style: solid;'>{% trans 'Browse...' %} <input type='file' name='attachment' id='file" + x + "' multiple style='display: none;'/></label><span>&nbsp;</span><span id='selectedfilename" + x + "'>{% trans 'No files selected.' %}</span></div>"); //add input box
       });
       {% endif %}
   });
@@ -432,13 +753,14 @@ $( function() {
   </script>
 
 <script>
-    document.querySelectorAll('.filter-toggle-btn').forEach(button => {
-        button.addEventListener('click', function() {
-            const filterBox = this.parentElement;
-            filterBox.classList.toggle('active');
+    // Highlight the active status pill when a radio is chosen.
+    document.querySelectorAll('.status-pills .radio-inline input').forEach(function(radio) {
+        radio.addEventListener('change', function() {
+            document.querySelectorAll('.status-pills .radio-inline').forEach(function(label) {
+                label.classList.remove('active');
+            });
+            this.closest('.radio-inline').classList.add('active');
         });
     });
-
-
 </script>
 {% endblock %}

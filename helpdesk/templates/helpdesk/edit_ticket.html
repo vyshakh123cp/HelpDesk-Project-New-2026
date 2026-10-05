@@ -4,46 +4,291 @@
 
 {% block helpdesk_title %}{% trans "Edit Ticket" %}{% endblock %}
 
-{% block helpdesk_breadcrumb %}
-    <li class="breadcrumb-item">
-        <a href="{% url 'helpdesk:list' %}">{% trans "Tickets" %}</a>
-    </li>
-    <li class="breadcrumb-item">
-        <a href="{% url 'helpdesk:list' %}{{ ticket.id }}/">{{ ticket.queue.slug }}-{{ ticket.id }}</a>
-    </li>
-    <li class="breadcrumb-item active">{% trans "Edit Ticket" %}</li>
+{% block helpdesk_head %}
+<style>
+    /* ===== Modern styling scoped to the Edit Ticket page ===== */
+    body#bg-dark {
+        --brand-900: #0f1e46;
+        --brand-700: #1e3a8a;
+        --brand-600: #1d4ed8;
+        --brand-500: #2563eb;
+        --brand-100: #dbeafe;
+        --ink-900: #0f172a;
+        --ink-600: #475569;
+        --ink-400: #94a3b8;
+        --line: #e2e8f0;
+        --bg: #f8fafc;
+    }
+
+    /* ===== Page header ===== */
+    body#bg-dark .page-head { margin: 6px 0 22px; }
+
+    body#bg-dark .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--brand-100);
+        color: var(--brand-700);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+    }
+
+    body#bg-dark .page-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink-900);
+        margin: 0 0 6px;
+    }
+
+    body#bg-dark .page-sub { color: var(--ink-600); font-size: 0.95rem; margin: 0; }
+
+    body#bg-dark .page-sub a { color: var(--brand-500); font-weight: 600; text-decoration: none; }
+    body#bg-dark .page-sub a:hover { color: var(--brand-600); text-decoration: underline; }
+
+    /* ===== Notice banner ===== */
+    body#bg-dark .notice-banner {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-bottom: 18px;
+        color: #92400e;
+        font-size: 0.88rem;
+        line-height: 1.5;
+    }
+
+    body#bg-dark .notice-banner i { margin-top: 2px; color: #d97706; flex-shrink: 0; }
+
+    body#bg-dark .notice-banner strong { color: #78350f; }
+
+    /* ===== Error banner ===== */
+    body#bg-dark .error-banner {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-bottom: 18px;
+        color: #b91c1c;
+        font-size: 0.88rem;
+        line-height: 1.6;
+    }
+
+    body#bg-dark .error-banner strong {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #991b1b;
+        font-weight: 800;
+    }
+
+    /* ===== Form card ===== */
+    body#bg-dark .section-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    body#bg-dark .section-card > .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--line);
+        background: #fafbfd;
+    }
+
+    body#bg-dark .section-card > .card-head h3 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--ink-900);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    body#bg-dark .section-card > .card-head h3 i { color: var(--brand-500); font-size: 0.9rem; }
+
+    body#bg-dark .form-body { padding: 22px; max-width: 860px; }
+
+    /* bootstrap4form markup: .form-group > label.control-label + .form-control */
+    body#bg-dark .form-body .form-group { margin-bottom: 20px; }
+
+    body#bg-dark .form-body label,
+    body#bg-dark .form-body .control-label {
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--ink-400);
+        margin-bottom: 6px;
+    }
+
+    body#bg-dark .form-body .form-control {
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 13px;
+        font-size: 0.9rem;
+        color: var(--ink-900);
+        background: #fff;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark .form-body .form-control:focus {
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    body#bg-dark .form-body select.form-control {
+        height: 42px;
+        padding: 0 12px;
+    }
+
+    body#bg-dark .form-body textarea.form-control { line-height: 1.55; }
+
+    body#bg-dark .form-body .checkbox label { text-transform: none; letter-spacing: 0; font-size: 0.9rem; font-weight: 600; color: var(--ink-900); }
+
+    body#bg-dark .form-body .form-text { font-size: 0.78rem; color: var(--ink-400); margin-top: 6px; }
+
+    /* bootstrap4form error state */
+    body#bg-dark .form-body .has-error .form-control { border-color: #dc2626; }
+
+    body#bg-dark .form-body .has-error .form-text { color: #dc2626; font-weight: 600; }
+
+    /* ===== Footer actions ===== */
+    body#bg-dark .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 16px 22px;
+        border-top: 1px solid var(--line);
+        background: #fafbfd;
+    }
+
+    body#bg-dark .btn-apply {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.88rem;
+        padding: 10px 18px;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        transition: filter 0.15s, transform 0.15s;
+        cursor: pointer;
+    }
+
+    body#bg-dark .btn-apply:hover { filter: brightness(1.06); transform: translateY(-1px); color: #fff; }
+
+    body#bg-dark .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1.5px solid #fecaca;
+        background: #fff;
+        color: #dc2626;
+        font-size: 0.85rem;
+        font-weight: 700;
+        padding: 10px 18px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: background 0.15s, border-color 0.15s;
+    }
+
+    body#bg-dark .btn-cancel:hover {
+        background: #fef2f2;
+        border-color: #dc2626;
+        color: #b91c1c;
+        text-decoration: none;
+    }
+</style>
 {% endblock %}
 
 {% block helpdesk_body %}
-    <div class="col-xs-6">
-        <div class="panel panel-default">
-            <div class="panel-body"><h2>{% trans "Edit a Ticket" %}</h2>
-                <p>
-                    {% trans "Unless otherwise stated, all fields are required." %}
-                    {% trans "Please provide as descriptive a title and description as possible." %}
-                </p>
-                <p>
-                    <strong>{% trans "Note" %}:</strong>
-                    {% blocktrans %}Editing a ticket does <em>not</em> send an e-mail to the ticket owner or submitter. No new details should be entered, this form should only be used to fix incorrect details or clean up the submission.{% endblocktrans %}
-                </p>
-                {% if errors %}<p class="text-danger">{% for error in errors %}{% trans "Error: " %}{{ error }}<br>{% endfor %}</p>{% endif %}
-                <form method='post'>
-                    {% csrf_token %}
-                    <fieldset>
-                        {{ form|bootstrap4form }}
-                        <div class='buttons form-group'>
-                            <input type='submit' class="btn btn-primary btn-sm" value='{% trans "Save Changes" %}'/>
-                            <a href='{{ ticket.get_absolute_url }}'>
-                                <button class="btn btn-danger">{% trans "Cancel Changes" %}</button>
-                            </a>
-                        </div>
-                    </fieldset>
-                </form>
-            </div>
-        </div>
+<div class="page-head">
+    <span class="kicker"><i class="fa fa-pencil-alt"></i> {% trans "Tickets" %}</span>
+    <h2 class="page-title">{% trans "Edit Ticket" %}</h2>
+    <p class="page-sub">
+        {% trans "Editing" %} <a href="{{ ticket.get_absolute_url }}">{{ ticket.queue.slug }}-{{ ticket.id }}</a> - {{ ticket.title }}
+    </p>
+</div>
+
+<div class="notice-banner">
+    <i class="fas fa-info-circle"></i>
+    <span>
+        {% blocktrans %}Editing a ticket does <em>not</em> send an e-mail to the ticket owner or submitter. No new details should be entered, this form should only be used to fix incorrect details or clean up the submission.{% endblocktrans %}
+    </span>
+</div>
+
+{% if errors %}
+<div class="error-banner">
+    <strong><i class="fas fa-exclamation-circle"></i> {% trans "Please fix the following errors" %}</strong>
+    {% for error in errors %}{% trans "Error: " %}{{ error }}<br>{% endfor %}
+</div>
+{% endif %}
+
+<div class="section-card">
+    <div class="card-head">
+        <h3><i class="fas fa-edit"></i> {% trans "Edit a Ticket" %}</h3>
     </div>
+    <div class="form-body">
+        <form method='post'>
+            {% csrf_token %}
+            <fieldset>
+                {{ form|bootstrap4form }}
+            </fieldset>
+        </form>
+    </div>
+    <div class="form-actions">
+        <input type='submit' class="btn-apply" formaction="#" value='{% trans "Save Changes" %}'/>
+        <a href='{{ ticket.get_absolute_url }}' class="btn-cancel">
+            <i class="fas fa-times"></i>&nbsp;{% trans "Cancel Changes" %}
+        </a>
+    </div>
+</div>
 {% endblock %}
 
 {% block helpdesk_js %}
     {{ form.media.js }}
+    <script>
+        // Wire the footer Save button to the form it summarizes.
+        (function () {
+            var saveBtn = document.querySelector('.form-actions input[type="submit"]');
+            var form = document.querySelector('.form-body form');
+            if (saveBtn && form) {
+                saveBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    if (form.requestSubmit) {
+                        form.requestSubmit();
+                    } else {
+                        var s = document.createElement('button');
+                        s.type = 'submit';
+                        s.style.display = 'none';
+                        form.appendChild(s);
+                        s.click();
+                        form.removeChild(s);
+                    }
+                });
+            }
+        })();
+    </script>
 {% endblock %}
