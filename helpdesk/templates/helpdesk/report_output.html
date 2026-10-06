@@ -192,6 +192,11 @@
 
     body#bg-dark .btn-solid:hover { filter: brightness(1.06); transform: translateY(-1px); color: #fff; }
 
+    body#bg-dark .btn-solid.btn-excel {
+        background: linear-gradient(135deg, #15803d, #22c55e);
+        box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
+
     /* ===== Chart ===== */
     body#bg-dark .chart-wrap {
         position: relative;
@@ -214,6 +219,9 @@
         <a class="btn-view" href="{% url 'helpdesk:report_index' %}">
             <i class="fa fa-arrow-left"></i>&nbsp;{% trans "All reports" %}
         </a>
+        <button type="button" class="btn-solid btn-excel btn-download-excel">
+            <i class="fa fa-file-excel"></i>&nbsp;{% trans "Download Excel Report" %}
+        </button>
         <button type="button" class="btn-solid btn-download-pdf">
             <i class="fa fa-file-pdf"></i>&nbsp;{% trans "Download PDF Report" %}
         </button>
@@ -283,6 +291,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.24/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
     {% if charttype == "date" %}
     <script type='text/javascript'>
@@ -366,6 +375,41 @@
             }
 
             document.querySelector('.btn-download-pdf').addEventListener('click', downloadPDF);
+
+            function downloadExcel() {
+                if (typeof XLSX === 'undefined') {
+                    alert("{% trans 'Excel export is unavailable because the SheetJS library could not be loaded. Please check your internet connection.' %}");
+                    return;
+                }
+
+                const tableElement = document.querySelector('.report-table');
+                const ws = XLSX.utils.table_to_sheet(tableElement);
+
+                const range = XLSX.utils.decode_range(ws['!ref']);
+                const colWidths = [];
+
+                for (let R = range.s.r; R <= range.e.r; ++R) {
+                    for (let C = range.s.c; C <= range.e.c; ++C) {
+                        const cell = ws[XLSX.utils.encode_cell({ r: R, c: C })];
+                        if (!cell) continue;
+
+                        // Convert numeric-looking text cells to real numbers
+                        if (cell.t === 's' && cell.v.trim() !== '' && !isNaN(cell.v)) {
+                            cell.t = 'n';
+                            cell.v = Number(cell.v);
+                        }
+
+                        colWidths[C] = Math.max(colWidths[C] || 10, String(cell.w || cell.v).length + 3);
+                    }
+                }
+                ws['!cols'] = colWidths.map(function (w) { return { wch: Math.min(45, w) }; });
+
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Report');
+                XLSX.writeFile(wb, 'ticket_report.xlsx');
+            }
+
+            document.querySelector('.btn-download-excel').addEventListener('click', downloadExcel);
         });
     </script>
 

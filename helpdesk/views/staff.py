@@ -28,7 +28,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
-from django.utils.http import url_has_allowed_host_and_scheme, urlencode
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.html import escape, format_html
 from django.utils.safestring import mark_safe
 from django.utils.timezone import make_aware
@@ -800,7 +800,7 @@ def delete_ticket(request, ticket_id):
 
     if ticket.status in CLOSED_SET:
         # The deleted ticket was closed/resolved: keep the user in the
-        # closed/resolved pool — redirect to the neighbouring ticket that is
+        # closed/resolved pool redirect to the neighbouring ticket that is
         # also closed/resolved (never an open one).
         next_ticket = Ticket.objects.filter(
             id__gt=deleted_id, status__in=CLOSED_SET
@@ -809,7 +809,7 @@ def delete_ticket(request, ticket_id):
             id__lt=deleted_id, status__in=CLOSED_SET
         ).order_by('-id').first()
     else:
-        # The deleted ticket was open/active: stay in the active pool —
+        # The deleted ticket was open/active: stay in the active pool
         # redirect to the neighbouring ticket that is not closed/resolved.
         next_ticket = Ticket.objects.filter(id__gt=deleted_id).exclude(
             status__in=CLOSED_SET
@@ -1417,30 +1417,6 @@ def update_ticket_view(request, ticket_id, public=False):
         new_checklists=new_checklists,
     )
 
-    # Coming from the unassigned list: after the update (typically
-    # assigning the ticket), continue to the next unassigned ticket
-    # instead of bouncing back to the list.
-    if next_url:
-        next_ticket = None
-        if 'unassigned_tickets' in next_url:
-            # Prefer the next ticket of the same queue when the list was
-            # filtered by queue, otherwise continue through all queues.
-            candidates = Ticket.objects.select_related('queue').exclude(
-                status__in=[Ticket.CLOSED_STATUS, Ticket.RESOLVED_STATUS],
-            ).filter(assigned_to__isnull=True)
-            queue_match = re.search(r'[?&]queue=(\d+)', next_url)
-            if queue_match:
-                candidates = candidates.filter(queue_id=queue_match.group(1))
-            next_ticket = (
-                candidates.filter(id__lt=ticket.id)
-                .order_by('-id').first()
-                or candidates.filter(id__gt=ticket.id)
-                .order_by('id').first()
-            )
-        if next_ticket:
-            next_ticket_url = next_ticket.get_absolute_url() + '?' + urlencode({'next': next_url})
-            return HttpResponseRedirect(next_ticket_url)
-
     return return_to_ticket(request.user, helpdesk_settings, ticket, next_url)
 
 
@@ -2016,9 +1992,10 @@ def get_report_queryset_or_redirect(request, report):
         "userstatus",
         "userpriority",
         "userqueue",
+        "useropen",
         "daysuntilticketclosedbymonth"
     ):
-        return None, None, HttpResponseRedirect(reverse("helpdesk:report_index"))
+        return None, None, None, HttpResponseRedirect(reverse("helpdesk:report_index"))
 
     report_queryset = Ticket.objects.all().select_related().filter(
         queue__in=HelpdeskUser(request.user).get_queues()
@@ -2027,7 +2004,7 @@ def get_report_queryset_or_redirect(request, report):
     try:
         saved_query, query_params = load_saved_query(request)
     except QueryLoadError:
-        return None, HttpResponseRedirect(reverse('helpdesk:report_index'))
+        return None, None, None, HttpResponseRedirect(reverse('helpdesk:report_index'))
     return report_queryset, query_params, saved_query, None
 
 
@@ -2079,6 +2056,12 @@ def update_summary_tables(report_queryset, report, summarytable, summarytable2):
         fields = ('assigned_to_id', 'status')
     elif report == 'usermonth':
         fields = ('assigned_to_id', 'created')
+    elif report == 'useropen':
+        # Only currently open (unresolved) tickets count towards
+        # this report.
+        report_queryset = report_queryset.filter(
+            status__in=Ticket.OPEN_STATUSES)
+        fields = ('assigned_to_id',)
     elif report == 'queuepriority':
         fields = ('queue_id', 'priority')
     elif report == 'queuestatus':
@@ -2107,6 +2090,10 @@ def update_summary_tables(report_queryset, report, summarytable, summarytable2):
         elif report == 'usermonth':
             metric1 = assigned_names.get(row[0])
             metric2 = u'%s-%s' % (row[1].year, row[1].month)
+
+        elif report == 'useropen':
+            metric1 = assigned_names.get(row[0])
+            metric2 = _('Open')
 
         elif report == 'queuepriority':
             metric1 = queue_titles.get(row[0], str(row[0]))
@@ -2192,6 +2179,12 @@ def run_report(request, report):
         col1heading = _('User')
         possible_options = periods
         charttype = 'date'
+
+    elif report == 'useropen':
+        title = _('User by Open Tickets')
+        col1heading = _('User')
+        possible_options = [_('Open')]
+        charttype = 'bar'
 
     elif report == 'queuepriority':
         title = _('Queue by Priority')

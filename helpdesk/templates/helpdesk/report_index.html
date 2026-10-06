@@ -680,6 +680,10 @@
                         <span class="rl-icon"><i class="fa fa-list-ul"></i></span>{% trans "by Status" %}
                         <i class="fa fa-arrow-right rl-arrow"></i>
                     </a>
+                    <a class="report-link" href="useropen/{% if saved_query %}?saved_query={{ saved_query }}{% endif %}">
+                        <span class="rl-icon"><i class="fa fa-inbox"></i></span>{% trans "by Open Tickets" %}
+                        <i class="fa fa-arrow-right rl-arrow"></i>
+                    </a>
                     <a class="report-link" href="usermonth/{% if saved_query %}?saved_query={{ saved_query }}{% endif %}">
                         <span class="rl-icon"><i class="fa fa-calendar-alt"></i></span>{% trans "by Month" %}
                         <i class="fa fa-arrow-right rl-arrow"></i>
