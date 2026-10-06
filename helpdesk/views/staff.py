@@ -28,7 +28,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
-from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from django.utils.html import escape, format_html
 from django.utils.safestring import mark_safe
 from django.utils.timezone import make_aware
@@ -1354,6 +1354,17 @@ def update_ticket_view(request, ticket_id, public=False):
     except PermissionDenied:
         return redirect_to_login(request.path, 'helpdesk:login')
 
+    # Safe return target carried from the page the ticket was opened from
+    # (e.g. the unassigned list with its page number and filters).
+    next_url = None
+    if request.method == 'POST':
+        next_url = request.POST.get('next') or None
+    else:
+        next_url = request.GET.get('next') or None
+    if next_url and not url_has_allowed_host_and_scheme(
+            next_url, allowed_hosts=None, require_https=request.is_secure()):
+        next_url = None
+
     comment = request.POST.get('comment', '')
     new_status = int(request.POST.get('new_status', ticket.status))
     title = request.POST.get('title', '')
@@ -1387,7 +1398,7 @@ def update_ticket_view(request, ticket_id, public=False):
         (owner and User.objects.get(id=owner) == ticket.assigned_to),
     ])
     if no_changes:
-        return return_to_ticket(request.user, helpdesk_settings, ticket)
+        return return_to_ticket(request.user, helpdesk_settings, ticket, next_url)
 
     # Update the ticket with other changes
     update_ticket(
@@ -1406,11 +1417,41 @@ def update_ticket_view(request, ticket_id, public=False):
         new_checklists=new_checklists,
     )
 
-    return return_to_ticket(request.user, helpdesk_settings, ticket)
+    # Coming from the unassigned list: after the update (typically
+    # assigning the ticket), continue to the next unassigned ticket
+    # instead of bouncing back to the list.
+    if next_url:
+        next_ticket = None
+        if 'unassigned_tickets' in next_url:
+            # Prefer the next ticket of the same queue when the list was
+            # filtered by queue, otherwise continue through all queues.
+            candidates = Ticket.objects.select_related('queue').exclude(
+                status__in=[Ticket.CLOSED_STATUS, Ticket.RESOLVED_STATUS],
+            ).filter(assigned_to__isnull=True)
+            queue_match = re.search(r'[?&]queue=(\d+)', next_url)
+            if queue_match:
+                candidates = candidates.filter(queue_id=queue_match.group(1))
+            next_ticket = (
+                candidates.filter(id__lt=ticket.id)
+                .order_by('-id').first()
+                or candidates.filter(id__gt=ticket.id)
+                .order_by('id').first()
+            )
+        if next_ticket:
+            next_ticket_url = next_ticket.get_absolute_url() + '?' + urlencode({'next': next_url})
+            return HttpResponseRedirect(next_ticket_url)
+
+    return return_to_ticket(request.user, helpdesk_settings, ticket, next_url)
 
 
-def return_to_ticket(user, helpdesk_settings, ticket):
+def return_to_ticket(user, helpdesk_settings, ticket, next_url=None):
     """Helper function for update_ticket"""
+
+    # Honour an explicitly passed, safe return target (e.g. the unassigned
+    # list page the ticket was opened from) before falling back to the
+    # ticket page itself.
+    if next_url:
+        return HttpResponseRedirect(next_url)
 
     if is_helpdesk_staff(user):
         return HttpResponseRedirect(ticket.get_absolute_url())

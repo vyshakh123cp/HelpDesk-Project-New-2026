@@ -399,8 +399,8 @@
                 <tbody>
                 {% for ticket in unassigned_tickets %}
                     <tr>
-                        <td class="cell-id"><a href="{{ ticket.get_absolute_url }}">#{{ ticket.id }}</a></td>
-                        <td><a href="{{ ticket.get_absolute_url }}">{{ ticket.title }}</a></td>
+                        <td class="cell-id"><a href="{{ ticket.get_absolute_url }}?next={{ request.get_full_path|urlencode }}">#{{ ticket.id }}</a></td>
+                        <td><a href="{{ ticket.get_absolute_url }}?next={{ request.get_full_path|urlencode }}">{{ ticket.title }}</a></td>
                         <td class="cell-submitter" title="{{ ticket.submitter_email }}">{{ ticket.submitter_email }}</td>
                         <td><span class="cell-queue" title="{{ ticket.queue }}">{{ ticket.queue }}</span></td>
                         <td>
@@ -411,7 +411,7 @@
                         <td class="cell-created"><span title="{{ ticket.created|date:'DATETIME_FORMAT' }}">{{ ticket.created|naturaltime }}</span></td>
                         {% if is_manager or user.is_superuser %}
                         <td class="row-actions">
-                            <a href="{{ ticket.get_absolute_url }}" class="btn-view">
+                            <a href="{{ ticket.get_absolute_url }}?next={{ request.get_full_path|urlencode }}" class="btn-view">
                                 <i class="fa fa-eye"></i>&nbsp;{% trans "View" %}
                             </a>
                             <a href="#" class="btn-del"

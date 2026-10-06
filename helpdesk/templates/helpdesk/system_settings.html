@@ -11,16 +11,191 @@
 </li>
 {% endblock %}
 
+{% block helpdesk_head %}
+<style>
+    /* ===== Modern styling scoped to the System Settings page ===== */
+    :root {
+        --brand-900: #0f1e46;
+        --brand-700: #1e3a8a;
+        --brand-600: #1d4ed8;
+        --brand-500: #2563eb;
+        --brand-100: #dbeafe;
+        --ink-900: #0f172a;
+        --ink-600: #475569;
+        --ink-400: #94a3b8;
+        --line: #e2e8f0;
+        --bg: #f8fafc;
+    }
+
+    body#bg-dark #content-wrapper,
+    body#bg-dark .container-fluid {
+        background-color: var(--bg) !important;
+    }
+
+    body#bg-dark .page-head { margin: 6px 0 22px; }
+
+    body#bg-dark .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--brand-100);
+        color: var(--brand-700);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+    }
+
+    body#bg-dark .page-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink-900);
+        margin: 0 0 6px;
+    }
+
+    body#bg-dark .page-sub { color: var(--ink-600); font-size: 0.95rem; margin: 0; max-width: 760px; }
+
+    body#bg-dark .settings-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    body#bg-dark .settings-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: #fff;
+        border: 1.5px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+        padding: 18px;
+        text-decoration: none;
+        transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark .settings-card:hover {
+        border-color: var(--brand-500);
+        background: #f8faff;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.12);
+        text-decoration: none;
+    }
+
+    body#bg-dark .sc-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        color: var(--brand-600);
+        background: var(--brand-100);
+        flex-shrink: 0;
+        transition: background 0.15s, color 0.15s;
+    }
+
+    body#bg-dark .settings-card:hover .sc-icon {
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        color: #fff;
+    }
+
+    body#bg-dark .sc-body { min-width: 0; }
+
+    body#bg-dark .sc-title {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: var(--ink-900);
+        margin-bottom: 3px;
+    }
+
+    body#bg-dark .sc-desc {
+        font-size: 0.8rem;
+        color: var(--ink-600);
+        line-height: 1.45;
+    }
+
+    body#bg-dark .sc-arrow {
+        margin-left: auto;
+        color: var(--ink-400);
+        font-size: 0.85rem;
+        transition: transform 0.15s, color 0.15s;
+    }
+
+    body#bg-dark .settings-card:hover .sc-arrow { color: var(--brand-600); transform: translateX(3px); }
+
+    body#bg-dark .table-state {
+        text-align: center;
+        padding: 46px 20px;
+        color: var(--ink-400);
+        font-size: 0.92rem;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+    }
+
+    body#bg-dark .table-state .state-icon {
+        display: block;
+        font-size: 1.7rem;
+        color: #cbd5e1;
+        margin-bottom: 10px;
+    }
+</style>
+{% endblock %}
+
 {% block helpdesk_body %}
-<h2>{% trans "System Settings" %}</h2>
+<div class="page-head">
+    <span class="kicker"><i class="fa fa-cog"></i>&nbsp;{% trans "System Settings" %}</span>
+    <h2 class="page-title">{% trans "System Settings" %}</h2>
+    <p class="page-sub">{% blocktrans %}The following items can be maintained by you or other superusers:{% endblocktrans %}</p>
+</div>
 
-<p>{% blocktrans %}The following items can be maintained by you or other superusers:{% endblocktrans %}</p>
+<div class="container custom-container" style="max-width: 100%; padding: 0;">
 
-<ul>
-    <li><a href='{% url 'helpdesk:email_ignore' %}'>{% trans "E-Mail Ignore list" %}</a></li>
-
-    {% if user.is_superuser and not is_manager %}
-    <li><a href='{% url "helpdesk:manage_queues" %}'>{% trans "Maintain Queues" %}</a></li>
+    {% if user.is_superuser or is_manager %}
+    <div class="settings-grid">
+        {% if user.is_superuser %}
+        <a class="settings-card" href="{% url 'helpdesk:email_ignore' %}">
+            <span class="sc-icon"><i class="fa fa-ban"></i></span>
+            <span class="sc-body">
+                <span class="sc-title">{% trans "E-Mail Ignore list" %}</span>
+                <span class="sc-desc d-block">{% trans "Emails from these addresses never create tickets." %}</span>
+            </span>
+            <i class="fa fa-arrow-right sc-arrow"></i>
+        </a>
+        <a class="settings-card" href="{% url 'changelist'|user_admin_url %}">
+            <span class="sc-icon"><i class="fa fa-users"></i></span>
+            <span class="sc-body">
+                <span class="sc-title">{% trans "Django Admin" %}</span>
+                <span class="sc-desc d-block">{% trans "Manage user accounts and raw data." %}</span>
+            </span>
+            <i class="fa fa-arrow-right sc-arrow"></i>
+        </a>
+        {% endif %}
+        {% if user.is_superuser and not is_manager %}
+        <a class="settings-card" href="{% url 'helpdesk:manage_queues' %}">
+            <span class="sc-icon"><i class="fa fa-stream"></i></span>
+            <span class="sc-body">
+                <span class="sc-title">{% trans "Maintain Queues" %}</span>
+                <span class="sc-desc d-block">{% trans "Create queues and manage their email and public-access settings." %}</span>
+            </span>
+            <i class="fa fa-arrow-right sc-arrow"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="table-state">
+        <i class="fa fa-lock state-icon"></i>
+        {% trans "There are no system settings available for your account." %}
+    </div>
     {% endif %}
-</ul>
+
+</div>
 {% endblock %}

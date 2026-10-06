@@ -536,6 +536,7 @@
     {% if request.user.is_superuser %}
     <form method="post" action="update/" enctype="multipart/form-data" class="quick-edit">
         {% csrf_token %}
+        {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
         <div id="FurtherEditOptions" class="additional-options qe-field" style="display: contents;">
             <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
             <div class="qe-field">

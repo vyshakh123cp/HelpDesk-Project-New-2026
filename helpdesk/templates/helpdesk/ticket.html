@@ -604,6 +604,7 @@
             <div class="form-body">
 
                 <form method="post" action="update/" enctype="multipart/form-data">
+                    {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
                     <fieldset>
                         <dl>
                             <!-- Comment / Resolution Section -->
