@@ -1,6 +1,7 @@
 {% extends "helpdesk/base.html" %}
 {% load i18n %}
 {% load custom_filters %}
+
 {% block helpdesk_title %}
     {% trans "Add Queue" %}
 {% endblock %}
@@ -15,136 +16,240 @@
     <li class="breadcrumb-item active">{% trans "Add Queue" %}</li>
 {% endblock %}
 
+{% block helpdesk_head %}
+<style>
+    /* ===== Modern styling scoped to the Add Queue page ===== */
+    :root {
+        --brand-900: #0f1e46;
+        --brand-700: #1e3a8a;
+        --brand-600: #1d4ed8;
+        --brand-500: #2563eb;
+        --brand-100: #dbeafe;
+        --ink-900: #0f172a;
+        --ink-600: #475569;
+        --ink-400: #94a3b8;
+        --line: #e2e8f0;
+        --bg: #f8fafc;
+    }
+
+    body#bg-dark #content-wrapper,
+    body#bg-dark .container-fluid {
+        background-color: var(--bg) !important;
+    }
+
+    body#bg-dark .page-head { margin: 6px 0 22px; }
+
+    body#bg-dark .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--brand-100);
+        color: var(--brand-700);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+    }
+
+    body#bg-dark .page-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink-900);
+        margin: 0 0 6px;
+    }
+
+    body#bg-dark .page-sub { color: var(--ink-600); font-size: 0.95rem; margin: 0; max-width: 760px; }
+
+    body#bg-dark .section-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+        overflow: hidden;
+        margin-bottom: 20px;
+        max-width: 720px;
+    }
+
+    body#bg-dark .section-head {
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--line);
+        background: #fafbfd;
+    }
+
+    body#bg-dark .section-head h3 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--ink-900);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    body#bg-dark .section-head h3 i { color: var(--brand-500); font-size: 0.9rem; }
+
+    body#bg-dark .section-body { padding: 20px 18px; }
+
+    body#bg-dark .form-group-modern { margin-bottom: 18px; }
+
+    body#bg-dark .form-label-modern {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ink-600);
+        margin-bottom: 7px;
+    }
+
+    body#bg-dark .form-control-modern {
+        width: 100%;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.92rem;
+        color: var(--ink-900);
+        background: #fff;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark .form-control-modern:focus {
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    body#bg-dark .form-help {
+        display: block;
+        font-size: 0.78rem;
+        color: var(--ink-400);
+        margin-top: 5px;
+    }
+
+    body#bg-dark .field-error { color: #dc2626; font-size: 0.82rem; margin-top: 5px; }
+
+    body#bg-dark .btn-solid {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.88rem;
+        padding: 10px 18px;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        transition: filter 0.15s, transform 0.15s;
+        cursor: pointer;
+    }
+
+    body#bg-dark .btn-solid:hover { filter: brightness(1.06); transform: translateY(-1px); color: #fff; }
+
+    body#bg-dark .btn-view {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1.5px solid var(--line);
+        background: #fff;
+        color: var(--ink-600);
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 8px 14px;
+        border-radius: 9px;
+        text-decoration: none;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    body#bg-dark .btn-view:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-600);
+        background: #f8faff;
+        text-decoration: none;
+    }
+
+    body#bg-dark .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 22px;
+    }
+</style>
+{% endblock %}
+
 {% block helpdesk_body %}
-<h2>{% trans "Add Queue" %}</h2>
+<div class="page-head">
+    <span class="kicker"><i class="fa fa-stream"></i>&nbsp;{% trans "System Settings" %}</span>
+    <h2 class="page-title">{% trans "Add Queue" %}</h2>
+    <p class="page-sub">{% trans "Create a queue to group tickets, then optionally connect it to an email address for automatic ticket creation." %}</p>
+</div>
 
-<form method="post" class="form-group">
-    {% csrf_token %}
-    
-    <!-- Text Input Fields -->
-    <div class="mb-3">
-        {{ form.title.label_tag }}  <!-- Label -->
-        {{ form.title|add_class:"form-control" }} <!-- Text input field -->
-    </div>
-    <div class="mb-3">
-        {{ form.slug.label_tag }}  <!-- Label -->
-        {{ form.slug|add_class:"form-control" }} <!-- Text input field -->
-        {% if form.slug.help_text %}
-            <small class="form-text text-muted">{{ form.slug.help_text }}</small>
-        {% endif %}
-    </div>
-    <div class="mb-3">
-        {{ form.email_address.label_tag }}
-        {{ form.email_address|add_class:"form-control" }}
-        {% if form.email_address.help_text %}
-            <small class="form-text text-muted">{{ form.email_address.help_text }}</small>
-        {% endif %}
-    </div>
+<div class="container custom-container" style="max-width: 100%; padding: 0;">
 
-    <!-- Checkbox Inputs (no form-control class) -->
-    <div class="form-check mb-3">
-        {{ form.allow_public_submission }} <!-- Checkbox field (without form-control) -->
-        {{ form.allow_public_submission.label_tag }}
-        {% if form.allow_public_submission.help_text %}
-            <small class="form-text text-muted">{{ form.allow_public_submission.help_text }}</small>
-        {% endif %}
-    </div>
-    <div class="form-check mb-3">
-        {{ form.allow_email_submission }} <!-- Checkbox field -->
-        {{ form.allow_email_submission.label_tag }}
-        {% if form.allow_email_submission.help_text %}
-            <small class="form-text text-muted">{{ form.allow_email_submission.help_text }}</small>
-        {% endif %}
+    <div class="section-card">
+        <div class="section-head">
+            <h3><i class="fa fa-plus-circle"></i> {% trans "New queue" %}</h3>
+        </div>
+        <div class="section-body">
+            <form method="post" action="./">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group-modern" data-field="{{ field.name }}">
+                    <label class="form-label-modern" for="id_{{ field.name }}">{{ field.label }}</label>
+                    {{ field|add_class:"form-control-modern" }}
+                    {% if field.help_text %}<span class="form-help">{{ field.help_text|safe }}</span>{% endif %}
+                    {% if field.errors %}
+                        {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <div class="form-actions">
+                    <button class="btn-solid" type="submit">
+                        <i class="fa fa-save"></i>&nbsp;{% trans "Save Changes" %}
+                    </button>
+                    <a href="{% url 'helpdesk:manage_queues' %}" class="btn-view">
+                        <i class="fa fa-arrow-left"></i>&nbsp;{% trans "Back to queues" %}
+                    </a>
+                </div>
+            </form>
+        </div>
     </div>
 
-    <!-- Text Input Fields -->
-    <div class="mb-3">
-        {{ form.new_ticket_cc.label_tag }}
-        {{ form.new_ticket_cc|add_class:"form-control" }}
-        {% if form.new_ticket_cc.help_text %}
-            <small class="form-text text-muted">{{ form.new_ticket_cc.help_text }}</small>
-        {% endif %}
-    </div>
-    <div class="mb-3">
-        {{ form.updated_ticket_cc.label_tag }}
-        {{ form.updated_ticket_cc|add_class:"form-control" }}
-        {% if form.updated_ticket_cc.help_text %}
-            <small class="form-text text-muted">{{ form.updated_ticket_cc.help_text }}</small>
-        {% endif %}
-    </div>
+</div>
 
-    <!-- Checkbox Input -->
-    <div class="form-check mb-3">
-        {{ form.enable_notifications_on_email_events }} <!-- Checkbox field -->
-        {{ form.enable_notifications_on_email_events.label_tag }}
-        {% if form.enable_notifications_on_email_events.help_text %}
-            <small class="form-text text-muted">{{ form.enable_notifications_on_email_events.help_text }}</small>
-        {% endif %}
-    </div>
-
-    <!-- Select Dropdown -->
-    <div class="mb-3">
-        {{ form.email_box_type.label_tag }}
-        {{ form.email_box_type|add_class:"form-select" }}
-        {% if form.email_box_type.help_text %}
-            <small class="form-text text-muted">{{ form.email_box_type.help_text }}</small>
-        {% endif %}
-    </div>
-
-    <!-- Text Input Fields -->
-    <div class="mb-3">
-        {{ form.email_box_host.label_tag }}
-        {{ form.email_box_host|add_class:"form-control" }}
-        {% if form.email_box_host.help_text %}
-            <small class="form-text text-muted">{{ form.email_box_host.help_text }}</small>
-        {% endif %}
-    </div>
-    <div class="mb-3">
-        {{ form.email_box_port.label_tag }}
-        {{ form.email_box_port|add_class:"form-control" }}
-        {% if form.email_box_port.help_text %}
-            <small class="form-text text-muted">{{ form.email_box_port.help_text }}</small>
-        {% endif %}
-    </div>
-
-    <!-- Checkbox Input -->
-    <div class="form-check mb-3">
-        {{ form.email_box_ssl }} <!-- Checkbox field -->
-        {{ form.email_box_ssl.label_tag }}
-        {% if form.email_box_ssl.help_text %}
-            <small class="form-text text-muted">{{ form.email_box_ssl.help_text }}</small>
-        {% endif %}
-    </div>
-
-    <!-- Text Input Fields -->
-    <div class="mb-3">
-        {{ form.email_box_user.label_tag }}
-        {{ form.email_box_user|add_class:"form-control" }}
-        {% if form.email_box_user.help_text %}
-            <small class="form-text text-muted">{{ form.email_box_user.help_text }}</small>
-        {% endif %}
-    </div>
-    <div class="mb-3">
-        {{ form.email_box_pass.label_tag }}
-        {{ form.email_box_pass|add_class:"form-control" }}
-        {% if form.email_box_pass.help_text %}
-            <small class="form-text text-muted">{{ form.email_box_pass.help_text }}</small>
-        {% endif %}
-    </div>
-    <div class="mb-3">
-        {{ form.email_box_interval.label_tag }}
-        {{ form.email_box_interval|add_class:"form-control" }}
-        {% if form.email_box_interval.help_text %}
-            <small class="form-text text-muted">{{ form.email_box_interval.help_text }}</small>
-        {% endif %}
-    </div>
-    <!-- <div class="mb-3">
-        {{ form.default_owner.label_tag }}
-        {{ form.default_owner|add_class:"form-control" }}
-    </div> -->
-
-    <!-- Submit Button -->
-    <button type="submit" class="btn btn-primary">{% trans "Save Changes" %}</button>
-</form>
-
+<script>
+    // Checkboxes keep the box style: convert their group into an inline
+    // check row instead of the stacked label/control layout.
+    document.addEventListener('DOMContentLoaded', function () {
+        var CHECKBOX_FIELDS = ['allow_public_submission', 'allow_email_submission',
+            'enable_notifications_on_email_events', 'email_box_ssl'];
+        document.querySelectorAll('.form-group-modern[data-field]').forEach(function (row) {
+            var name = row.getAttribute('data-field');
+            if (CHECKBOX_FIELDS.indexOf(name) === -1) return;
+            var box = row.querySelector('input[type="checkbox"]');
+            var label = row.querySelector('.form-label-modern');
+            if (!box) return;
+            box.classList.remove('form-control-modern');
+            box.style.width = '17px';
+            box.style.height = '17px';
+            box.style.accentColor = '#2563eb';
+            box.style.margin = '0';
+            var wrap = document.createElement('label');
+            wrap.className = 'form-check-modern';
+            wrap.style.cssText = 'display:inline-flex;align-items:center;gap:9px;font-size:0.92rem;color:#0f172a;cursor:pointer;';
+            row.insertBefore(wrap, label);
+            wrap.appendChild(box);
+            wrap.appendChild(document.createTextNode(label ? label.textContent : name));
+            label.style.display = 'none';
+        });
+        // Password field keeps the modern frame too.
+        document.querySelectorAll('.section-body input[type="password"]').forEach(function (el) {
+            el.classList.add('form-control-modern');
+        });
+    });
+</script>
 {% endblock %}

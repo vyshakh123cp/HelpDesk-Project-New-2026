@@ -15,7 +15,13 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.handlers.wsgi import WSGIRequest
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.core.validators import validate_email
-from django.db.models import Q, Case, When
+from django.db.models import (
+    Case,
+    Count,
+    Q,
+    Sum,
+    When,
+)
 from django.forms import HiddenInput, inlineformset_factory, TextInput
 from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
@@ -773,6 +779,7 @@ def search_tickets(request):
     context = {
         'open_tickets': open_tickets,
         'closed_tickets': closed_tickets,
+        'total_matches': (len(open_tickets) + len(closed_tickets)) if query else 0,
         'search_query': query,
         'is_manager': request.user.groups.filter(name='Manager').exists(),
         'user': request.user,
@@ -1887,8 +1894,14 @@ def report_index(request):
     number_tickets = Ticket.objects.all().count()
     saved_query = request.GET.get('saved_query', None)
 
-    closed_ticket_count = Ticket.objects.filter(status=Ticket.CLOSED_STATUS).count()
-    open_ticket_count = Ticket.objects.exclude(status=Ticket.CLOSED_STATUS).count()
+    # A single grouped query returns the global status counts,
+    # instead of one COUNT() per status.
+    status_counts = {
+        row['status']: row['n']
+        for row in Ticket.objects.values('status').annotate(n=Count('id'))
+    }
+    closed_ticket_count = status_counts.get(Ticket.CLOSED_STATUS, 0)
+    open_ticket_count = number_tickets - closed_ticket_count
     # unassigned_ticket_count = Ticket.objects.filter(assigned_to__isnull=True).count()
 
     active_tickets = Ticket.objects.select_related('queue').exclude(
@@ -1908,15 +1921,33 @@ def report_index(request):
     # Queue 2     4    12
     Queues = user_queues if user_queues else Queue.objects.all()
 
+    # Compute the queue grid with two grouped queries rather than
+    # looping over queues: queue.ticket_set.count() per status, plus
+    # the Queue.time_spent property which sums the time_spent of
+    # every ticket's followups (one query per ticket).
+    queue_rows = {
+        row['queue_id']: row
+        for row in Ticket.objects.values('queue_id').annotate(
+            open=Count('id', filter=Q(status__in=[Ticket.OPEN_STATUS, Ticket.REOPENED_STATUS])),
+            resolved=Count('id', filter=Q(status=Ticket.RESOLVED_STATUS)),
+            closed=Count('id', filter=Q(status=Ticket.CLOSED_STATUS)),
+        )
+    }
+    time_spent_by_queue = {
+        row['ticket__queue_id']: row['total_time']
+        for row in FollowUp.objects.values('ticket__queue_id').annotate(total_time=Sum('time_spent'))
+    }
+
     dash_tickets = []
     for queue in Queues:
+        row = queue_rows.get(queue.id, {})
         dash_ticket = {
             'queue': queue.id,
             'name': queue.title,
-            'open': queue.ticket_set.filter(status__in=[1, 2]).count(),
-            'resolved': queue.ticket_set.filter(status=3).count(),
-            'closed': queue.ticket_set.filter(status=4).count(),
-            'time_spent': format_time_spent(queue.time_spent),
+            'open': row.get('open', 0),
+            'resolved': row.get('resolved', 0),
+            'closed': row.get('closed', 0),
+            'time_spent': format_time_spent(time_spent_by_queue.get(queue.id)),
             'dedicated_time': format_time_spent(queue.dedicated_time)
         }
         dash_tickets.append(dash_ticket)
@@ -1975,44 +2006,83 @@ def get_report_table_and_totals(header1, summarytable, possible_options):
 
 
 def update_summary_tables(report_queryset, report, summarytable, summarytable2):
+    """Build the report grids from compact field tuples instead of full
+    Ticket instances: one query fetches only the columns the report needs,
+    and display strings (queue titles, user names, status/priority labels)
+    come from in-memory maps rather than per-row model property or
+    database access.
+    """
+    status_display = {status: str(label) for status, label in Ticket.STATUS_CHOICES}
+    priority_display = {
+        priority: str(label).title() for priority, label in Ticket.PRIORITY_CHOICES
+    }
+    queue_titles = dict(Queue.objects.values_list('id', 'title'))
+
+    assigned_names = {}
+    if report.startswith('user'):
+        # Same logic as Ticket.get_assigned_to: full name if set,
+        # otherwise the username; 'Unassigned' when nobody is assigned.
+        assigned_names = {
+            user_id: (("%s %s" % (first_name, last_name)).strip() or username)
+            for user_id, first_name, last_name, username
+            in get_user_model().objects.values_list(
+                'id', 'first_name', 'last_name', 'username')
+        }
+        assigned_names[None] = _('Unassigned')
+
+    if report == 'userpriority':
+        fields = ('assigned_to_id', 'priority')
+    elif report == 'userqueue':
+        fields = ('assigned_to_id', 'queue_id')
+    elif report == 'userstatus':
+        fields = ('assigned_to_id', 'status')
+    elif report == 'usermonth':
+        fields = ('assigned_to_id', 'created')
+    elif report == 'queuepriority':
+        fields = ('queue_id', 'priority')
+    elif report == 'queuestatus':
+        fields = ('queue_id', 'status')
+    elif report == 'queuemonth':
+        fields = ('queue_id', 'created')
+    elif report == 'daysuntilticketclosedbymonth':
+        fields = ('queue_id', 'created', 'modified')
+    else:
+        raise ValueError(f'report "{report}" is unrecognized.')
+
     metric3 = False
-    for ticket in report_queryset:
+    for row in report_queryset.values_list(*fields):
         if report == 'userpriority':
-            metric1 = u'%s' % ticket.get_assigned_to
-            metric2 = u'%s' % ticket.get_priority_display()
+            metric1 = assigned_names.get(row[0])
+            metric2 = priority_display.get(row[1], str(row[1]))
 
         elif report == 'userqueue':
-            metric1 = u'%s' % ticket.get_assigned_to
-            metric2 = u'%s' % ticket.queue.title
+            metric1 = assigned_names.get(row[0])
+            metric2 = queue_titles.get(row[1], str(row[1]))
 
         elif report == 'userstatus':
-            metric1 = u'%s' % ticket.get_assigned_to
-            metric2 = u'%s' % ticket.get_status_display()
+            metric1 = assigned_names.get(row[0])
+            metric2 = status_display.get(row[1], str(row[1]))
 
         elif report == 'usermonth':
-            metric1 = u'%s' % ticket.get_assigned_to
-            metric2 = u'%s-%s' % (ticket.created.year, ticket.created.month)
+            metric1 = assigned_names.get(row[0])
+            metric2 = u'%s-%s' % (row[1].year, row[1].month)
 
         elif report == 'queuepriority':
-            metric1 = u'%s' % ticket.queue.title
-            metric2 = u'%s' % ticket.get_priority_display()
+            metric1 = queue_titles.get(row[0], str(row[0]))
+            metric2 = priority_display.get(row[1], str(row[1]))
 
         elif report == 'queuestatus':
-            metric1 = u'%s' % ticket.queue.title
-            metric2 = u'%s' % ticket.get_status_display()
+            metric1 = queue_titles.get(row[0], str(row[0]))
+            metric2 = status_display.get(row[1], str(row[1]))
 
         elif report == 'queuemonth':
-            metric1 = u'%s' % ticket.queue.title
-            metric2 = u'%s-%s' % (ticket.created.year, ticket.created.month)
+            metric1 = queue_titles.get(row[0], str(row[0]))
+            metric2 = u'%s-%s' % (row[1].year, row[1].month)
 
         elif report == 'daysuntilticketclosedbymonth':
-            metric1 = u'%s' % ticket.queue.title
-            metric2 = u'%s-%s' % (ticket.created.year, ticket.created.month)
-            metric3 = ticket.modified - ticket.created
-            metric3 = metric3.days
-
-        else:
-            raise ValueError(f'report "{report}" is unrecognized.')
+            metric1 = queue_titles.get(row[0], str(row[0]))
+            metric2 = u'%s-%s' % (row[1].year, row[1].month)
+            metric3 = (row[2] - row[1]).days
 
         summarytable[metric1, metric2] += 1
         if metric3:
@@ -2219,7 +2289,9 @@ def email_ignore_add(request):
             form.save()
             return HttpResponseRedirect(reverse('helpdesk:email_ignore'))
     else:
-        form = EmailIgnoreForm(request.GET)
+        # Unbound form: binding empty GET data made the fresh page show
+        # 'This field is required.' errors before anything was submitted.
+        form = EmailIgnoreForm()
 
     context = {
         'form': form,
@@ -2401,22 +2473,18 @@ def attachment_del(request, ticket_id, attachment_id):
 
 
 def calc_average_nbr_days_until_ticket_resolved(Tickets):
-    nbr_closed_tickets = len(Tickets)
+    # Fetch only the two date columns instead of full ticket instances
+    # (this queryset can span tens of thousands of tickets), preserving
+    # the historical per-ticket truncated-day calculation.
+    nbr_closed_tickets = 0
     days_per_ticket = 0
-    days_each_ticket = list()
-
-    for ticket in Tickets:
-        time_ticket_open = ticket.modified - ticket.created
-        days_this_ticket = time_ticket_open.days
-        days_per_ticket += days_this_ticket
-        days_each_ticket.append(days_this_ticket)
+    for modified, created in Tickets.values_list('modified', 'created'):
+        days_per_ticket += (modified - created).days
+        nbr_closed_tickets += 1
 
     if nbr_closed_tickets > 0:
-        mean_per_ticket = days_per_ticket / nbr_closed_tickets
-    else:
-        mean_per_ticket = 0
-
-    return mean_per_ticket
+        return days_per_ticket / nbr_closed_tickets
+    return 0
 
 
 def calc_basic_ticket_stats(Tickets):
@@ -2424,35 +2492,34 @@ def calc_basic_ticket_stats(Tickets):
     all_open_tickets = Tickets.exclude(status=Ticket.CLOSED_STATUS)
     today = datetime.today()
 
-    date_30 = date_rel_to_today(today, 30)
-    date_60 = date_rel_to_today(today, 60)
-    date_30_str = date_30.strftime(CUSTOMFIELD_DATE_FORMAT)
-    date_60_str = date_60.strftime(CUSTOMFIELD_DATE_FORMAT)
+    # Timezone-aware datetimes: comparing against naive dates raised
+    # RuntimeWarnings and shifted the 60-day window depending on the
+    # server's local timezone.
+    date_30 = make_aware(date_rel_to_today(today, 30))
+    date_60 = make_aware(date_rel_to_today(today, 60))
 
     # > 0 & <= 30
-    ota_le_30 = all_open_tickets.filter(created__gte=date_30_str)
-    N_ota_le_30 = len(ota_le_30)
+    N_ota_le_30 = all_open_tickets.filter(created__gte=date_30).count()
 
     # >= 30 & <= 60
-    ota_le_60_ge_30 = all_open_tickets.filter(
-        created__gte=date_60_str, created__lte=date_30_str)
-    N_ota_le_60_ge_30 = len(ota_le_60_ge_30)
+    N_ota_le_60_ge_30 = all_open_tickets.filter(
+        created__gte=date_60, created__lte=date_30).count()
 
     # >= 60
-    ota_ge_60 = all_open_tickets.filter(created__lte=date_60_str)
-    N_ota_ge_60 = len(ota_ge_60)
+    N_ota_ge_60 = all_open_tickets.filter(created__lte=date_60).count()
 
     # (O)pen (T)icket (S)tats
     ots = list()
     # label, number entries, color, sort_string
     ots.append(['Tickets < 30 days', N_ota_le_30, 'success',
-                sort_string(date_30_str, ''), ])
+                sort_string(date_30.strftime(CUSTOMFIELD_DATE_FORMAT), ''), ])
     ots.append(['Tickets 30 - 60 days', N_ota_le_60_ge_30,
                 'success' if N_ota_le_60_ge_30 == 0 else 'warning',
-                sort_string(date_60_str, date_30_str), ])
+                sort_string(date_60.strftime(CUSTOMFIELD_DATE_FORMAT),
+                            date_30.strftime(CUSTOMFIELD_DATE_FORMAT)), ])
     ots.append(['Tickets > 60 days', N_ota_ge_60,
                 'success' if N_ota_ge_60 == 0 else 'danger',
-                sort_string('', date_60_str), ])
+                sort_string('', date_60.strftime(CUSTOMFIELD_DATE_FORMAT)), ])
 
     # all closed tickets - independent of user.
     all_closed_tickets = Tickets.filter(status=Ticket.CLOSED_STATUS)
@@ -2460,7 +2527,7 @@ def calc_basic_ticket_stats(Tickets):
         calc_average_nbr_days_until_ticket_resolved(all_closed_tickets)
     # all closed tickets that were opened in the last 60 days.
     all_closed_last_60_days = all_closed_tickets.filter(
-        created__gte=date_60_str)
+        created__gte=date_60)
     average_nbr_days_until_ticket_closed_last_60_days = \
         calc_average_nbr_days_until_ticket_resolved(all_closed_last_60_days)
 

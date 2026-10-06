@@ -1,45 +1,592 @@
 {% extends "helpdesk/base.html" %}
 
-{% load i18n %}
+{% load i18n humanize %}
 
 {% block helpdesk_title %}
     {% trans "Search Results" %}
 {% endblock %}
 
+{% block helpdesk_head %}
+<style>
+    :root {
+        --brand-900: #0f1e46;
+        --brand-700: #1e3a8a;
+        --brand-600: #1d4ed8;
+        --brand-500: #2563eb;
+        --brand-100: #dbeafe;
+        --ink-900: #0f172a;
+        --ink-600: #475569;
+        --ink-400: #94a3b8;
+        --line: #e2e8f0;
+        --bg: #f8fafc;
+    }
+
+    body#bg-dark #content-wrapper,
+    body#bg-dark .container-fluid {
+        background-color: var(--bg) !important;
+    }
+
+    /* ===== Page header ===== */
+    body#bg-dark .page-head { margin: 6px 0 22px; }
+
+    body#bg-dark .page-head-flex {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    body#bg-dark .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--brand-100);
+        color: var(--brand-700);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+    }
+
+    body#bg-dark .page-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink-900);
+        margin: 0 0 6px;
+    }
+
+    body#bg-dark .page-sub { color: var(--ink-600); font-size: 0.95rem; margin: 0; }
+
+    body#bg-dark .page-sub .search-term {
+        color: var(--ink-900);
+        font-weight: 700;
+        background: #eef2ff;
+        border: 1px solid #dbe4ff;
+        border-radius: 6px;
+        padding: 1px 7px;
+    }
+
+    body#bg-dark .search-form { display: flex; gap: 8px; align-items: center; }
+
+    body#bg-dark .search-wrap { position: relative; min-width: 300px; }
+
+    body#bg-dark .search-wrap .search-icon {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ink-400);
+        font-size: 0.85rem;
+        pointer-events: none;
+    }
+
+    body#bg-dark .search-input {
+        width: 100%;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 14px 10px 36px;
+        font-size: 0.9rem;
+        color: var(--ink-900);
+        background: #fff;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark .search-input::placeholder { color: var(--ink-400); }
+
+    body#bg-dark .search-input:focus {
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    body#bg-dark .btn-apply {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.88rem;
+        padding: 10px 18px;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        transition: filter 0.15s, transform 0.15s;
+        cursor: pointer;
+    }
+
+    body#bg-dark .btn-apply:hover { filter: brightness(1.06); transform: translateY(-1px); color: #fff; }
+
+    body#bg-dark .result-chips {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    body#bg-dark .result-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--ink-600);
+        box-shadow: 0 2px 8px rgba(15, 30, 70, 0.05);
+    }
+
+    body#bg-dark .result-chip i { font-size: 0.78rem; }
+
+    body#bg-dark .result-chip .chip-num {
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-900);
+    }
+
+    body#bg-dark .result-chip.rc-open i   { color: var(--brand-500); }
+    body#bg-dark .result-chip.rc-closed i { color: #16a34a; }
+    body#bg-dark .result-chip.rc-both i   { color: var(--brand-600); }
+
+    /* ===== Table cards ===== */
+    body#bg-dark .table-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    body#bg-dark .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--line);
+        background: #fafbfd;
+    }
+
+    body#bg-dark .card-head h3 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--ink-900);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    body#bg-dark .card-head h3 i { color: var(--brand-500); font-size: 0.9rem; }
+
+    body#bg-dark .card-head h3 i.icon-green { color: #16a34a; }
+
+    body#bg-dark .card-head .head-sub {
+        margin: 3px 0 0;
+        font-size: 0.8rem;
+        color: var(--ink-600);
+    }
+
+    body#bg-dark .table { margin: 0; }
+
+    body#bg-dark thead th {
+        background: #f8fafc;
+        color: var(--ink-600);
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+    }
+
+    body#bg-dark tbody td {
+        padding: 13px 18px;
+        border-bottom: 1px solid #eef2f7;
+        color: var(--ink-900);
+        font-size: 0.92rem;
+        vertical-align: middle;
+    }
+
+    body#bg-dark tbody tr:last-child td { border-bottom: none; }
+    body#bg-dark tbody tr { transition: background-color 0.15s ease; }
+    body#bg-dark tbody tr:hover td { background: #f6f9ff; }
+
+    body#bg-dark tbody td a {
+        text-decoration: none;
+        color: var(--brand-500);
+        font-weight: 600;
+    }
+
+    body#bg-dark tbody td a:hover {
+        color: var(--brand-600);
+        text-decoration: underline;
+    }
+
+    body#bg-dark .cell-id {
+        font-weight: 700;
+        color: var(--ink-600);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    body#bg-dark .cell-id a { color: var(--ink-600); }
+    body#bg-dark .cell-id a:hover { color: var(--brand-600); }
+
+    body#bg-dark .cell-submitter {
+        color: var(--ink-600);
+        max-width: 220px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    body#bg-dark .cell-created { color: var(--ink-600); white-space: nowrap; }
+
+    /* ===== Chips & badges ===== */
+    body#bg-dark .queue-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #f1f5f9;
+        border: 1px solid var(--line);
+        color: var(--ink-600);
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    body#bg-dark .queue-chip i { color: var(--brand-500); font-size: 0.72rem; }
+
+    body#bg-dark .status-badge {
+        display: inline-block;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.73rem;
+        padding: 5px 11px;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+
+    body#bg-dark .status-badge.st-open     { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    body#bg-dark .status-badge.st-reopened { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    body#bg-dark .status-badge.st-resolved { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    body#bg-dark .status-badge.st-closed   { background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; }
+
+    body#bg-dark .priority-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: 700;
+        font-size: 0.78rem;
+        white-space: nowrap;
+        color: var(--ink-600);
+    }
+
+    body#bg-dark .priority-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
+    }
+
+    body#bg-dark .prio-1 .priority-dot { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15); }
+    body#bg-dark .prio-2 .priority-dot { background: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15); }
+    body#bg-dark .prio-3 .priority-dot { background: #eab308; box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.15); }
+    body#bg-dark .prio-4 .priority-dot { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15); }
+    body#bg-dark .prio-5 .priority-dot { background: #94a3b8; box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.2); }
+
+    body#bg-dark .assign-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--ink-900);
+        white-space: nowrap;
+    }
+
+    body#bg-dark .assign-avatar {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        color: #fff;
+        font-size: 0.68rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    body#bg-dark .assign-unassigned { color: var(--ink-400); font-style: italic; font-weight: 600; }
+
+    /* ===== Empty state ===== */
+    body#bg-dark .table-state {
+        text-align: center;
+        padding: 46px 20px;
+        color: var(--ink-400);
+        font-size: 0.92rem;
+    }
+
+    body#bg-dark .table-state .state-icon {
+        display: block;
+        font-size: 1.7rem;
+        color: #cbd5e1;
+        margin-bottom: 10px;
+    }
+
+    /* ===== Card footer ===== */
+    body#bg-dark .card-footer-modern {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 14px 18px;
+        border-top: 1px solid var(--line);
+        background: #fafbfd;
+        color: var(--ink-600);
+        font-size: 0.85rem;
+    }
+
+    body#bg-dark .footer-count strong { color: var(--ink-900); }
+
+    /* ===== Pagination ===== */
+    body#bg-dark .pagination-modern { margin: 0; }
+
+    body#bg-dark .pagination-modern .page-link {
+        border: 1.5px solid var(--line);
+        color: var(--ink-600);
+        font-weight: 600;
+        font-size: 0.86rem;
+        margin: 0 3px;
+        border-radius: 9px !important;
+        padding: 6px 12px;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    body#bg-dark .pagination-modern .page-link:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-600);
+        background: #f8faff;
+    }
+
+    body#bg-dark .pagination-modern .page-item.active .page-link {
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    body#bg-dark .pagination-modern .page-item.disabled .page-link {
+        color: #cbd5e1;
+        border-color: var(--line);
+        background: #fff;
+    }
+
+    body#bg-dark .pagination-wrap { padding: 16px 18px; display: flex; justify-content: center; align-items: center; gap: 14px; }
+</style>
+{% endblock %}
+
 {% block helpdesk_body %}
-<div class="fluid-container">
-    <h2>{% trans "Search Results" %}</h2>
+<div class="page-head page-head-flex">
+    <div>
+        <span class="kicker"><i class="fa fa-search"></i>&nbsp;{% trans "Search" %}</span>
+        <h2 class="page-title">{% trans "Search Results" %}</h2>
+        <p class="page-sub">
+            {% if search_query %}
+                {% trans "Showing results for" %} <span class="search-term">&ldquo;{{ search_query }}&rdquo;</span>
+            {% else %}
+                {% trans "Find tickets by title, description or submitter email." %}
+            {% endif %}
+        </p>
+    </div>
+    <form method="GET" action="{% url 'helpdesk:search_tickets' %}" class="search-form">
+        <div class="search-wrap">
+            <i class="fa fa-search search-icon"></i>
+            <input type="text" class="search-input" name="q" placeholder="{% trans 'Search tickets...' %}" value="{{ search_query|default:'' }}">
+        </div>
+        <button class="btn-apply" type="submit"><i class="fa fa-search"></i>&nbsp;{% trans "Search" %}</button>
+    </form>
+</div>
+
+<div class="container custom-container" style="max-width: 100%; padding: 0;">
 
     {% if search_query %}
-        <p>{% trans "Showing results for" %} "{{ search_query }}"</p>
+    <div class="result-chips">
+        <span class="result-chip rc-open">
+            <i class="fa fa-inbox"></i>
+            <span class="chip-num">{{ open_tickets|length }}</span>
+            {% trans "open tickets" %}
+        </span>
+        <span class="result-chip rc-closed">
+            <i class="fa fa-check-circle"></i>
+            <span class="chip-num">{{ closed_tickets|length }}</span>
+            {% trans "closed tickets" %}
+        </span>
+        <span class="result-chip rc-both">
+            <i class="fa fa-list-ul"></i>
+            <span class="chip-num">{{ total_matches }}</span>
+            {% trans "total matches" %}
+        </span>
+    </div>
     {% endif %}
 
-    {% if open_tickets %}
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-success text-white d-flex align-items-center tab-heading">
-                <i class="fas fa-user-check me-2"></i>
-                {% trans "Open Tickets Assigned to You" %}
-            </div>
-            <div class="custom-card-body">
-                {% include 'helpdesk/include/tickets.html' with ticket_list=open_tickets ticket_list_empty_message="" %}
+    <div class="table-card">
+        <div class="card-head">
+            <div>
+                <h3><i class="fa fa-inbox"></i> {% trans "Open Tickets" %}</h3>
+                <p class="head-sub">
+                    {% if user.is_superuser %}
+                        {% trans "Matching open tickets across all queues." %}
+                    {% else %}
+                        {% trans "Matching open tickets assigned to you." %}
+                    {% endif %}
+                </p>
             </div>
         </div>
-    {% else %}
-        <p>{% trans "No open tickets found." %}</p>
-    {% endif %}
+        {% if open_tickets %}
+        <div class="table-responsive">
+            <table class="table table-modern">
+                <thead>
+                    <tr>
+                        <th style="width: 100px;">{% trans "Ticket No" %}</th>
+                        <th>{% trans "Ticket" %}</th>
+                        <th>{% trans "Queue" %}</th>
+                        <th>{% trans "Submitter" %}</th>
+                        <th>{% trans "Priority" %}</th>
+                        {% if user.is_superuser %}<th>{% trans "Assigned to" %}</th>{% endif %}
+                        <th>{% trans "Last Update" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in open_tickets %}
+                    <tr>
+                        <td class="cell-id"><a href="{{ ticket.get_absolute_url }}">#{{ ticket.id }}</a></td>
+                        <td><a href="{{ ticket.get_absolute_url }}">{{ ticket.title }}</a></td>
+                        <td><span class="queue-chip"><i class="fa fa-stream"></i>{{ ticket.queue.title }}</span></td>
+                        <td class="cell-submitter" title="{{ ticket.submitter_email }}">{{ ticket.submitter_email }}</td>
+                        <td>
+                            <span class="priority-badge prio-{{ ticket.priority }}">
+                                <span class="priority-dot"></span>{{ ticket.get_priority_display }}
+                            </span>
+                        </td>
+                        {% if user.is_superuser %}
+                        <td>
+                            {% if ticket.assigned_to %}
+                                <span class="assign-chip">
+                                    <span class="assign-avatar">{{ ticket.assigned_to.get_username|slice:":2"|upper }}</span>
+                                    {% if ticket.assigned_to == request.user %}{% trans "You" %}{% else %}{{ ticket.assigned_to }}{% endif %}
+                                </span>
+                            {% else %}
+                                <span class="assign-chip assign-unassigned">{% trans "Unassigned" %}</span>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                        <td class="cell-created"><span title="{{ ticket.modified|date:'DATETIME_FORMAT' }}">{{ ticket.modified|naturaltime }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer-modern">
+            <span class="footer-count">
+                {% blocktrans with count=open_tickets|length %}Listing <strong>{{ count }}</strong> open ticket(s).{% endblocktrans %}
+            </span>
+        </div>
+        {% else %}
+        <div class="table-state">
+            <i class="fa fa-inbox state-icon"></i>
+            {% trans "No open tickets found." %}
+        </div>
+        {% endif %}
+    </div>
 
-    {% if closed_tickets %}
-        <div class="card shadow-sm border-0 mt-4">
-            <div class="card-header bg-dark text-white d-flex align-items-center tab-heading">
-                <i class="fas fa-check-circle me-2"></i>
-                {% trans "Closed Tickets Assigned to You" %}
-            </div>
-            <div class="custom-card-body">
-                {% include 'helpdesk/include/tickets.html' with ticket_list=closed_tickets ticket_list_empty_message="" %}
+    <div class="table-card">
+        <div class="card-head">
+            <div>
+                <h3><i class="fa fa-check-circle icon-green"></i> {% trans "Closed Tickets" %}</h3>
+                <p class="head-sub">
+                    {% if user.is_superuser %}
+                        {% trans "Matching closed tickets across all queues." %}
+                    {% else %}
+                        {% trans "Matching closed tickets assigned to you." %}
+                    {% endif %}
+                </p>
             </div>
         </div>
-    {% else %}
-        <p>{% trans "No closed tickets found." %}</p>
-    {% endif %}
+        {% if closed_tickets %}
+        <div class="table-responsive">
+            <table class="table table-modern">
+                <thead>
+                    <tr>
+                        <th style="width: 100px;">{% trans "Ticket No" %}</th>
+                        <th>{% trans "Ticket" %}</th>
+                        <th>{% trans "Queue" %}</th>
+                        <th>{% trans "Submitter" %}</th>
+                        <th>{% trans "Priority" %}</th>
+                        {% if user.is_superuser %}<th>{% trans "Assigned to" %}</th>{% endif %}
+                        <th>{% trans "Last Update" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in closed_tickets %}
+                    <tr>
+                        <td class="cell-id"><a href="{{ ticket.get_absolute_url }}">#{{ ticket.id }}</a></td>
+                        <td><a href="{{ ticket.get_absolute_url }}">{{ ticket.title }}</a></td>
+                        <td><span class="queue-chip"><i class="fa fa-stream"></i>{{ ticket.queue.title }}</span></td>
+                        <td class="cell-submitter" title="{{ ticket.submitter_email }}">{{ ticket.submitter_email }}</td>
+                        <td>
+                            <span class="priority-badge prio-{{ ticket.priority }}">
+                                <span class="priority-dot"></span>{{ ticket.get_priority_display }}
+                            </span>
+                        </td>
+                        {% if user.is_superuser %}
+                        <td>
+                            {% if ticket.assigned_to %}
+                                <span class="assign-chip">
+                                    <span class="assign-avatar">{{ ticket.assigned_to.get_username|slice:":2"|upper }}</span>
+                                    {% if ticket.assigned_to == request.user %}{% trans "You" %}{% else %}{{ ticket.assigned_to }}{% endif %}
+                                </span>
+                            {% else %}
+                                <span class="assign-chip assign-unassigned">{% trans "Unassigned" %}</span>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                        <td class="cell-created"><span title="{{ ticket.modified|date:'DATETIME_FORMAT' }}">{{ ticket.modified|naturaltime }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer-modern">
+            <span class="footer-count">
+                {% blocktrans with count=closed_tickets|length %}Listing <strong>{{ count }}</strong> closed ticket(s).{% endblocktrans %}
+            </span>
+        </div>
+        {% else %}
+        <div class="table-state">
+            <i class="fa fa-check-circle state-icon"></i>
+            {% trans "No closed tickets found." %}
+        </div>
+        {% endif %}
+    </div>
+
 </div>
 {% endblock %}
