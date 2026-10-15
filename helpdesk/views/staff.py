@@ -32,8 +32,9 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.html import escape, format_html
 from django.utils.safestring import mark_safe
 from django.utils.timezone import make_aware
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.csrf import requires_csrf_token
+from django.views.decorators.http import require_POST
 from django.views.generic.edit import FormView, UpdateView
 from helpdesk import settings as helpdesk_settings
 from helpdesk.views.permissions import ticket_perm_check  # Adjust the path as necessary
@@ -382,6 +383,58 @@ def open_assigned_list(request):
     }
 
     return render(request, 'helpdesk/open_ticket_list.html', context)
+
+
+@helpdesk_staff_member_required
+@require_POST
+def close_selected_tickets(request):
+    """Bulk-close the tickets ticked on the open assigned tickets list.
+
+    Only tickets that can appear on that page - still open and assigned,
+    in a queue the user may access - are closable here, so tampered form
+    data can't close arbitrary tickets. Records a follow-up on each
+    closed ticket so the history shows who closed it and when.
+    """
+    list_url = reverse('helpdesk:open_assigned_list')
+    ticket_ids = request.POST.getlist('ticket_id')
+
+    if not ticket_ids:
+        messages.warning(request, _('No tickets were selected.'))
+        return HttpResponseRedirect(list_url)
+
+    huser = HelpdeskUser(request.user)
+    closable = Ticket.objects.filter(
+        id__in=ticket_ids,
+        status=Ticket.OPEN_STATUS,
+        assigned_to__isnull=False,
+        queue__in=huser.get_queues(),
+    )
+
+    followups = []
+    for ticket in closable:
+        ticket.status = Ticket.CLOSED_STATUS
+        ticket.save()
+        followups.append(FollowUp(
+            ticket=ticket,
+            title=_('Closed'),
+            comment=_('Ticket closed in bulk from the open assigned '
+                      'tickets list.'),
+            user=request.user,
+            new_status=Ticket.CLOSED_STATUS,
+        ))
+    FollowUp.objects.bulk_create(followups)
+
+    closed_count = len(followups)
+    if closed_count:
+        messages.success(request, ngettext(
+            '%d ticket closed.', '%d tickets closed.', closed_count
+        ) % closed_count)
+    else:
+        messages.warning(request, _(
+            'None of the selected tickets could be closed.'))
+
+    return HttpResponseRedirect(list_url)
+
 
 @helpdesk_staff_member_required
 def send_custom_email(request):

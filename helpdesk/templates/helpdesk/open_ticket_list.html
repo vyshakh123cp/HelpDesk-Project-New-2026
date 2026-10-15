@@ -341,6 +341,82 @@
         border-color: var(--line);
         background: #fff;
     }
+
+    /* ===== Flash messages ===== */
+    body#bg-dark .flash-msg {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border: 1px solid;
+    }
+
+    body#bg-dark .flash-msg.flash-success {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+        color: #15803d;
+    }
+
+    body#bg-dark .flash-msg.flash-warning {
+        background: #fffbeb;
+        border-color: #fde68a;
+        color: #b45309;
+    }
+
+    /* ===== Bulk selection ===== */
+    body#bg-dark .cell-check { width: 42px; text-align: center; }
+
+    body#bg-dark .cell-check input[type="checkbox"],
+    body#bg-dark thead th.cell-check input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+        accent-color: var(--brand-500);
+    }
+
+    body#bg-dark tbody tr.row-selected td { background: #f0f6ff; }
+
+    body#bg-dark .bulk-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    body#bg-dark .bulk-actions .selected-count { color: var(--ink-600); font-size: 0.85rem; }
+
+    body#bg-dark .bulk-actions .selected-count strong { color: var(--ink-900); }
+
+    body#bg-dark .btn-close-selected {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: none;
+        background: linear-gradient(135deg, #dc2626, #ef4444);
+        color: #fff;
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 8px 15px;
+        border-radius: 9px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+        transition: transform 0.15s, filter 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark .btn-close-selected:hover:not(:disabled) {
+        transform: translateY(-1px);
+        filter: brightness(1.05);
+        box-shadow: 0 6px 16px rgba(220, 38, 38, 0.32);
+    }
+
+    body#bg-dark .btn-close-selected:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
 </style>
 {% endblock %}
 
@@ -350,6 +426,15 @@
     <h2 class="page-title">{% trans "Open Assigned Tickets" %}</h2>
     <p class="page-sub">{% trans "Open tickets currently owned by staff members." %}</p>
 </div>
+
+{% if messages %}
+{% for message in messages %}
+<div class="flash-msg flash-{% if message.tags %}{{ message.tags }}{% else %}warning{% endif %}">
+    <i class="fa {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+    {{ message }}
+</div>
+{% endfor %}
+{% endif %}
 
 <div class="container custom-container" style="max-width: 100%; padding: 0;">
 
@@ -373,11 +458,16 @@
         </div>
     </form>
 
+    <form method="post" id="bulk-close-form">
+        {% csrf_token %}
     <div class="table-card">
         <div class="table-responsive">
             <table class="table table-modern">
                 <thead>
                     <tr>
+                        <th class="cell-check">
+                            <input type="checkbox" id="select-all" title="{% trans 'Select all tickets on this page' %}">
+                        </th>
                         <th style="width: 100px;">{% trans "Ticket No" %}</th>
                         <th>{% trans "Ticket" %}</th>
                         <th>{% trans "Submitter" %}</th>
@@ -390,6 +480,9 @@
                 <tbody>
                 {% for ticket in open_tickets %}
                     <tr>
+                        <td class="cell-check">
+                            <input type="checkbox" name="ticket_id" value="{{ ticket.id }}" class="row-check">
+                        </td>
                         <td class="cell-id"><a href="{{ ticket.get_absolute_url }}">#{{ ticket.id }}</a></td>
                         <td><a href="{{ ticket.get_absolute_url }}">{{ ticket.title }}</a></td>
                         <td class="cell-submitter" title="{{ ticket.submitter_email }}">{{ ticket.submitter_email }}</td>
@@ -417,7 +510,7 @@
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="7" class="table-state">
+                        <td colspan="8" class="table-state">
                             <i class="fa fa-inbox state-icon"></i>
                             {% trans "There are no open tickets." %}
                         </td>
@@ -431,11 +524,18 @@
             <span class="footer-count">
                 {% blocktrans with shown=open_tickets|length total=open_tickets.paginator.count %}Showing <strong>{{ shown }}</strong> of <strong>{{ total }}</strong> ticket(s).{% endblocktrans %}
             </span>
+            <div class="bulk-actions">
+                <span class="selected-count"><strong id="selected-count">0</strong>&nbsp;{% trans "selected" %}</span>
+                <button type="submit" class="btn-close-selected" id="bulk-close-btn" disabled>
+                    <i class="fa fa-check-circle"></i>&nbsp;{% trans "Close Selected" %}
+                </button>
+            </div>
             {% if search_query or assigned_to_filter or start_date or end_date %}
             <span class="footer-hint"><i class="fa fa-filter"></i>&nbsp;{% trans "Filters are active." %}</span>
             {% endif %}
         </div>
     </div>
+    </form>
 
     {% if open_tickets.has_previous or open_tickets.has_next %}
     <nav aria-label="{% trans 'Page navigation' %}">
@@ -488,9 +588,61 @@
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
-            {% endif %}
-        </ul>
-    </nav>
+            {% endif %}</ul>
+</nav>
     {% endif %}
 </div>
+
+<script>
+    (function () {
+        var form = document.getElementById('bulk-close-form');
+        if (!form) return;
+        var selectAll = document.getElementById('select-all');
+        var rowChecks = Array.prototype.slice.call(
+            form.querySelectorAll('input.row-check'));
+        var countEl = document.getElementById('selected-count');
+        var btn = document.getElementById('bulk-close-btn');
+
+        function refresh() {
+            var checked = rowChecks.filter(function (c) { return c.checked; });
+            countEl.textContent = checked.length;
+            btn.disabled = checked.length === 0;
+            rowChecks.forEach(function (c) {
+                var tr = c.closest('tr');
+                if (tr) tr.classList.toggle('row-selected', c.checked);
+            });
+            // Header checkbox reflects the rows on this page only.
+            selectAll.checked = rowChecks.length > 0 &&
+                checked.length === rowChecks.length;
+            selectAll.indeterminate = checked.length > 0 &&
+                checked.length < rowChecks.length;
+        }
+
+        selectAll.addEventListener('change', function () {
+            rowChecks.forEach(function (c) { c.checked = selectAll.checked; });
+            refresh();
+        });
+
+        rowChecks.forEach(function (c) {
+            c.addEventListener('change', refresh);
+        });
+
+        form.addEventListener('submit', function (e) {
+            var n = rowChecks.filter(function (c) { return c.checked; }).length;
+            if (n === 0) {
+                e.preventDefault();
+                return;
+            }
+            var question = n === 1
+                ? "Close 1 selected ticket?"
+                : "Close " + n + " selected tickets?";
+            if (!window.confirm(question)) {
+                e.preventDefault();
+            }
+        });
+
+        refresh();
+    })();
+</script>
 {% endblock %}
+
