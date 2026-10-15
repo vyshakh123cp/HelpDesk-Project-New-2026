@@ -338,10 +338,12 @@ def open_assigned_list(request):
     ).distinct().order_by('first_name', 'last_name')
 
     # ? Base ticket queryset
-    tickets_qs = Ticket.objects.select_related('queue').filter(
+    # Tickets are listed by ticket number, newest first and decreasing, so
+    # the most recently opened assigned tickets appear at the top.
+    tickets_qs = Ticket.objects.select_related('queue', 'assigned_to').filter(
         status=Ticket.OPEN_STATUS,
         assigned_to__isnull=False
-    ).order_by('assigned_to__first_name', 'assigned_to__last_name')
+    ).order_by('-id')
 
     # ?? Apply filters
     if assigned_to_filter:
@@ -1398,7 +1400,14 @@ def update_ticket_view(request, ticket_id, public=False):
         (owner and User.objects.get(id=owner) == ticket.assigned_to),
     ])
     if no_changes:
+        previous = get_previous_ticket_if_closed(request.user, ticket, next_url)
+        if previous:
+            return return_to_ticket(request.user, helpdesk_settings, previous, next_url)
         return return_to_ticket(request.user, helpdesk_settings, ticket, next_url)
+
+    # Remember whether the ticket was still waiting to be picked up, so we
+    # can send the picker on to the next unassigned ticket below.
+    was_unassigned = ticket.assigned_to_id is None
 
     # Update the ticket with other changes
     update_ticket(
@@ -1417,7 +1426,78 @@ def update_ticket_view(request, ticket_id, public=False):
         new_checklists=new_checklists,
     )
 
+    # Re-read from the database so we see the status the update just wrote.
+    ticket.refresh_from_db()
+    previous = get_previous_ticket_if_closed(request.user, ticket, next_url)
+    if previous:
+        return return_to_ticket(request.user, helpdesk_settings, previous, next_url)
+
+    # Picking up an unassigned ticket sends the staff member on to the next
+    # unassigned ticket (by ticket number) so the queue can be worked through
+    # without going back to the list each time. Deliberately takes precedence
+    # over an explicit `next` target.
+    if was_unassigned and ticket.assigned_to_id:
+        next_unassigned = get_next_unassigned_ticket(request.user, ticket)
+        if next_unassigned:
+            return return_to_ticket(
+                request.user, helpdesk_settings, next_unassigned)
+
     return return_to_ticket(request.user, helpdesk_settings, ticket, next_url)
+
+
+def get_next_unassigned_ticket(user, ticket):
+    """Return the next ticket to pick up after `ticket` has just been
+    assigned: the nearest still-unassigned, active ticket with a lower ticket
+    number (the order the unassigned list shows, newest first), wrapping
+    around to the most recent unassigned ticket when none remain below.
+    Returns None when there is nothing left to pick up.
+    """
+    if not is_helpdesk_staff(user):
+        return None
+
+    unassigned = Ticket.objects.filter(
+        assigned_to__isnull=True,
+        is_archived=False,
+        queue__in=HelpdeskUser(user).get_queues(),
+    ).exclude(
+        status__in=(Ticket.CLOSED_STATUS, Ticket.RESOLVED_STATUS)
+    )
+
+    next_ticket = unassigned.filter(id__lt=ticket.id).order_by('-id').first()
+    if next_ticket:
+        return next_ticket
+    return unassigned.order_by('-id').first()
+
+
+def get_previous_ticket_if_closed(user, ticket, next_url=None):
+    """Return the nearest preceding open ticket when `ticket` is closed or
+    resolved, so a staff member working through a queue steps on to the next
+    ticket to handle instead of lingering on one they just finished.
+
+    Returns None (caller falls back to the ticket itself) when the ticket is
+    not closed/resolved, when there is no earlier ticket to go to, or when the
+    ticket was opened from a specific "next" target such as the unassigned
+    list - in that case the caller's return target wins.
+    """
+    if next_url:
+        return None
+
+    if ticket.status not in (Ticket.CLOSED_STATUS, Ticket.RESOLVED_STATUS):
+        return None
+
+    if not is_helpdesk_staff(user):
+        return None
+
+    huser = HelpdeskUser(user)
+    # Nearest ticket by id below the current one, in a queue this user may
+    # access, still open, and not archived.
+    return Ticket.objects.filter(
+        id__lt=ticket.id,
+        queue__in=huser.get_queues(),
+        is_archived=False,
+    ).exclude(
+        status__in=(Ticket.CLOSED_STATUS, Ticket.RESOLVED_STATUS)
+    ).order_by('-id').first()
 
 
 def return_to_ticket(user, helpdesk_settings, ticket, next_url=None):

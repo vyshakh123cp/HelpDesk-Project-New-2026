@@ -375,6 +375,7 @@ def update_ticket(
         # Try to get the assigned staff's profile information
         staff_phone = None
         staff_designation = None
+        staff_name_prefix = None
         if ticket.assigned_to:
             try:
                 staff_profile = ticket.assigned_to.profile
