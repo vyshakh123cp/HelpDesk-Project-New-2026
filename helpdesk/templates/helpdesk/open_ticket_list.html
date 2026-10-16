@@ -458,7 +458,7 @@
         </div>
     </form>
 
-    <form method="post" id="bulk-close-form">
+    <form method="post" action="{% url 'helpdesk:close_selected_tickets' %}" id="bulk-close-form">
         {% csrf_token %}
     <div class="table-card">
         <div class="table-responsive">

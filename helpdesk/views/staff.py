@@ -319,6 +319,60 @@ def closed_list(request):
     }
     return render(request, 'helpdesk/closed_list.html', context)
 
+
+@helpdesk_staff_member_required
+def reopened_list(request):
+    """List tickets whose status is Reopened.
+
+    An incoming e-mail can re-open a closed ticket; staff (and especially
+    admins) need one place to see those tickets so they can re-assign
+    them if the previous assignee is no longer active.
+    """
+    User = get_user_model()
+    tickets_per_page = 25
+    page_number = request.GET.get('page', 1)
+
+    search_query = request.GET.get('search', '').strip()
+    assigned_to_filter = request.GET.get('assigned_to', '').strip()
+
+    reopened_users = User.objects.filter(
+        id__in=Ticket.objects.filter(
+            status=Ticket.REOPENED_STATUS,
+            assigned_to__isnull=False,
+        ).values_list('assigned_to', flat=True)
+    ).distinct().order_by('first_name', 'last_name')
+
+    tickets_qs = Ticket.objects.select_related('queue', 'assigned_to').filter(
+        status=Ticket.REOPENED_STATUS,
+    ).order_by('-id')
+
+    if assigned_to_filter:
+        tickets_qs = tickets_qs.filter(assigned_to=assigned_to_filter)
+
+    if search_query:
+        tickets_qs = tickets_qs.filter(
+            Q(title__icontains=search_query) |
+            Q(description__icontains=search_query) |
+            Q(id__icontains=search_query)
+        )
+
+    paginator = Paginator(tickets_qs, tickets_per_page)
+    try:
+        tickets_page = paginator.page(page_number)
+    except PageNotAnInteger:
+        tickets_page = paginator.page(1)
+    except EmptyPage:
+        tickets_page = paginator.page(paginator.num_pages)
+
+    context = {
+        'reopened_tickets': tickets_page,
+        'is_manager': is_helpdesk_manager(request.user),
+        'search_query': search_query,
+        'assigned_to_filter': assigned_to_filter,
+        'reopened_users': reopened_users,
+    }
+    return render(request, 'helpdesk/reopened_list.html', context)
+
 @helpdesk_staff_member_required
 def open_assigned_list(request):
     User = get_user_model()

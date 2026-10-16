@@ -60,6 +60,7 @@ urlpatterns = [
     path("tickets/unassigned_tickets/", staff.unassigned_list, name="unassigned_list"),
     path("tickets/unassigned_tickets/delete/<int:ticket_id>/", staff.unassigned_delete, name="unassigned_delete"),
     path("tickets/closed_tickets/", staff.closed_list, name="closed_list"),
+    path("tickets/reopened_tickets/", staff.reopened_list, name="reopened_list"),
     path("tickets/open_assigned_tickets/", staff.open_assigned_list, name="open_assigned_list"),
     path("tickets/open_assigned_tickets/close/", staff.close_selected_tickets, name="close_selected_tickets"),
     path("tickets/update/", staff.mass_update, name="mass_update"),

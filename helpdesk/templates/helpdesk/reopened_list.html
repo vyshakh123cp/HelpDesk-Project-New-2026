@@ -1,0 +1,588 @@
+{% extends "helpdesk/base.html" %}{% load i18n humanize %}
+
+{% block helpdesk_title %}{% trans "Reopened Tickets" %}{% endblock %}
+
+{% block helpdesk_head %}
+<style>
+    /* ===== Modern styling scoped to the Reopened Tickets page ===== */
+    :root {
+        --brand-900: #0f1e46;
+        --brand-700: #1e3a8a;
+        --brand-600: #1d4ed8;
+        --brand-500: #2563eb;
+        --brand-100: #dbeafe;
+        --ink-900: #0f172a;
+        --ink-600: #475569;
+        --ink-400: #94a3b8;
+        --line: #e2e8f0;
+        --bg: #f8fafc;
+    }
+
+    body#bg-dark #content-wrapper,
+    body#bg-dark .container-fluid {
+        background-color: var(--bg) !important;
+    }
+
+    /* ===== Page header ===== */
+    body#bg-dark .page-head { margin: 6px 0 18px; }
+
+    body#bg-dark .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--brand-100);
+        color: var(--brand-700);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+    }
+
+    body#bg-dark .page-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink-900);
+        margin: 0 0 6px;
+    }
+
+    body#bg-dark .page-sub { color: var(--ink-600); font-size: 0.95rem; margin: 0; }
+
+    /* ===== Filter bar ===== */
+    body#bg-dark .filter-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+        padding: 14px 16px;
+        margin-bottom: 18px;
+    }
+
+    body#bg-dark .filter-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+
+    body#bg-dark .filter-form input[type="text"],
+    body#bg-dark .filter-form input[type="date"] {
+        padding: 10px 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        font-size: 0.9rem;
+        background: #fff;
+        color: var(--ink-900);
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark .filter-form input:focus {
+        outline: none;
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    body#bg-dark .filter-form .search-input { min-width: 220px; }
+    body#bg-dark .filter-form input[type="date"] { min-width: 150px; color: var(--ink-600); }
+
+    body#bg-dark .filter-form select.form-select {
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        background-color: #fff;
+        color: var(--ink-900);
+        min-width: 190px;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark .filter-form select.form-select:focus {
+        outline: none;
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    body#bg-dark .btn-apply {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        color: #fff;
+        font-size: 0.88rem;
+        font-weight: 700;
+        padding: 10px 18px;
+        border-radius: 10px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+        transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+    }
+
+    body#bg-dark .btn-apply:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.36);
+        filter: brightness(1.05);
+    }
+
+    body#bg-dark .filter-spacer { flex: 1; }
+
+    /* ===== Table card ===== */
+    body#bg-dark .table-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 30, 70, 0.06);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    body#bg-dark .table { margin: 0; }
+
+    body#bg-dark thead th {
+        background: #f8fafc;
+        color: var(--ink-600);
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+    }
+
+    body#bg-dark tbody td {
+        padding: 13px 18px;
+        border-bottom: 1px solid #eef2f7;
+        color: var(--ink-900);
+        font-size: 0.92rem;
+        vertical-align: middle;
+    }
+
+    body#bg-dark tbody tr:last-child td { border-bottom: none; }
+
+    body#bg-dark tbody tr { transition: background-color 0.15s ease; }
+
+    body#bg-dark tbody tr:hover td { background: #f6f9ff; }
+
+    body#bg-dark tbody td a {
+        text-decoration: none;
+        color: var(--brand-500);
+        font-weight: 600;
+    }
+
+    body#bg-dark tbody td a:hover {
+        color: var(--brand-600);
+        text-decoration: underline;
+    }
+
+    body#bg-dark .cell-id {
+        font-weight: 700;
+        color: var(--ink-600);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    body#bg-dark .cell-submitter {
+        color: var(--ink-600);
+        max-width: 210px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    body#bg-dark .cell-created { color: var(--ink-600); white-space: nowrap; }
+
+    /* ===== Assignee chip ===== */
+    body#bg-dark .assignee-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #f1f5f9;
+        border: 1px solid var(--line);
+        color: var(--ink-900);
+        border-radius: 999px;
+        padding: 4px 12px 4px 5px;
+        font-size: 0.83rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    body#bg-dark .assignee-chip .avatar {
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        flex-shrink: 0;
+    }
+
+    /* ===== Priority dot badge ===== */
+    body#bg-dark .priority-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: 700;
+        font-size: 0.78rem;
+        white-space: nowrap;
+        color: var(--ink-600);
+    }
+
+    body#bg-dark .priority-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: #94a3b8;
+        box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
+    }
+
+    body#bg-dark .prio-1 .priority-dot { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15); }
+    body#bg-dark .prio-2 .priority-dot { background: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15); }
+    body#bg-dark .prio-3 .priority-dot { background: #eab308; box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.15); }
+    body#bg-dark .prio-4 .priority-dot { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15); }
+    body#bg-dark .prio-5 .priority-dot { background: #94a3b8; box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.2); }
+
+    /* ===== Row action button ===== */
+    body#bg-dark .row-actions { white-space: nowrap; }
+
+    body#bg-dark .btn-view {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1.5px solid var(--line);
+        background: #fff;
+        color: var(--ink-600);
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 6px 13px;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    body#bg-dark .btn-view:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-600);
+        background: #f8faff;
+        text-decoration: none;
+    }
+
+    /* ===== Empty state ===== */
+    body#bg-dark .table-state {
+        text-align: center;
+        padding: 46px 20px;
+        color: var(--ink-400);
+        font-size: 0.92rem;
+    }
+
+    body#bg-dark .table-state .state-icon {
+        display: block;
+        font-size: 1.7rem;
+        color: #cbd5e1;
+        margin-bottom: 10px;
+    }
+
+    /* ===== Card footer ===== */
+    body#bg-dark .card-footer-modern {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 14px 18px;
+        border-top: 1px solid var(--line);
+        background: #fafbfd;
+        color: var(--ink-600);
+        font-size: 0.85rem;
+    }
+
+    body#bg-dark .footer-count strong { color: var(--ink-900); }
+
+    body#bg-dark .footer-hint { color: var(--ink-400); }
+
+    /* ===== Pagination ===== */
+    body#bg-dark .pagination-modern { margin: 18px 0 6px; }
+
+    body#bg-dark .pagination-modern .page-link {
+        border: 1.5px solid var(--line);
+        color: var(--ink-600);
+        font-weight: 600;
+        font-size: 0.86rem;
+        margin: 0 3px;
+        border-radius: 9px !important;
+        padding: 6px 12px;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    body#bg-dark .pagination-modern .page-link:hover {
+        border-color: var(--brand-500);
+        color: var(--brand-600);
+        background: #f8faff;
+    }
+
+    body#bg-dark .pagination-modern .page-item.active .page-link {
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    body#bg-dark .pagination-modern .page-item.disabled .page-link {
+        color: #cbd5e1;
+        border-color: var(--line);
+        background: #fff;
+    }
+
+    /* ===== Flash messages ===== */
+    body#bg-dark .flash-msg {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border: 1px solid;
+    }
+
+    body#bg-dark .flash-msg.flash-success {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+        color: #15803d;
+    }
+
+    body#bg-dark .flash-msg.flash-warning {
+        background: #fffbeb;
+        border-color: #fde68a;
+        color: #b45309;
+    }
+
+    /* ===== Bulk selection ===== */
+    body#bg-dark .cell-check { width: 42px; text-align: center; }
+
+    body#bg-dark .cell-check input[type="checkbox"],
+    body#bg-dark thead th.cell-check input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+        accent-color: var(--brand-500);
+    }
+
+    body#bg-dark tbody tr.row-selected td { background: #f0f6ff; }
+
+    body#bg-dark .bulk-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    body#bg-dark .bulk-actions .selected-count { color: var(--ink-600); font-size: 0.85rem; }
+
+    body#bg-dark .bulk-actions .selected-count strong { color: var(--ink-900); }
+
+    body#bg-dark .btn-close-selected {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: none;
+        background: linear-gradient(135deg, #dc2626, #ef4444);
+        color: #fff;
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 8px 15px;
+        border-radius: 9px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+        transition: transform 0.15s, filter 0.15s, box-shadow 0.15s;
+    }
+
+    body#bg-dark .btn-close-selected:hover:not(:disabled) {
+        transform: translateY(-1px);
+        filter: brightness(1.05);
+        box-shadow: 0 6px 16px rgba(220, 38, 38, 0.32);
+    }
+
+    body#bg-dark .btn-close-selected:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+    /* ===== Reopened chip ===== */
+    body#bg-dark .reopened-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fef3c7;
+        color: #b45309;
+        border: 1px solid #fde68a;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        white-space: nowrap;
+    }
+
+    body#bg-dark .reopened-chip i { font-size: 0.72rem; }
+
+</style>
+{% endblock %}
+
+{% block helpdesk_body %}
+<div class="page-head">
+    <span class="kicker"><i class="fa fa-undo"></i> Needs attention</span>
+    <h2 class="page-title">{% trans "Reopened Tickets" %}</h2>
+    <p class="page-sub">{% trans "Closed tickets that an incoming e-mail has re-opened. Check whether they still need to be assigned to the current staff member." %}</p>
+</div>
+
+
+<div class="container custom-container" style="max-width: 100%; padding: 0;">
+
+    <form method="get" class="filter-card">
+        <div class="filter-form">
+            <input type="text" name="search" class="search-input" placeholder="{% trans 'Search tickets...' %}" value="{{ search_query }}">
+            <select name="assigned_to" class="form-select">
+                <option value="">{% trans "All Staff" %}</option>
+                {% for staff_user in assigned_users %}
+                    <option value="{{ staff_user.id }}" {% if assigned_to_filter == staff_user.id|stringformat:"s" %}selected{% endif %}>
+                        {{ staff_user.get_full_name|default:staff_user.username }}
+                    </option>
+                {% endfor %}
+            </select>
+            <span class="filter-spacer"></span>
+            <button type="submit" class="btn-apply">
+                <i class="fa fa-filter"></i>&nbsp;{% trans "Apply Filters" %}
+            </button>
+        </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table table-modern">
+                <thead>
+                    <tr>
+                        <th style="width: 100px;">{% trans "Ticket No" %}</th>
+                        <th>{% trans "Ticket" %}</th>
+                        <th>{% trans "Submitter" %}</th>
+                        <th>{% trans "Priority" %}</th>
+                        <th>{% trans "Assigned to" %}</th>
+                        <th>{% trans "Created" %}</th>
+                        <th>{% trans "Actions" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for ticket in reopened_tickets %}
+                    <tr>
+                        <td class="cell-id"><a href="{{ ticket.get_absolute_url }}">#{{ ticket.id }}</a></td>
+                        <td><a href="{{ ticket.get_absolute_url }}">{{ ticket.title }}</a>&nbsp;<span class="reopened-chip"><i class="fa fa-undo"></i>&nbsp;{% trans "Reopened" %}</span></td>
+                        <td class="cell-submitter" title="{{ ticket.submitter_email }}">{{ ticket.submitter_email }}</td>
+                        <td>
+                            <span class="priority-badge prio-{{ ticket.priority }}">
+                                <span class="priority-dot"></span>{{ ticket.get_priority_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="assignee-chip">
+                                <span class="avatar">{% if ticket.assigned_to.first_name %}{{ ticket.assigned_to.first_name|slice:":1" }}{% if ticket.assigned_to.last_name %}{{ ticket.assigned_to.last_name|slice:":1" }}{% endif %}{% else %}{{ ticket.assigned_to.username|slice:":2"|upper }}{% endif %}</span>
+                                {% if ticket.assigned_to.first_name and ticket.assigned_to.last_name %}
+                                    {{ ticket.assigned_to.first_name }} {{ ticket.assigned_to.last_name }}
+                                {% else %}
+                                    {{ ticket.assigned_to.username }}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td class="cell-created"><span title="{{ ticket.created|date:'DATETIME_FORMAT' }}">{{ ticket.created|naturaltime }}</span></td>
+                        <td class="row-actions">
+                            <a href="{{ ticket.get_absolute_url }}" class="btn-view">
+                                <i class="fa fa-eye"></i>&nbsp;{% trans "View" %}
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="table-state">
+                            <i class="fa fa-undo state-icon"></i>
+                            {% trans "No reopened tickets. A ticket appears here when an incoming e-mail re-opens a closed one." %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer-modern">
+            <span class="footer-count">
+                {% blocktrans with shown=reopened_tickets|length total=reopened_tickets.paginator.count %}Showing <strong>{{ shown }}</strong> of <strong>{{ total }}</strong> ticket(s).{% endblocktrans %}
+            </span>
+            {% if search_query or assigned_to_filter %}
+            <span class="footer-hint"><i class="fa fa-filter"></i>&nbsp;{% trans "Filters are active." %}</span>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if reopened_tickets.has_previous or reopened_tickets.has_next %}
+    <nav aria-label="{% trans 'Page navigation' %}">
+        <ul class="pagination pagination-modern justify-content-center">
+            {% if reopened_tickets.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1&search={{ search_query|urlencode }}&assigned_to={{ assigned_to_filter|urlencode }}" aria-label="First">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ reopened_tickets.previous_page_number }}&search={{ search_query|urlencode }}&assigned_to={{ assigned_to_filter|urlencode }}" aria-label="Previous">
+                    <span aria-hidden="true">&lsaquo;</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if reopened_tickets.number|add:'-2' > 1 %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+
+            {% if reopened_tickets.number|add:'-1' > 1 %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ reopened_tickets.number|add:'-1' }}&search={{ search_query|urlencode }}&assigned_to={{ assigned_to_filter|urlencode }}">{{ reopened_tickets.number|add:'-1' }}</a>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <a class="page-link" href="">{{ reopened_tickets.number }}</a>
+            </li>
+
+            {% if reopened_tickets.number|add:'1' <= reopened_tickets.paginator.num_pages %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ reopened_tickets.number|add:'1' }}&search={{ search_query|urlencode }}&assigned_to={{ assigned_to_filter|urlencode }}">{{ reopened_tickets.number|add:'1' }}</a>
+            </li>
+            {% endif %}
+
+            {% if reopened_tickets.number|add:'2' <= reopened_tickets.paginator.num_pages %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+
+            {% if reopened_tickets.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ reopened_tickets.next_page_number }}&search={{ search_query|urlencode }}&assigned_to={{ assigned_to_filter|urlencode }}" aria-label="Next">
+                    <span aria-hidden="true">&rsaquo;</span>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ reopened_tickets.paginator.num_pages }}&search={{ search_query|urlencode }}&assigned_to={{ assigned_to_filter|urlencode }}" aria-label="Last">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+            {% endif %}</ul>
+</nav>
+    {% endif %}
+</div>
+
+{% endblock %}
+

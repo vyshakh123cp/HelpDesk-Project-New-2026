@@ -185,6 +185,15 @@
     </li>
     {% endif %}
 
+    {% if user.is_superuser %}
+    <li class="nav-item {% if 'reopened' in request.path %} active{% endif %}">
+      <a class="nav-link" href="{% url 'helpdesk:reopened_list' %}">
+        <i class="fas fa-fw fa-undo"></i>
+        <span>{% trans "Reopened Tickets" %}</span>
+      </a>
+    </li>
+    {% endif %}
+
     <li class="nav-item{% if 'my-tickets' in request.path %} active{% endif %}">
         <a class="nav-link" href="{% url 'helpdesk:my-tickets' %}">
             <i class="fas fa-fw fa-tasks"></i>
