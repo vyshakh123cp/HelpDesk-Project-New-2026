@@ -1957,9 +1957,18 @@ def ticket_list(request):
 
     active_assignees = Ticket.objects.exclude(assigned_to__isnull=True).values_list('assigned_to', flat=True).distinct()
 
+    # Counts for the header badge: how many tickets match the filters that
+    # were actually applied, versus the unfiltered total, so the page can
+    # say "789 of 1200 ticket(s)" while a filter is narrowing the list.
+    filtered_ticket_count = tickets.count()
+    total_ticket_count = Ticket.objects.filter(is_archived=False).count()
+
     return render(request, 'helpdesk/ticket_list.html', dict(
         context,
         tickets=tickets,
+        filtered_ticket_count=filtered_ticket_count,
+        total_ticket_count=total_ticket_count,
+        filters_active=filtered_ticket_count != total_ticket_count,
         default_tickets_per_page=request.user.usersettings_helpdesk.tickets_per_page,
         user_choices=User.objects.filter(id__in=active_assignees).order_by('first_name', 'last_name'),
         queue_choices=huser.get_queues(),
