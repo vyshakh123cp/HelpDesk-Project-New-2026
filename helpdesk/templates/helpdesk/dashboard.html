@@ -562,7 +562,7 @@
 
     {% if user.is_superuser %}
     <div class="stat-grid">
-        <a class="stat-card st-blue" href="{% url 'helpdesk:list' %}">
+        <a class="stat-card st-blue" href="{% url 'helpdesk:list' %}?status=1&amp;status=2&amp;date_from=&amp;date_to=&amp;q=">
             <div class="stat-top">
                 <span class="stat-label">{% trans "Open Tickets" %}</span>
                 <span class="stat-icon"><i class="fa fa-inbox"></i></span>
