@@ -428,6 +428,16 @@ def open_assigned_list(request):
 
     context = {
         'open_tickets': tickets_page,
+        # Header count: filtered total vs the unfiltered open+assigned total,
+        # so the page shows "12 of 340 ticket(s) match the current filters"
+        # while search/assignee/date filters are narrowing the list.
+        'filtered_ticket_count': paginator.count,
+        'total_ticket_count': Ticket.objects.filter(
+            status=Ticket.OPEN_STATUS,
+            assigned_to__isnull=False,
+        ).count(),
+        'filters_active': bool(
+            search_query or assigned_to_filter or start_date or end_date),
         'is_manager': is_helpdesk_manager(request.user),
         'search_query': search_query,
         'assigned_to_filter': assigned_to_filter,
