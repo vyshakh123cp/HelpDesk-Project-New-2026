@@ -1,13 +1,3 @@
-"""
-django-helpdesk - A Django powered ticket tracker for small enterprise.
-
-(c) Copyright 2008 Jutda. All Rights Reserved. See LICENSE for details.
-
-views/public.py - All public facing views, eg non-staff (no authentication
-                  required) views.
-"""
-
-
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured, ObjectDoesNotExist, PermissionDenied
 from django.http import HttpResponseRedirect
@@ -249,17 +239,6 @@ class ViewTicket(TemplateView):
         return redirect_url
 
 
-# class MyTickets(TemplateView):
-#     template_name = 'helpdesk/my_tickets.html'
-
-#     def get(self, request, *args, **kwargs):
-#         if not request.user.is_authenticated:
-#             return HttpResponseRedirect(reverse('helpdesk:login'))
-
-#         context = self.get_context_data(**kwargs)
-#         return self.render_to_response(context)
-
-
 class MyTickets(LoginRequiredMixin, TemplateView):
     template_name = 'helpdesk/my_tickets.html'
     login_url = reverse_lazy('helpdesk:login')
@@ -270,7 +249,14 @@ class MyTickets(LoginRequiredMixin, TemplateView):
         
         # Add custom context data
         context['is_manager'] = is_helpdesk_manager(self.request.user)
-        
+        # Header badge count: mirrors UserTicketViewSet's queryset (every
+        # ticket assigned to this user, any status), so the rendered badge
+        # agrees with the rows the API paginates; the template also refreshes
+        # it from the API's own `count` once the table loads.
+        context['my_ticket_count'] = Ticket.objects.filter(
+            assigned_to=self.request.user,
+        ).count()
+
         return context
 
 

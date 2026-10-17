@@ -30,6 +30,33 @@
     /* ===== Page header ===== */
     body#bg-dark .page-head { margin: 6px 0 22px; }
 
+    body#bg-dark .page-head-flex {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    /* ===== Ticket count badge ===== */
+    body#bg-dark .ticket-count-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--brand-100);
+        color: var(--brand-700);
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        white-space: nowrap;
+        margin-bottom: 4px;
+    }
+
+    body#bg-dark .ticket-count-badge strong {
+        font-weight: 800;
+    }
+
     body#bg-dark .kicker {
         display: inline-flex;
         align-items: center;
@@ -198,10 +225,16 @@
 {% endblock %}
 
 {% block helpdesk_body %}
-<div class="page-head">
-    <span class="kicker"><i class="fa fa-inbox"></i> Assigned to me</span>
-    <h2 class="page-title">{% trans "My Tickets" %}</h2>
-    <p class="page-sub">{% trans "All tickets currently assigned to you, newest first." %}</p>
+<div class="page-head page-head-flex">
+    <div>
+        <span class="kicker"><i class="fa fa-inbox"></i> Assigned to me</span>
+        <h2 class="page-title">{% trans "My Tickets" %}</h2>
+        <p class="page-sub">{% trans "All tickets currently assigned to you, newest first." %}</p>
+    </div>
+    <span class="ticket-count-badge" id="ticket-count">
+        <i class="fa fa-ticket"></i>
+        <strong>{{ my_ticket_count }}</strong> {% trans "ticket(s)" %}
+    </span>
 </div>
 
 <div class="container custom-container" style="max-width: 100%; padding: 0;">
@@ -270,6 +303,11 @@ window.addEventListener('load', function () {
         var endpoint = '{% url "helpdesk:user_tickets-list" %}?page=' + page;
 
         $.get(endpoint, function (data) {
+            // The API count is authoritative for the rows below, so keep the
+            // header badge in sync with it (it starts at the server-rendered
+            // value from the view).
+            $('#ticket-count strong').text(Number(data.count || 0));
+
             if (!data.results || !data.results.length) {
                 showState('<i class="fa fa-inbox state-icon"></i>',
                           'No tickets are assigned to you yet.');

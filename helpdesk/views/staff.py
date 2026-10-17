@@ -276,6 +276,17 @@ def unassigned_list(request):
 
     context = {
         'unassigned_tickets': unassigned_tickets,
+        # Header count: the filtered total versus the unfiltered
+        # active-unassigned total (dashboard's definition: no owner and not
+        # closed/resolved), so the page can say "12 of 340 ticket(s) match
+        # the current filters" while search/date/queue filters narrow it.
+        'filtered_ticket_count': paginator.count,
+        'total_ticket_count': Ticket.objects.filter(
+            assigned_to__isnull=True,
+        ).exclude(
+            status__in=[Ticket.CLOSED_STATUS, Ticket.RESOLVED_STATUS],
+        ).count(),
+        'filters_active': bool(search_query or start_date or end_date or queue_id),
         'is_manager': is_helpdesk_manager(request.user),
         'search_query': search_query,
         'start_date': start_date,
@@ -346,6 +357,10 @@ def reopened_list(request):
         status=Ticket.REOPENED_STATUS,
     ).order_by('-id')
 
+    # Header badge denominator: the unfiltered reopened total, counted
+    # before the search/assignee filters narrow the queryset below.
+    total_ticket_count = tickets_qs.count()
+
     if assigned_to_filter:
         tickets_qs = tickets_qs.filter(assigned_to=assigned_to_filter)
 
@@ -366,6 +381,12 @@ def reopened_list(request):
 
     context = {
         'reopened_tickets': tickets_page,
+        # Header count: filtered total vs. all reopened tickets, so the page
+        # can say "12 of 340 ticket(s) match the current filters" while
+        # search or assignee filters are narrowing the list.
+        'filtered_ticket_count': paginator.count,
+        'total_ticket_count': total_ticket_count,
+        'filters_active': bool(search_query or assigned_to_filter),
         'is_manager': is_helpdesk_manager(request.user),
         'search_query': search_query,
         'assigned_to_filter': assigned_to_filter,
@@ -2124,7 +2145,14 @@ def report_index(request):
         for row in Ticket.objects.values('status').annotate(n=Count('id'))
     }
     closed_ticket_count = status_counts.get(Ticket.CLOSED_STATUS, 0)
-    open_ticket_count = number_tickets - closed_ticket_count
+    # "Open" on this page must mean genuinely active work: open + reopened
+    # only. The old `total - closed` arithmetic folded resolved tickets (and
+    # any other non-closed status) into the open figure.
+    open_ticket_count = (
+        status_counts.get(Ticket.OPEN_STATUS, 0)
+        + status_counts.get(Ticket.REOPENED_STATUS, 0)
+    )
+    resolved_ticket_count = status_counts.get(Ticket.RESOLVED_STATUS, 0)
     # unassigned_ticket_count = Ticket.objects.filter(assigned_to__isnull=True).count()
 
     active_tickets = Ticket.objects.select_related('queue').exclude(
@@ -2182,6 +2210,7 @@ def report_index(request):
         'dash_tickets': dash_tickets,
         'closed_ticket_count': closed_ticket_count,
         'open_ticket_count': open_ticket_count,
+        'resolved_ticket_count': resolved_ticket_count,
         'unassigned_ticket_count': unassigned_ticket_count,
     })
 

@@ -26,6 +26,38 @@
     /* ===== Page header ===== */
     body#bg-dark .page-head { margin: 6px 0 18px; }
 
+    body#bg-dark .page-head-flex {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    /* ===== Filtered ticket count badge ===== */
+    body#bg-dark .ticket-count-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--brand-100);
+        color: var(--brand-700);
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        white-space: nowrap;
+        margin-bottom: 4px;
+    }
+
+    body#bg-dark .ticket-count-badge.is-filtered {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    body#bg-dark .ticket-count-badge strong {
+        font-weight: 800;
+    }
+
     body#bg-dark .kicker {
         display: inline-flex;
         align-items: center;
@@ -438,10 +470,20 @@
 {% endblock %}
 
 {% block helpdesk_body %}
-<div class="page-head">
-    <span class="kicker"><i class="fa fa-undo"></i> Needs attention</span>
-    <h2 class="page-title">{% trans "Reopened Tickets" %}</h2>
-    <p class="page-sub">{% trans "Closed tickets that an incoming e-mail has re-opened. Check whether they still need to be assigned to the current staff member." %}</p>
+<div class="page-head page-head-flex">
+    <div>
+        <span class="kicker"><i class="fa fa-undo"></i> Needs attention</span>
+        <h2 class="page-title">{% trans "Reopened Tickets" %}</h2>
+        <p class="page-sub">{% trans "Closed tickets that an incoming e-mail has re-opened. Check whether they still need to be assigned to the current staff member." %}</p>
+    </div>
+    <span class="ticket-count-badge{% if filters_active %} is-filtered{% endif %}" id="ticket-count">
+        <i class="fa fa-ticket"></i>
+        {% if filters_active %}
+            {% blocktrans with matched=filtered_ticket_count total=total_ticket_count %}<strong>{{ matched }}</strong> of <strong>{{ total }}</strong> ticket(s) match the current filters{% endblocktrans %}
+        {% else %}
+            {% blocktrans with total=filtered_ticket_count %}<strong>{{ total }}</strong> ticket(s){% endblocktrans %}
+        {% endif %}
+    </span>
 </div>
 
 

@@ -522,6 +522,16 @@
                 <span class="stat-chip">{% trans "Active" %}</span>
             </div>
         </div>
+        <div class="stat-card st-indigo">
+            <div class="stat-top">
+                <span class="stat-label">{% trans "Resolved Tickets" %}</span>
+                <span class="stat-icon"><i class="fa fa-clipboard-check"></i></span>
+            </div>
+            <div class="stat-number">{{ resolved_ticket_count }}</div>
+            <div class="stat-bottom">
+                <span class="stat-chip">{% trans "Pending close" %}</span>
+            </div>
+        </div>
         <div class="stat-card st-green">
             <div class="stat-top">
                 <span class="stat-label">{% trans "Closed Tickets" %}</span>
