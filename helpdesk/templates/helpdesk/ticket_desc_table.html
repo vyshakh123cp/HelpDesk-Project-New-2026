@@ -143,6 +143,11 @@
         flex-wrap: wrap;
     }
 
+    body#bg-dark .ticket-toolbar form {
+        margin: 0;
+        display: inline-flex;
+    }
+
     body#bg-dark .btn-view {
         display: inline-flex;
         align-items: center;
@@ -165,6 +170,31 @@
         text-decoration: none;
     }
 
+    body#bg-dark .btn-close-ticket {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1.5px solid #bbf7d0;
+        background: #fff;
+        color: #15803d;
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        line-height: inherit;
+        padding: 6px 13px;
+        border-radius: 8px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    body#bg-dark .btn-close-ticket:hover {
+        background: #f0fdf4;
+        border-color: #16a34a;
+        color: #166534;
+        text-decoration: none;
+    }
+
     body#bg-dark .btn-del {
         display: inline-flex;
         align-items: center;
@@ -172,11 +202,14 @@
         border: 1.5px solid #fecaca;
         background: #fff;
         color: #dc2626;
+        font-family: inherit;
         font-size: 0.8rem;
         font-weight: 700;
+        line-height: inherit;
         padding: 6px 13px;
         border-radius: 8px;
         text-decoration: none;
+        cursor: pointer;
         transition: background 0.15s, border-color 0.15s;
     }
 
@@ -437,8 +470,47 @@
         color: var(--ink-900);
         margin-bottom: 20px;
     }
+    /* ===== Flash messages ===== */
+    body#bg-dark .flash-msg {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border: 1px solid;
+    }
+
+    body#bg-dark .flash-msg.flash-success {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+        color: #15803d;
+    }
+
+    body#bg-dark .flash-msg.flash-warning {
+        background: #fffbeb;
+        border-color: #fde68a;
+        color: #b45309;
+    }
+
+    body#bg-dark .flash-msg.flash-error {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #dc2626;
+    }
 </style>
 {% endblock %}
+
+{% if messages %}
+    {% for message in messages %}
+    <div class="flash-msg flash-{% if message.tags %}{{ message.tags }}{% else %}warning{% endif %}">
+        <i class="fa {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+        {{ message }}
+    </div>
+    {% endfor %}
+{% endif %}
 
 <div class="table-card">
     <div class="ticket-head">
@@ -459,6 +531,15 @@
                     <i class="fas fa-pencil-alt"></i>&nbsp;{% trans "Edit" %}
                 </a>
 
+                {% if ticket.status != 4 %}
+                <form class="d-inline" method="post" action="{% url 'helpdesk:close' ticket.id %}" onsubmit="return confirm('{% trans 'Are you sure you want to close this ticket?' %}');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-close-ticket">
+                        <i class="fas fa-check-circle"></i>&nbsp;{% trans "Close Ticket" %}
+                    </button>
+                </form>
+                {% endif %}
+
                 <form class="d-inline" method="post" action="{% url 'helpdesk:delete' ticket.id %}" onsubmit="return confirm('{% trans 'Are you sure you want to delete this ticket?' %}');">
                     {% csrf_token %}
                     <button type="submit" class="btn-del">
@@ -471,6 +552,13 @@
                         <i class="fas fa-arrow-right"></i>&nbsp;{% trans "Next" %}
                     </a>
                 {% endif %}
+            {% elif request.user.is_staff and ticket.status != 4 %}
+                <form class="d-inline" method="post" action="{% url 'helpdesk:close' ticket.id %}" onsubmit="return confirm('{% trans 'Are you sure you want to close this ticket?' %}');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-close-ticket">
+                        <i class="fas fa-check-circle"></i>&nbsp;{% trans "Close Ticket" %}
+                    </button>
+                </form>
             {% endif %}
         </div>
     </div>

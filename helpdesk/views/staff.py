@@ -976,6 +976,39 @@ def delete_ticket(request, ticket_id):
         # If no next or previous ticket, redirect to the home page
         return redirect('helpdesk:dashboard')
 
+
+@helpdesk_staff_member_required
+def close_ticket(request, ticket_id):
+    ticket = get_object_or_404(Ticket, id=ticket_id)
+    ticket_perm_check(request, ticket)
+
+    if ticket.status != Ticket.CLOSED_STATUS:
+        if not ticket.can_be_resolved:
+            messages.error(
+                request,
+                _("This ticket cannot be closed until the tickets it depends on are resolved.")
+            )
+            return redirect('helpdesk:view', ticket_id=ticket.id)
+
+        update_ticket(
+            request.user,
+            ticket,
+            title='',
+            comment=_('Ticket closed.'),
+            new_status=Ticket.CLOSED_STATUS,
+            due_date=ticket.due_date,
+            public=True,
+        )
+        messages.success(request, _('Ticket #%s has been closed.') % ticket.id)
+
+    next_url = request.POST.get('next') or request.GET.get('next')
+    if next_url and url_has_allowed_host_and_scheme(
+            next_url, allowed_hosts=None, require_https=request.is_secure()):
+        return HttpResponseRedirect(next_url)
+
+    return redirect('helpdesk:view', ticket_id=ticket.id)
+
+
 @helpdesk_staff_member_required
 def dashboard_delete(request, ticket_id):
     ticket = get_object_or_404(Ticket, id=ticket_id)

@@ -84,6 +84,7 @@ urlpatterns = [
     path("tickets/<int:ticket_id>/followup_edit/<int:followup_id>/", staff.followup_edit, name="followup_edit", ),
     path("tickets/<int:ticket_id>/followup_delete/<int:followup_id>/", staff.followup_delete, name="followup_delete", ),
     path("tickets/<int:ticket_id>/edit/", staff.edit_ticket, name="edit"),
+    path("tickets/<int:ticket_id>/close/", staff.close_ticket, name="close"),
     path("tickets/<int:ticket_id>/update/", staff.update_ticket_view, name="update"),
     path("tickets/<int:ticket_id>/delete/", staff.delete_ticket, name="delete"),
     path("tickets/<int:ticket_id>/cc/", staff.ticket_cc, name="ticket_cc"),
