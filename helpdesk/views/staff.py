@@ -3,6 +3,7 @@ from ..templated_email import send_templated_mail
 from collections import defaultdict
 from copy import deepcopy
 from datetime import datetime, time, timedelta
+from urllib.parse import urlencode
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -10,6 +11,7 @@ from django.contrib.auth.decorators import user_passes_test
 from django.contrib.auth.models import Group, User
 from django.contrib.auth.views import redirect_to_login
 from django.contrib.contenttypes.models import ContentType
+from django.core import signing
 from django.core.mail import EmailMessage, send_mail, EmailMultiAlternatives
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.handlers.wsgi import WSGIRequest
@@ -603,7 +605,18 @@ def send_custom_email(request):
                     email=sent_email,
                     file=file
                 )
-                file_url = request.build_absolute_uri(attachment_obj.file.url)
+                # Signed token link instead of the raw ``/media/`` URL:
+                # ``/media/`` is blocked at the web server, and recipients
+                # of this email are external people with no login here -
+                # the token authorises exactly this email + attachment
+                # pair for whoever holds the link.
+                token = signing.dumps(
+                    {'e': sent_email.id, 'a': attachment_obj.id})
+                file_url = request.build_absolute_uri(
+                    reverse('helpdesk:sent_email_attachment_view',
+                            args=[sent_email.id, attachment_obj.id])
+                    + '?' + urlencode({'token': token})
+                )
                 linked_files.append((file.name, file_url))
 
         # Add large file links to email body
@@ -2830,10 +2843,43 @@ def attachment_view(request, ticket_id, attachment_id):
     return response
 
 
-@helpdesk_staff_member_required
 def sent_email_attachment_view(request, email_id, attachment_id):
-    """Serve an attachment of a sent e-mail; same ownership rules as
-    ``view_sent_email`` (superusers see all, other staff only their own)."""
+    """Serve an attachment of a sent e-mail.
+
+    Large attachments are emailed as download links instead of being
+    attached to the message, and the recipients are external people with
+    no account here - so the emailed link carries a signed ``?token=``
+    minted at send time. ``/media/`` is blocked at the web server, so this
+    token is the only way a logged-out recipient can fetch the file. The
+    token is HMAC-signed (it cannot be forged) and bound to this exact
+    e-mail + attachment pair.
+
+    Without a (valid) token the original rules apply: staff only, with the
+    same ownership check as ``view_sent_email``.
+    """
+    token = request.GET.get('token')
+    if token:
+        try:
+            data = signing.loads(token)
+        except signing.BadSignature:
+            data = None
+        if data == {'e': email_id, 'a': attachment_id}:
+            attachment = get_object_or_404(
+                SentEmailAttachment, id=attachment_id, email__id=email_id)
+            response = _serve_attachment_file(attachment)
+            if response is None:
+                raise Http404
+            return response
+        # Bogus or mismatched token: fall through to the normal path,
+        # which still requires the usual login + ownership checks.
+
+    return _staff_sent_email_attachment(request, email_id, attachment_id)
+
+
+@helpdesk_staff_member_required
+def _staff_sent_email_attachment(request, email_id, attachment_id):
+    """Authenticated path: same ownership rules as ``view_sent_email``
+    (superusers see all, other staff only their own)."""
     if request.user.is_superuser:
         sent_email = get_object_or_404(SentEmail, id=email_id)
     else:
