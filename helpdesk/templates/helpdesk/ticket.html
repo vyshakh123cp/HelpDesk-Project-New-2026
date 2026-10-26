@@ -446,7 +446,7 @@
                             {% if helpdesk_settings.HELPDESK_ENABLE_ATTACHMENTS %}
                                 {% for attachment in followup.followupattachment_set.all %}
                                     {% if forloop.first %}<div class='followup-attachments'>{% endif %}
-                                    <a href='{{ attachment.file.url }}' target="_blank" class="attachment-chip">
+                                    <a href="{% url 'helpdesk:attachment_view' ticket.id attachment.id %}" target="_blank" class="attachment-chip">
                                         <i class="fas fa-paperclip"></i>{{ attachment.filename }}
                                         <span class="text-muted">({{ attachment.mime_type }}, {{ attachment.size|filesizeformat }})</span>
                                         {% if followup.user and request.user == followup.user %}

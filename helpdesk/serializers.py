@@ -77,9 +77,18 @@ class DatatablesTicketSerializer(serializers.ModelSerializer):
 
 
 class FollowUpAttachmentSerializer(serializers.ModelSerializer):
+    file = serializers.SerializerMethodField()
+
     class Meta:
         model = FollowUpAttachment
         fields = ('id', 'followup', 'file', 'filename', 'mime_type', 'size')
+
+    def get_file(self, obj):
+        """Point at the authenticated download view instead of the raw
+        /media/ URL, which is no longer publicly served."""
+        from django.urls import reverse
+        return reverse('helpdesk:attachment_view',
+                       args=[obj.followup.ticket_id, obj.id])
 
 
 class FollowUpSerializer(serializers.ModelSerializer):

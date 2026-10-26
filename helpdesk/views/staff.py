@@ -23,7 +23,7 @@ from django.db.models import (
     When,
 )
 from django.forms import HiddenInput, inlineformset_factory, TextInput
-from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse, HttpResponseForbidden
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseRedirect, JsonResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -88,8 +88,10 @@ from helpdesk.query import get_query_class, query_from_base64, query_to_base64
 from helpdesk.user import HelpdeskUser
 from helpdesk.update_ticket import update_ticket, subscribe_to_ticket_updates, return_ticketccstring_and_show_subscribe
 import helpdesk.views.abstract_views as abstract_views
-from helpdesk.views.permissions import MustBeStaffMixin
+from helpdesk.views.permissions import MustBeStaffMixin, user_can_view_ticket
 import json
+import mimetypes
+import os
 import re
 from rest_framework import status
 from rest_framework.decorators import api_view
@@ -2772,6 +2774,77 @@ def attachment_del(request, ticket_id, attachment_id):
         'attachment': attachment,
         'filename': attachment.filename,
     })
+
+
+def _serve_attachment_file(attachment):
+    """Build an inline FileResponse for a stored attachment file, or None
+    when the file is missing from storage."""
+    try:
+        file_handle = attachment.file.open('rb')
+    except (FileNotFoundError, OSError, ValueError):
+        return None
+    # FollowUpAttachment carries its own ``filename``/``mime_type`` fields;
+    # the simpler SentEmailAttachment only has the storage path.
+    filename = getattr(attachment, 'filename', None) or \
+        os.path.basename(attachment.file.name)
+    content_type = getattr(attachment, 'mime_type', None) or \
+        mimetypes.guess_type(filename, strict=False)[0] or \
+        'application/octet-stream'
+    response = FileResponse(
+        file_handle,
+        as_attachment=False,
+        filename=filename,
+        content_type=content_type,
+    )
+    # User-uploaded content served from our own origin: never let the
+    # browser sniff it into an executable type.
+    response['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+
+def attachment_view(request, ticket_id, attachment_id):
+    """Serve a follow-up attachment to logged-in users who are allowed to
+    see the parent ticket.
+
+    This replaces the raw ``/media/`` URLs, which were reachable by anyone
+    holding the link - including logged-out visitors. Attachment files are
+    no longer exposed as static media; every download goes through this
+    view and its access check.
+    """
+    ticket = get_object_or_404(Ticket, id=ticket_id)
+    # Bind the attachment to the ticket in the URL so an attachment can
+    # never be fetched under another ticket's (or namespace's) URL.
+    attachment = get_object_or_404(
+        FollowUpAttachment, id=attachment_id, followup__ticket=ticket)
+
+    if not request.user.is_authenticated:
+        return redirect_to_login(request.get_full_path(), reverse('helpdesk:login'))
+
+    if not user_can_view_ticket(request.user, ticket):
+        raise PermissionDenied(
+            "You do not have permission to view this ticket's attachments.")
+
+    response = _serve_attachment_file(attachment)
+    if response is None:
+        raise Http404
+    return response
+
+
+@helpdesk_staff_member_required
+def sent_email_attachment_view(request, email_id, attachment_id):
+    """Serve an attachment of a sent e-mail; same ownership rules as
+    ``view_sent_email`` (superusers see all, other staff only their own)."""
+    if request.user.is_superuser:
+        sent_email = get_object_or_404(SentEmail, id=email_id)
+    else:
+        sent_email = get_object_or_404(SentEmail, id=email_id, user=request.user)
+    attachment = get_object_or_404(
+        SentEmailAttachment, id=attachment_id, email=sent_email)
+
+    response = _serve_attachment_file(attachment)
+    if response is None:
+        raise Http404
+    return response
 
 
 def calc_average_nbr_days_until_ticket_resolved(Tickets):

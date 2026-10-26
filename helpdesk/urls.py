@@ -52,6 +52,11 @@ urlpatterns = [
     path('sent-email/<int:email_id>/', staff.view_sent_email, name='view_sent_email'),
     path('sent-email/<int:pk>/forward/', staff.forward_email, name='forward_email'),
     path('sent-email/<int:email_id>/delete/', staff.delete_sent_email, name='delete_sent_email'),
+    path(
+        'sent-email/<int:email_id>/attachment/<int:attachment_id>/',
+        staff.sent_email_attachment_view,
+        name='sent_email_attachment_view',
+    ),
     path("tickets/<int:ticket_id>/forward/", staff.forward_ticket_email, name="ticket_forward",),
     
     path("dashboard/", staff.dashboard, name="dashboard"),
@@ -95,6 +100,11 @@ urlpatterns = [
     path("tickets/<int:ticket_id>/resolves/add/", staff.ticket_resolves_add, name="ticket_resolves_add", ),
     path("tickets/<int:ticket_id>/resolves/delete/<int:dependency_id>/", staff.ticket_resolves_del, name="ticket_resolves_del", ),
     path("tickets/<int:ticket_id>/attachment_delete/<int:attachment_id>/", staff.attachment_del, name="attachment_del", ),
+    path(
+        "tickets/<int:ticket_id>/attachment/<int:attachment_id>/",
+        staff.attachment_view,
+        name="attachment_view",
+    ),
     path("tickets/<int:ticket_id>/checklists/<int:checklist_id>/", staff.edit_ticket_checklist, name="edit_ticket_checklist" ),
     path("tickets/<int:ticket_id>/checklists/<int:checklist_id>/delete/", staff.delete_ticket_checklist, name="delete_ticket_checklist"),
     re_path(r"^raw/(?P<type_>\w+)/$", staff.raw_details, name="raw"),
